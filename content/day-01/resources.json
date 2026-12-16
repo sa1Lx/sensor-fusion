@@ -31,6 +31,13 @@
       "level": "Intermediate",
       "url": "https://www.vectornav.com/resources/inertial-navigation-primer/specifications--and--error-budgets/specs-inserrorbudget",
       "summary": "Read the opening discussion. Trace how a small bias becomes a growing error in velocity or position. Leave the algebra for later."
+    },
+    {
+      "title": "Measuring Load with Bridge-Based Sensors",
+      "source": "NI",
+      "level": "Beginner",
+      "url": "https://www.ni.com/en/shop/data-acquisition/sensor-fundamentals/measuring-load-with-bridge-based-sensors.html",
+      "summary": "Follow the path from force to strain to voltage in a common load cell design. Look at why the direction of the applied force matters."
     }
   ],
   "Mathematical foundations": [
@@ -64,7 +71,7 @@
       "source": "VectorNav",
       "level": "Intermediate",
       "url": "https://www.vectornav.com/resources/inertial-navigation-primer/math-fundamentals/math-kalman",
-      "summary": "Follow a prediction and update in a GNSS and inertial system. Find the two uncertainties that determine the gain."
+      "summary": "Find the two uncertainties that determine the gain. VectorNav uses a satellite receiver as an external reference beyond our planned sensor set."
     },
     {
       "title": "Data-Driven Kalman-Based Velocity Estimation for Autonomous Racing",

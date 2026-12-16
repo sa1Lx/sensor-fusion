@@ -10,9 +10,11 @@ A wheel sensor reports rotation. To turn that into speed, we assume the tyre rol
 
 The **state** is the set of quantities we choose to describe the car at an instant. **State estimation** uses observations and a motion model to infer those quantities and how uncertain they are. A Formula Student engineer might need forward and lateral velocity to analyse a corner. An autonomous car also needs to locate itself relative to the track.
 
-> **Reading guide** · Start with the [two short videos](#resources), then follow the wheel through a braking event below. All examples are conceptual. The team’s sensor inventory and estimator have yet to be documented here.
+> **Reading guide** · Start with the [two short videos](#resources), then follow the wheel through a braking event below. The examples illustrate how an estimator could work.
 
 ## Understanding our sensors
+
+The plan covers four sensor types. Their mounting points, calibration and sampling rates are still open, so the diagram shows one possible layout.
 
 ### IMU
 
@@ -20,27 +22,25 @@ An inertial measurement unit typically measures three axes of **specific force**
 
 A **bias** is an offset. Integrate a constant acceleration bias for twice as long and the velocity error doubles. That growing error is **drift**. Gyro bias also accumulates into orientation error, making gravity compensation harder.
 
-### Wheel speed
+### Wheel speed sensor
 
 A pickup counts passing features to measure rotational speed. For a freely rolling wheel, effective rolling radius times angular speed approximates speed along the wheel’s heading. Wheelspin pushes this estimate high. Braking slip pulls it low. Even without slip, outer wheels travel farther in a turn.
 
-### Steering angle
+### Load cell
 
-A sensor measures steering shaft or rack displacement, depending on installation. Calibration and steering geometry map it to road-wheel angles. Steering indicates an intended turn. Tyre slip means the car can follow a different path.
+A load cell converts force into an electrical signal. Calibration relates that signal to force in newtons. The mounting point and sensing direction determine which force we measure.
 
-### GPS / GNSS
+For example, a load cell in a suspension link could reveal how the force along that link changes under braking. Relating it to vertical force at the tyre would require the suspension geometry and a model of how forces travel through the assembly.
 
-Where available, a satellite receiver provides position and often ground velocity. GPS is one constellation within GNSS. Reflections and blocked signals can corrupt a fix. Direction of travel can differ from the direction the nose points.
-
-### Suspension travel
+### Suspension potentiometers
 
 A suspension potentiometer converts displacement into a voltage. With calibration and linkage geometry, travel can help interpret pitch under braking or roll in a turn. Inferring tyre loads also requires a suspension model and information about the road.
 
 ### Before combining signals
 
 - **Noise** is random scatter. Smoothing it can add delay, and averaging cannot remove a persistent offset.
-- **Sampling frequency** tells us how often a reading is taken. A slow stream can miss a brief lockup. **Latency** is the delay before that reading arrives. Synchronise clocks and compare acquisition timestamps so an older GNSS speed is not mistaken for current wheel slip.
-- **Coordinate frames** define the axes. Here the body frame points forward, left and up. Rotate sensor readings into consistent axes and account for mounting position. A receiver away from the centre of gravity moves differently during a turn.
+- **Sampling frequency** tells us how often a reading is taken. A slow stream can miss a brief lockup. **Latency** is the delay before that reading arrives. Align wheel speed and IMU readings by acquisition time so a delay during braking does not look like slip.
+- **Coordinate frames** define the axes. Here the body frame points forward, left and up. Rotate IMU readings into those axes and account for mounting position. An IMU away from the centre of gravity experiences different acceleration during a turn.
 
 ## Mathematical intuition
 
@@ -84,7 +84,9 @@ A Kalman filter uses the uncertainties we supply and propagate. It cannot automa
 
 ## On the race car
 
-**Corner exit.** Under acceleration, wheelspin can make driven wheels report an implausible jump in longitudinal velocity. Inertial data could help bridge that interval. Under braking, a locked wheel creates the opposite error. An independent ground-speed reference, if available, can help constrain drift.
+**Corner exit.** Under acceleration, wheelspin can make wheel speed suggest an implausible jump in longitudinal velocity. Inertial data could help bridge that interval. Under braking, a locked wheel creates the opposite error. None of the four planned sensor types measures ground speed directly.
+
+**Braking.** Front suspension compression and a change in suspension link force could help interpret a pitch motion seen by the IMU, if the load cell measures that link. A bump can also compress the suspension. Compare the timing of travel, force and longitudinal deceleration before attributing the motion to braking.
 
 **Mid-corner.** Resolve velocity at the centre of gravity into forward and leftward components. The angle between the vehicle’s forward axis and its velocity is the vehicle sideslip angle.
 
@@ -94,9 +96,9 @@ $$
 
 At very low speeds the direction becomes poorly defined. Lateral velocity is particularly hard to infer from wheel rotation. It may require a tyre and vehicle model or an independent velocity reference together with heading.
 
-**Around a lap.** Gyros track changes in roll, pitch and yaw. Sustained cornering complicates tilt estimation from accelerometers. Absolute heading needs a suitable reference or constraints. Integrating velocity into position also requires initial conditions and drifts without external updates such as GNSS or track landmarks.
+**Around a lap.** Gyros track changes in roll, pitch and yaw. Sustained cornering complicates tilt estimation from accelerometers. Absolute heading needs a suitable reference or constraints. Integrating velocity into position requires a starting point, and errors accumulate. The planned sensors alone provide no absolute position fix.
 
-Validated estimates could support **torque vectoring** by relating wheel slip to vehicle motion, help **vehicle dynamics analysis** compare steering input with yaw response, and give **autonomous control** a pose and velocity for following a path. Which states are observable depends on the sensors, manoeuvres and model. These are possible uses, with no performance claims for our car.
+Validated estimates could support **torque vectoring** by relating wheel slip to vehicle motion. For **vehicle dynamics analysis**, we could compare suspension travel with roll rate in a corner. **Autonomous control** could use estimated velocity alongside a separate localisation system to follow a path. Which states are observable depends on the sensors, manoeuvres and model.
 
 ## Learning resources
 
@@ -115,3 +117,4 @@ Check each question when you can explain your answer to a teammate.
 - [ ] How does process noise differ from measurement noise?
 - [ ] When should the Kalman gain for a direct speed reading be close to one?
 - [ ] Which states matter for cornering, and what extra information might sideslip and position require?
+- [ ] What do a load cell and a suspension potentiometer each measure, and why does the mounting point matter?

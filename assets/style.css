@@ -126,7 +126,8 @@ input{accent-color:var(--red)}
 .check input{flex:none;width:16px;height:16px;margin:0;transform:translateY(2px)}
 #complete{margin:26px 0}
 #complete[aria-pressed=true]{color:var(--red);background:var(--tint)}
-.pages{margin-top:36px;padding-top:20px;border-top:1px solid var(--border)}
+.byline{color:var(--muted);font-size:13px}
+.pages{margin-top:16px;padding-top:20px;border-top:1px solid var(--border)}
 .pages a{gap:8px;padding:8px;border-radius:6px}
 .weights{padding:22px;margin:22px 0;font-size:14px}
 .weights output{float:right;font:var(--mono);color:var(--red)}

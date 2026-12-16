@@ -11,7 +11,12 @@ const md = new MarkdownIt({
     ? hljs.highlight(code, { language }).value : ''
 })
 const esc = md.utils.escapeHtml
-const slug = title => title === 'Learning resources' ? 'resources' :
+const anchors = new Map([
+  ['Learning resources', 'resources'],
+  ['Wheel speed sensor', 'wheel-speed'],
+  ['Suspension potentiometers', 'suspension-travel']
+])
+const slug = title => anchors.get(title) ??
   title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 rmSync('dist', { recursive: true, force: true })
@@ -95,34 +100,35 @@ const days = readdirSync('content').filter(id => /^day-\d+$/.test(id))
 
 function diagram() {
   const labels = [
-    ['Wheel speed', 'wheel-speed', 30, 54, 325, 74, 295],
-    ['Steering angle', 'steering-angle', 30, 250, 456, 151, 345],
-    ['GPS / GNSS', 'gps-gnss', 930, 45, 553, 138, 640],
-    ['IMU', 'imu', 930, 151, 502, 163, 745],
-    ['Suspension travel', 'suspension-travel', 930, 250, 625, 192, 696]
+    ['Wheel speed sensor', 30, 54, 325, 74, 295],
+    ['Load cell', 30, 250, 346, 204, 290],
+    ['IMU', 930, 54, 502, 163, 601],
+    ['Suspension potentiometers', 930, 250, 625, 192, 693]
   ]
   return `<figure class="diagram panel">
     <div class="drawing">
       <img src="assets/vehicle.svg" alt="Illustrative top view of a Formula Student car with its nose to the left">
       <svg viewBox="0 0 960 300" aria-label="Explore the sensors">
-        ${labels.map(([label,id,x,y,cx,cy,bend]) => {
+        ${labels.map(([label,x,y,cx,cy,bend]) => {
           const left = x < 480
-          return `<a href="day-01/#${id}">
+          const lines = label.length > 18 ? label.split(' ') : [label]
+          return `<a href="day-01/#${slug(label)}">
             <path d="M${x} ${y+10}H${bend}L${cx} ${cy}"/>
             <circle cx="${cx}" cy="${cy}" r="10"/><circle cx="${cx}" cy="${cy}" r="4"/>
-            <text x="${x}" y="${y}" text-anchor="${left?'start':'end'}">${label}</text></a>`
+            <text text-anchor="${left?'start':'end'}">${lines.map((line,i) =>
+              `<tspan x="${x}" y="${y-19*(lines.length-i-1)}">${line}</tspan>`).join(' ')}</text></a>`
         }).join('')}
       </svg>
     </div>
-    <div class="sensors">${labels.map(([label,id]) => `<a href="day-01/#${id}">${label}</a>`).join('')}</div>
-    <figcaption><span>FIG. 01</span> Conceptual sensor layout <small>${icon('mouse-pointer-2')} Select a sensor to explore</small></figcaption>
+    <div class="sensors">${labels.map(([label]) => `<a href="day-01/#${slug(label)}">${label}</a>`).join('')}</div>
+    <figcaption><span>FIG. 01</span> Planned sensors · Illustrative positions <small>${icon('mouse-pointer-2')} Select a sensor to explore</small></figcaption>
   </figure>`
 }
 
 function overview() {
   return `<div class="eyebrow">Engineering notebook</div>
     <h1>Sensor Fusion</h1>
-    <p class="intro">A learning guide to vehicle state estimation and sensor fusion for the IIT Bombay Racing Formula Student car.</p>
+    <p class="intro">How can we estimate the motion of a Formula Student car from wheel speed, inertial measurements, suspension travel and force?</p>
     ${diagram()}
     <div class="path-title"><h2>Learning path</h2><span>${days.length} ${days.length===1?'day':'days'}</span></div>
     ${days.map(d => `<a data-day="${d.id}" class="panel lesson" href="${d.id}/">
@@ -147,6 +153,7 @@ function page(day, index) {
   </details>`).join('')
   const article = day && `<article><div class="eyebrow">Day ${day.number}</div>${day.html}
     <button id="complete" data-day="${day.id}" aria-pressed="false">${icon('check')}<span>Mark day complete</span></button>
+    <footer class="byline">Written by Sailesh</footer>
     <nav class="pages"><a href="${prev?'../'+prev.id+'/':'../'}">${icon('arrow-left')} ${prev?'Day '+prev.number:'Overview'}</a>
     ${next?`<a href="../${next.id}/">Day ${next.number} ${icon('arrow-right')}</a>`:''}</nav>
     </article>`
@@ -154,8 +161,8 @@ function page(day, index) {
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(title)} · Sensor Fusion · IIT Bombay Racing</title>
-<meta name="description" content="${esc(day?.summary || 'Learn vehicle state estimation and sensor fusion for Formula Student with IIT Bombay Racing.')}">
+<title>${esc(title)} · Sensor Fusion</title>
+<meta name="description" content="${esc(day?.summary || 'Learn vehicle state estimation and sensor fusion for Formula Student.')}">
 <link rel="icon" href="${root}assets/mark.svg">
 ${day?['katex','code'].map(s=>`<link rel="stylesheet" href="../assets/${s}.css">`).join(''):''}
 <link rel="stylesheet" href="${root}assets/style.css">
@@ -165,8 +172,8 @@ ${day?['katex','code'].map(s=>`<link rel="stylesheet" href="../assets/${s}.css">
 <a class="skip" href="#main">Skip to content</a>
 <header>
   <button class="square" id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="sidebar">${icon('menu')}</button>
-  <a class="brand" href="${root}"><img width="35" height="28" src="${root}assets/mark.svg" alt="">IIT Bombay Racing</a>
-  <div class="crumb"><a href="${root}">Sensor Fusion</a>${icon('chevron-right')}${day?'Day '+day.number:'Overview'}</div>
+  <a class="brand" href="${root}"><img width="35" height="28" src="${root}assets/mark.svg" alt="">Sensor Fusion</a>
+  <div class="crumb">${day?`<a href="${root}">Overview</a>${icon('chevron-right')}Day ${day.number}`:'Overview'}</div>
   <button id="search" aria-label="Search notes">${icon('search')}<span>Search notes</span><kbd>Ctrl K</kbd></button>
   <button class="square" id="theme" aria-label="Switch theme">${icon('sun')}${icon('moon')}</button>
 </header>

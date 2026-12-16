@@ -1,4 +1,4 @@
-# Sensor Fusion · IIT Bombay Racing
+# Sensor Fusion
 
 A shared Formula Student learning guide for vehicle state estimation. [Day 01](content/day-01/index.md) introduces the sensors, uncertainty and Kalman filter intuition through braking and cornering examples. The sensor map and example values are illustrative.
 
