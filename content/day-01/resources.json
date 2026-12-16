@@ -1,0 +1,77 @@
+{
+  "Essential viewing": [
+    {
+      "title": "Understanding Sensor Fusion and Tracking, Part 1 — What Is Sensor Fusion?",
+      "source": "MathWorks",
+      "level": "Beginner",
+      "duration": "≈ 13 min",
+      "url": "https://www.youtube.com/watch?v=6qV3YjFppuc",
+      "summary": "Watch how sensors fill gaps in one another’s observations. Distinguish locating your own vehicle from tracking objects around it."
+    },
+    {
+      "title": "Understanding Kalman Filters, Part 1 — Why Use Kalman Filters?",
+      "source": "MathWorks",
+      "level": "Beginner",
+      "duration": "≈ 7 min",
+      "url": "https://www.youtube.com/watch?v=mwn8xhgNpFY",
+      "summary": "Follow the example of an internal temperature that cannot be measured directly. How is estimating sideways velocity similar?"
+    }
+  ],
+  "Essential reading": [
+    {
+      "title": "Inertial Navigation Primer §1.1 — Inertial Sensors",
+      "source": "VectorNav",
+      "level": "Beginner",
+      "url": "https://www.vectornav.com/resources/inertial-navigation-primer/theory-of-operation/theory-inertial",
+      "summary": "Use the diagrams to connect physical motion to the six channels of an IMU. Skip the performance tables on a first pass."
+    },
+    {
+      "title": "Inertial Navigation Primer §3.3 — INS Error Budget",
+      "source": "VectorNav",
+      "level": "Intermediate",
+      "url": "https://www.vectornav.com/resources/inertial-navigation-primer/specifications--and--error-budgets/specs-inserrorbudget",
+      "summary": "Read the opening discussion. Trace how a small bias becomes a growing error in velocity or position. Leave the algebra for later."
+    }
+  ],
+  "Mathematical foundations": [
+    {
+      "title": "STAT 414 · Lesson 16 — Normal Distributions",
+      "source": "Penn State",
+      "level": "Beginner",
+      "url": "https://online.stat.psu.edu/stat414/Lesson16",
+      "summary": "Use §16.1 to see how the mean moves a bell curve and how variance affects its width. Imagine measurement error on the horizontal axis."
+    },
+    {
+      "title": "STAT 414 · Lesson 18 — The Correlation Coefficient",
+      "source": "Penn State",
+      "level": "Intermediate",
+      "url": "https://online.stat.psu.edu/stat414/Lesson18",
+      "summary": "Focus on covariance in §18.1. Consider why two driven wheels might overstate speed together during acceleration."
+    }
+  ],
+  "Automotive applications": [
+    {
+      "title": "How Squadra Corse PoliTO Developed Its Formula Student Driverless Vehicle",
+      "source": "MathWorks Student Lounge",
+      "level": "Intermediate",
+      "url": "https://blogs.mathworks.com/student-lounge/2026/11/30/how-squadra-corse-polito-developed-its-formula-student-driverless-vehicle/",
+      "summary": "Compare the team’s kinematic and dynamic approaches to sideslip. See where the resulting estimates enter the control system."
+    }
+  ],
+  "Optional deep dives": [
+    {
+      "title": "Inertial Navigation Primer §2.8 — Kalman Filter",
+      "source": "VectorNav",
+      "level": "Intermediate",
+      "url": "https://www.vectornav.com/resources/inertial-navigation-primer/math-fundamentals/math-kalman",
+      "summary": "Follow a prediction and update in a GNSS and inertial system. Find the two uncertainties that determine the gain."
+    },
+    {
+      "title": "Data-Driven Kalman-Based Velocity Estimation for Autonomous Racing",
+      "source": "ETH Zürich Research Collection",
+      "level": "Advanced",
+      "url": "https://www.research-collection.ethz.ch/entities/publication/49d0ebeb-d0c8-4695-bd52-743a37017edb",
+      "summary": "Start with the abstract. Identify why nonlinear racing dynamics complicate velocity estimation and what this Formula Student Driverless study learns from data."
+    }
+  ]
+}

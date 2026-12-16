@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" fill="none" stroke="#b0bdcc" stroke-width="1.15" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#647184"/><stop offset=".12" stop-color="#343e4b"/><stop offset=".65" stop-color="#141b25"/><stop offset="1" stop-color="#394450"/>
+    </linearGradient>
+    <linearGradient id="tire" x2="0" y2="1">
+      <stop stop-color="#0f141b"/><stop offset=".12" stop-color="#303843"/><stop offset=".49" stop-color="#171e27"/><stop offset=".88" stop-color="#242d39"/><stop offset="1" stop-color="#0b0f14"/>
+    </linearGradient>
+    <pattern id="ribs" width="5" height="6" patternUnits="userSpaceOnUse"><path d="M0 0v6" stroke="#acbbce"/></pattern>
+    <pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6l6-6M0 0l6 6" stroke="#566271" stroke-width=".75"/></pattern>
+    <g id="wheel">
+      <rect width="100" height="47" x="-50" y="-23.5" rx="9" fill="url(#tire)"/>
+      <path d="M-48-17H48M-49-14H49M-50-9H50M-50 9H50M-49 14H49M-48 17H48" stroke="#657182" stroke-width=".8"/>
+      <path d="M-46-20H46M-46 20H46M-49-2H49M-49 2H49" stroke="#8995a2" stroke-width=".6"/>
+      <path d="M-41-23v46M41-23v46" stroke="#667384" stroke-dasharray="3 4"/>
+      <path d="M-17 24h34v4h-34zM-11 28h22v4h-22zM-6 32H6v7H-6z" fill="url(#metal)"/>
+      <path d="M-20 25v3m40-3v3M-9 33h18" stroke="#fb5148" stroke-width="2"/>
+    </g>
+    <g id="half">
+      <!-- Floor, diffuser and sidepod -->
+      <path d="M193 150l30-79 21-20h200l12 55 85 10 42-35h31v69" fill="#10161f"/>
+      <path d="M237 62l195-3 12 50 100 12 40-31h18M239 57h196l14 50m-198-54h175" stroke="#687684"/>
+      <path d="M245 58h154l-22 8H244z" fill="#de3c37" stroke="none"/>
+      <path d="M260 150l-40-49 21-33 132-2q31 2 61 24l37 30v30" fill="url(#metal)"/>
+      <path d="M235 99l13-26h115l-20 20-58 12z" fill="url(#mesh)"/>
+      <path d="M247 76l-13 21 28 3 9-24z" fill="#090f15"/>
+      <path d="M254 77l-11 20m17-20-11 21m17-21-11 21m24-24-11 26M378 70l28 13 33 27-53-16-44-1" stroke="#8190a1"/>
+      <path d="M283 68l-8 13h4l8-13m6 0-8 13h7l9-13m5 0-8 13h11l9-13" stroke="none" fill="#ff5249"/>
+      <!-- Wing planes -->
+      <path d="M16 150l3-116h56l-4 68-23 44v4" fill="url(#metal)"/>
+      <path d="M24 150l3-114h14l-2 77-6 37m12-35 2-76h9l-2 64-9 17zm14-20 2-55h10l-4 55-12 16z" fill="#161f2a"/>
+      <path d="M14 27h65l5 6H15zM584 19h46v131h-46z" fill="url(#metal)"/>
+      <path d="M592 150V26h10v124m6 0V26h16v124M579 15h54v5h-54z" fill="#161d26"/>
+      <path d="M17 30h47m529-13h35M33 41v64m584-73v61" stroke="#ff4e45" stroke-width="3"/>
+      <!-- Uprights, wishbones, links and half shafts -->
+      <g stroke-width="4.8">
+        <path d="M96 137l51-67 68 52M123 132l21-60 35 56M158 68l-4 62M454 127l57-56 53 63M478 130l35-60 27 63M511 68v63"/>
+      </g>
+      <g stroke-width="2.7" stroke="#1e2835">
+        <path d="M96 137l51-67 68 52M123 132l21-60 35 56M158 68l-4 62M454 127l57-56 53 63M478 130l35-60 27 63M511 68v63"/>
+      </g>
+      <path d="M139 71l-18 57M500 72l-33 54M519 72l37 55M511 82v47" stroke="#f64943" stroke-width="2"/>
+      <path d="M121 128l9-27m340 22 15-26" stroke="#d2dce7" stroke-dasharray="2 1.5" stroke-width="7"/>
+      <use href="#wheel" x="148" y="34"/><use href="#wheel" x="511" y="34"/>
+      <!-- Monocoque -->
+      <path d="M34 150q0-9 14-12l117-15q44-4 72-15l51-12 112 2 68 21 96 10 22 21" fill="url(#metal)"/>
+      <path d="M38 150l50-9 113-13 84-23 101-1 76 20 93 10 25 16" stroke="#e0e6ed"/>
+      <path d="M54 143l135-17 36-7-24 11-95 10zM392 106l84 23-54-8z" fill="#ff473e" stroke="none"/>
+      <path d="M40 150l136-11 40-5 52-18 16 34M109 133l-5 17m61-24-4 24m67-33 13 33m190-34 28 34" stroke="#8b99a9"/>
+      <path d="M420 150l12-24 104 10 22 14" fill="url(#mesh)"/>
+      <path d="M442 150l9-16 62 6 12 10" fill="url(#ribs)"/>
+      <path d="M265 150l12-31q24-13 50-12l59 1 19 14 4 28" fill="#090e15" stroke="#dae1e8" stroke-width="2.6"/>
+      <path d="M281 150l5-25 23-9h57l21 9v25M294 122v28m-6-19h13v19m14-34 11 12h26l10-9 14 11v20" stroke="#7e8c9d" stroke-width="2"/>
+      <path d="M328 150l6-17 30-4 7 21" fill="url(#metal)"/>
+      <path d="M398 150v-29l-10-12-9-1M415 150v-31l-17-14" stroke="#c4d0df" stroke-width="3"/>
+      <path d="M276 109l-4-20-6-4M259 79l12 1 3 10-15-3z" fill="#1c2531"/>
+    </g>
+  </defs>
+  <use href="#half"/><use href="#half" transform="translate(0 300) scale(1 -1)"/>
+  <path d="M36 149.8h220m157 0h171" stroke="#35404c" stroke-width="2"/>
+  <path d="M288 141h14v18h-14zM392 142h14v16h-14z" fill="#0d141d"/>
+  <path d="M4 150h632" stroke-dasharray="12 6 2 6" stroke="#c1c9d5" opacity=".36"/>
+</svg>
