@@ -1,84 +1,151 @@
 {
-  "Essential viewing": [
+  "stages": [
     {
-      "title": "What Is Sensor Fusion? (Understanding Sensor Fusion and Tracking, Part 1)",
-      "source": "MathWorks",
-      "level": "Beginner",
-      "duration": "≈ 13 min",
-      "url": "https://www.youtube.com/watch?v=6qV3YjFppuc",
-      "summary": "Watch how sensors fill gaps in one another’s observations. Distinguish locating your own vehicle from tracking objects around it."
+      "title": "Understanding sensor fusion",
+      "items": [
+        {
+          "title": "What Is Sensor Fusion?",
+          "source": "MATLAB · Understanding Sensor Fusion and Tracking, Part 1",
+          "level": "Beginner",
+          "essential": true,
+          "seconds": 755,
+          "url": "https://www.youtube.com/watch?v=6qV3YjFppuc",
+          "summary": "Two wheels can cross-check each other. An IMU adds different evidence by sensing changes in motion. Together they can help infer ground speed. Watch for the distinction between locating our car and perceiving the cones around it.",
+          "question": "If both driven wheels spin, which sensor can challenge their shared speed estimate?"
+        }
+      ],
+      "takeaway": "Redundancy helps catch disagreements. A different kind of measurement can expose an error shared by several sensors."
     },
     {
-      "title": "Why Use Kalman Filters? (Understanding Kalman Filters, Part 1)",
-      "source": "MathWorks",
-      "level": "Beginner",
-      "duration": "≈ 7 min",
-      "url": "https://www.youtube.com/watch?v=mwn8xhgNpFY",
-      "summary": "Follow the example of an internal temperature that cannot be measured directly. How is estimating sideways velocity similar?"
-    }
-  ],
-  "Essential reading": [
-    {
-      "title": "Inertial Sensors (Inertial Navigation Primer §1.1)",
-      "source": "VectorNav",
-      "level": "Beginner",
-      "url": "https://www.vectornav.com/resources/inertial-navigation-primer/theory-of-operation/theory-inertial",
-      "summary": "Use the diagrams to connect physical motion to the six channels of an IMU. Skip the performance tables on a first pass."
+      "title": "Understanding state estimation",
+      "items": [
+        {
+          "title": "Why Use Kalman Filters?",
+          "source": "MATLAB · Understanding Kalman Filters, Part 1",
+          "level": "Beginner",
+          "essential": true,
+          "seconds": 407,
+          "url": "https://www.youtube.com/watch?v=mwn8xhgNpFY",
+          "summary": "Focus on the car example with an IMU, odometer and GPS. The video estimates position. For velocity, the physical state is how fast the car actually moves. Wheel rotation is a measurement. Propagating the previous velocity with acceleration gives a prediction. Correcting it with wheel data gives the updated estimate.",
+          "question": "Which velocity could you compute before the next wheel reading arrives?"
+        }
+      ],
+      "takeaway": "A prediction carries the last estimate forward. The next measurement can change both the estimate and its uncertainty."
     },
     {
-      "title": "INS Error Budget (Inertial Navigation Primer §3.3)",
-      "source": "VectorNav",
-      "level": "Intermediate",
-      "url": "https://www.vectornav.com/resources/inertial-navigation-primer/specifications--and--error-budgets/specs-inserrorbudget",
-      "summary": "Read the opening discussion. Trace how a small bias becomes a growing error in velocity or position. Leave the algebra for later."
+      "title": "Visualising the Kalman filter",
+      "items": [
+        {
+          "title": "Visually Explained: Kalman Filters",
+          "source": "Visually Explained",
+          "level": "Beginner",
+          "essential": true,
+          "seconds": 676,
+          "url": "https://www.youtube.com/watch?v=IFeCIbljreY",
+          "summary": "Follow the width of the prediction as time passes. Pause before the update and guess where the estimate will land. The relative uncertainty of the prediction and measurement controls how far the estimate moves.",
+          "question": "If the prediction and wheel reading stay fixed but wheel uncertainty grows, which value does the estimate move towards?",
+          "chapters": [
+            [
+              0,
+              "Introduction"
+            ],
+            [
+              270,
+              "Kalman Filters"
+            ],
+            [
+              337,
+              "Prediction"
+            ],
+            [
+              434,
+              "Update"
+            ]
+          ],
+          "corrections": "At 03:00, a car at 60 km/h covers 1 km in one minute. Around 09:00, the gain for directly observed position x lies between 0 and 1. The velocity component of the gain can be negative if position and velocity errors are negatively correlated."
+        }
+      ],
+      "takeaway": "The gain sets how much of the gap between predicted and measured velocity becomes a correction."
     },
     {
-      "title": "Measuring Load with Bridge-Based Sensors",
-      "source": "NI",
-      "level": "Beginner",
-      "url": "https://www.ni.com/en/shop/data-acquisition/sensor-fundamentals/measuring-load-with-bridge-based-sensors.html",
-      "summary": "Follow the path from force to strain to voltage in a common load cell design. Look at why the direction of the applied force matters."
-    }
-  ],
-  "Mathematical foundations": [
-    {
-      "title": "Normal Distributions (STAT 414, Lesson 16)",
-      "source": "Penn State",
-      "level": "Beginner",
-      "url": "https://online.stat.psu.edu/stat414/Lesson16",
-      "summary": "Use §16.1 to see how the mean moves a bell curve and how variance affects its width. Imagine measurement error on the horizontal axis."
+      "title": "Practical sensor fusion",
+      "items": [
+        {
+          "title": "Fusing a GPS and IMU to Estimate Pose",
+          "source": "MATLAB · Understanding Sensor Fusion and Tracking, Part 3",
+          "level": "Intermediate",
+          "essential": true,
+          "seconds": 840,
+          "url": "https://www.youtube.com/watch?v=hN8dL55rP5I",
+          "summary": "Notice how fast inertial predictions accumulate error between slower GPS fixes. We plan to predict forward velocity with the IMU and correct it when a reliable wheel reading arrives. This carries over the timing idea. A slipping wheel can mislead the filter and supplies no absolute position fix.",
+          "question": "What can a rolling wheel correct, and what information would still be missing without GPS?"
+        }
+      ],
+      "takeaway": "Prediction and correction can run at different rates. Our planned sensor set does not include GPS."
     },
     {
-      "title": "The Correlation Coefficient (STAT 414, Lesson 18)",
-      "source": "Penn State",
-      "level": "Intermediate",
-      "url": "https://online.stat.psu.edu/stat414/Lesson18",
-      "summary": "Focus on covariance in §18.1. Consider why two driven wheels might overstate speed together during acceleration."
-    }
-  ],
-  "Automotive applications": [
-    {
-      "title": "How Squadra Corse PoliTO Developed Its Formula Student Driverless Vehicle",
-      "source": "MathWorks Student Lounge",
-      "level": "Intermediate",
-      "url": "https://blogs.mathworks.com/student-lounge/2026/11/30/how-squadra-corse-polito-developed-its-formula-student-driverless-vehicle/",
-      "summary": "Compare the team’s kinematic and dynamic approaches to sideslip. See where the resulting estimates enter the control system."
-    }
-  ],
-  "Optional deep dives": [
-    {
-      "title": "Kalman Filter (Inertial Navigation Primer §2.8)",
-      "source": "VectorNav",
-      "level": "Intermediate",
-      "url": "https://www.vectornav.com/resources/inertial-navigation-primer/math-fundamentals/math-kalman",
-      "summary": "Find the two uncertainties that determine the gain. VectorNav uses a satellite receiver as an external reference beyond our planned sensor set."
+      "title": "Mathematical intuition",
+      "items": [
+        {
+          "title": "Covariance, Clearly Explained!!!",
+          "source": "StatQuest with Josh Starmer",
+          "level": "Beginner",
+          "seconds": 1343,
+          "url": "https://www.youtube.com/watch?v=qtaqvPAeEJY",
+          "summary": "Watch how deviations from two means move together. A common acceleration error can push both position and velocity estimates high. Shared wheelspin can also make two driven wheels overestimate speed at the same time.",
+          "question": "Why might averaging two driven wheels do little to reduce the error on corner exit?"
+        },
+        {
+          "title": "How a Kalman Filter Works, in Pictures",
+          "source": "Bzarg",
+          "type": "Illustrated article",
+          "level": "Intermediate",
+          "url": "https://www.bzarg.com/p/how-a-kalman-filter-works-in-pictures/",
+          "summary": "Follow the Gaussian clouds and tilted covariance ellipses through prediction. Then look for the overlapping distributions and the tighter cloud after a measurement update. Skip the matrix algebra and derivations on your first read.",
+          "question": "What do the width and tilt of a position–velocity ellipse tell you?"
+        }
+      ],
+      "takeaway": "Variance describes the spread of one error. Covariance describes the tendency of two errors to vary together."
     },
     {
-      "title": "Data-Driven Kalman-Based Velocity Estimation for Autonomous Racing",
-      "source": "ETH Zürich Research Collection",
-      "level": "Advanced",
-      "url": "https://www.research-collection.ethz.ch/entities/publication/49d0ebeb-d0c8-4695-bd52-743a37017edb",
-      "summary": "Start with the abstract. Identify why nonlinear racing dynamics complicate velocity estimation and what this Formula Student Driverless study learns from data."
+      "title": "Understanding our sensors",
+      "items": [
+        {
+          "title": "Introduction to Inertial Sensors",
+          "source": "VectorNav · Inertial Navigation Primer §1.1",
+          "type": "Reference article",
+          "level": "Beginner",
+          "url": "https://www.vectornav.com/resources/inertial-navigation-primer/theory-of-operation/theory-inertial",
+          "summary": "Use the accelerometer and gyro diagrams to identify specific force and angular rate along the sensor axes. To recover forward acceleration we need to align those axes with the car and account for gravity. Even a small remaining bias accumulates in velocity.",
+          "question": "How could a tilted IMU make a stationary car appear to accelerate?"
+        },
+        {
+          "title": "Model an Anti-Lock Braking System",
+          "source": "MathWorks",
+          "type": "Applied article",
+          "level": "Beginner",
+          "url": "https://www.mathworks.com/help/simulink/slref/modeling-an-anti-lock-braking-system.html",
+          "summary": "Read Model Physics, then compare wheel and vehicle speed in the ABS plots. Jump to Simulate Without ABS and the final braking comparison. Follow the gap at lockup under hard braking. Under hard acceleration, wheelspin reverses the error. The plots are enough, no Simulink setup is needed.",
+          "question": "Where does the wheel trace reach zero while the car is still moving?"
+        }
+      ],
+      "takeaway": "A wheel sensor can measure rotation accurately even when rotation is a poor guide to ground speed."
+    },
+    {
+      "title": "Formula Student applications",
+      "items": [
+        {
+          "title": "How Squadra Corse PoliTO Developed Its Formula Student Driverless Vehicle",
+          "source": "MathWorks Student Lounge",
+          "type": "Case study",
+          "level": "Intermediate",
+          "essential": true,
+          "url": "https://blogs.mathworks.com/student-lounge/2026/11/30/how-squadra-corse-polito-developed-its-formula-student-driverless-vehicle/",
+          "summary": "Jump to the sideslip discussion in section 5 and the path-tracking controller in section 6. Skip perception and planning. Their kinematic estimate responds quickly but drifts as errors accumulate. Their dynamic estimate uses a model of the forces on the car. Complementary filtering blends the fast response with a steadier reference.",
+          "question": "How could knowing the car is sliding sideways help a controller avoid demanding more grip than the tyres have?"
+        }
+      ],
+      "takeaway": "PoliTO fed sideslip and grip estimates into control. Our own work starts with a narrower goal of estimating forward velocity from the IMU and wheel speed."
     }
   ]
 }

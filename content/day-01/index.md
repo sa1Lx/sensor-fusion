@@ -1,16 +1,44 @@
 # Introduction to Sensor Fusion
 
-A wheel can stop turning while the car is still moving. How can we estimate ground speed when a sensor is working perfectly and still gives the wrong answer to our question?
+A wheel locks under braking. The sensor reads zero, yet the car is still moving. How fast is it going?
 
 ## Introduction
 
-A wheel sensor reports rotation. To turn that into speed, we assume the tyre rolls without slipping. Lock the wheel under braking and the assumption fails, even if every pulse was counted correctly.
+[Watch the videos](#resources) or [explore the velocity traces](#why-do-we-need-sensor-fusion) to see what happens when wheel speed stops tracking ground speed.
 
 **Sensor fusion** combines observations from different sources using what we know about their errors and how they relate to the car’s motion. At lockup, an inertial sensor can help track the change in speed while the wheel signal loses its usual meaning.
 
 The **state** is the set of quantities we choose to describe the car at an instant. **State estimation** uses observations and a motion model to infer those quantities and how uncertain they are. A Formula Student engineer might need forward and lateral velocity to analyse a corner. An autonomous car also needs to locate itself relative to the track.
 
-> **Reading guide** · Start with the [two short videos](#resources), then follow the wheel through a braking event below. The examples illustrate how an estimator could work.
+## Learning resources
+
+{{resources}}
+
+## Why do we need Sensor Fusion?
+
+**Educational simulation · Synthetic data.** A car accelerates from rest to 27 m/s, holds speed and brakes to a stop. This one-dimensional example illustrates a possible estimator. It uses no vehicle logs or measured specifications.
+
+Start at **10 seconds**. Hide the wheel trace and compare the fused estimate with the dashed true velocity. Then select **Ideal sensors** to see how the traces overlap. Drag across the chart or move the time slider to inspect a sample.
+
+<div id="velocity-lab" class="panel"><p>Enable JavaScript to explore the synthetic run.</p></div>
+
+### What the controls mean
+
+The run starts at known zero velocity. Every **0.02 seconds**, the filter adds measured forward acceleration times elapsed time to its last estimate. It then moves a fraction **K** of the way towards the wheel reading. The same random samples repeat on every run. Noise sliders set standard deviations. Wheelspin adds a fraction of road speed and lockup removes a fraction during braking. At 100% lockup, only measurement noise remains.
+
+- **Q** is the velocity process variance added per step, in (m/s)². It describes how much uncertainty the prediction gains in one interval.
+- **R** is the variance assigned to a wheel-derived velocity reading, also in (m/s)². The sliders let these assumptions differ from the actual sensor errors.
+- **Estimated σ** is the square root of the filter’s updated velocity variance. A small value means the filter is confident. Compare it with the gap to the true trace.
+
+With **Noisy sensors**, the wheel readings scatter while the IMU trace wanders slowly. The filter trims the scatter and gets repeated chances to correct drift. Even with well-matched variances, one short run can favour a single sensor.
+
+### When the estimate goes wrong
+
+Select **Hard braking with wheel lockup**. The gain barely changes when the wheel stops because this filter bases its gain on variances, even when the readings suddenly disagree. Raising R helps during slip but also weakens useful wheel corrections elsewhere. In **IMU drift**, that trade-off lets persistent acceleration bias build up.
+
+The filter can even predict a negative velocity as the car brakes with a locked wheel. It keeps subtracting speed from an estimate that was already too low. The synthetic car never reverses.
+
+A future design could estimate bias, increase R when slip is likely, or reject an invalid reading altogether. Those choices would need testing against independent measurements.
 
 ## Understanding our sensors
 
@@ -100,21 +128,26 @@ At very low speeds the direction becomes poorly defined. Lateral velocity is par
 
 Validated estimates could support **torque vectoring** by relating wheel slip to vehicle motion. For **vehicle dynamics analysis**, we could compare suspension travel with roll rate in a corner. **Autonomous control** could use estimated velocity alongside a separate localisation system to follow a path. Which states are observable depends on the sensors, manoeuvres and model.
 
-## Learning resources
-
-Start with essential viewing and reading. Use the mathematical foundations as needed, then see how another Formula Student team approaches the problem.
-
-{{resources}}
-
 ## Self-assessment
 
-Check each question when you can explain your answer to a teammate.
+Answer each question before opening it.
 
-- [ ] Why does a small accelerometer bias or tilt error cause velocity drift?
-- [ ] How do wheelspin and lockup affect wheel-based speed in opposite directions?
-- [ ] Why would two slipping wheels give less independent information than we might expect?
-- [ ] What happens to the weighted estimate if the second reading becomes less certain?
-- [ ] How does process noise differ from measurement noise?
-- [ ] When should the Kalman gain for a direct speed reading be close to one?
-- [ ] Which states matter for cornering, and what extra information might sideslip and position require?
-- [ ] What do a load cell and a suspension potentiometer each measure, and why does the mounting point matter?
+<details class="answer"><summary>Why does integrating accelerometer measurements lead to velocity drift?</summary><p>Every small acceleration error adds to the previous velocity error. A constant bias gives an error proportional to elapsed time. A small tilt can also leak gravity into the forward axis.</p></details>
+
+<details class="answer"><summary>How can a wheel report zero while the car is still moving?</summary><p>Under hard braking, the wheel can lock and slide. Its angular speed is zero while the car still has forward velocity.</p></details>
+
+<details class="answer"><summary>Why might all driven wheels overestimate velocity together?</summary><p>If drive torque exceeds the grip available at each driven tyre, all can spin faster than free rolling would require. The shared error survives averaging.</p></details>
+
+<details class="answer"><summary>What does covariance physically represent?</summary><p>It measures whether deviations tend to occur together. Positive covariance means the deviations tend to have the same sign. Negative covariance means opposite signs. Near zero can still hide a nonlinear relationship.</p></details>
+
+<details class="answer"><summary>What happens when measurement uncertainty increases?</summary><p>Holding the prediction fixed, increasing R lowers the gain. The wheel reading moves the estimate less and reduces its uncertainty less.</p></details>
+
+<details class="answer"><summary>What happens when process uncertainty increases?</summary><p>Increasing Q makes the prediction less certain. For the same positive wheel variance, the gain rises and the update moves further towards the wheel reading.</p></details>
+
+<details class="answer"><summary>When should we trust the IMU prediction more than wheel speed?</summary><p>During brief wheelspin or lockup, a well-aligned IMU starting from a recent reliable estimate can be a better guide. Over a longer gap, bias and drift become important.</p></details>
+
+<details class="answer"><summary>Why can a conventional Kalman filter fail during wheelspin?</summary><p>The model assumes wheel speed measures vehicle velocity with zero-mean errors. Repeated readings biased high pull the estimate upwards. A small R makes this worse.</p></details>
+
+<details class="answer"><summary>How do heading, yaw rate and sideslip angle differ?</summary><p>Heading is where the nose points relative to a reference. Yaw rate is rotation about the vehicle’s vertical axis. Sideslip is the angle between the forward axis and the direction of travel at the centre of gravity.</p></details>
+
+<details class="answer"><summary>What else might we need to estimate lateral velocity reliably?</summary><p>Wheel speed alone gives little sideways information. Possible constraints include a validated tyre and vehicle model with suitable inputs, or an independent ground-velocity vector and a heading reference.</p></details>

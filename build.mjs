@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, readdirSync, rmSync, ex
 import MarkdownIt from 'markdown-it'
 import katex from 'katex'
 import hljs from 'highlight.js'
+import { resourcePath } from './resource-path.mjs'
 
 const read = path => readFileSync(path, 'utf8')
 const icon = name => read(`node_modules/lucide-static/icons/${name}.svg`).replace('<svg', '<svg aria-hidden="true"')
@@ -65,6 +66,9 @@ function lesson(id) {
   const folder = `content/${id}`
   const source = read(`${folder}/index.md`)
   const groups = JSON.parse(read(`${folder}/resources.json`))
+  const stages = groups.stages
+  const items = stages ? stages.flatMap(stage=>stage.items) : Object.values(groups).flat()
+  const cards = stages ? resourcePath(id, stages, esc, icon) : resources(groups)
   const topics = []
   const tokens = md.parse(source, {})
   const title = tokens[1].content
@@ -79,7 +83,7 @@ function lesson(id) {
   }
   const html = md.renderer.render(tokens, md.options, {})
     .replace('<p>{{weights}}</p>', weights)
-    .replace('<p>{{resources}}</p>', resources(groups))
+    .replace('<p>{{resources}}</p>', cards)
     .replace(/<li>\[ \] (.*?)<\/li>/g, (_, text) =>
       `<li class="check"><label><input type="checkbox" data-question="${id}-${++question}">${text}</label></li>`)
   const entries = []
@@ -90,10 +94,13 @@ function lesson(id) {
       entries.push(section)
     } else if (t.type === 'inline') section.body += ' ' + t.content
   }
-  for (const item of Object.values(groups).flat()) entries.push({ label:item.title, anchor:'resources', body:item.summary+' '+item.source })
+  for (const item of items) {
+    const stage = stages?.findIndex(s=>s.items.includes(item))
+    entries.push({ label:item.title, anchor:stages ? 'stage-'+(stage+1) : 'resources', body:item.summary+' '+item.source })
+  }
   mkdirSync(`dist/${id}`, { recursive:true })
   if (existsSync(`${folder}/media`)) cpSync(`${folder}/media`, `dist/${id}/media`, { recursive:true })
-  return { id, number:id.slice(4), title, summary, topics, html, entries, count:Object.values(groups).flat().length }
+  return { id, number:id.slice(4), title, summary, topics, html, entries, count:items.length }
 }
 const days = readdirSync('content').filter(id => /^day-\d+$/.test(id))
   .sort((a,b) => Number(a.slice(4))-Number(b.slice(4))).map(lesson)
@@ -166,6 +173,7 @@ function page(day, index) {
 ${day?['katex','code'].map(s=>`<link rel="stylesheet" href="../assets/${s}.css">`).join(''):''}
 <link rel="stylesheet" href="${root}assets/style.css">
 <script src="${root}assets/site.js" defer></script>
+${day?.id==='day-01' ? '<link rel="stylesheet" href="./media/lesson.css"><script type="module" src="./media/lesson.js"></script>' : ''}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
