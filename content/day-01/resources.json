@@ -1,7 +1,7 @@
 {
   "Essential viewing": [
     {
-      "title": "Understanding Sensor Fusion and Tracking, Part 1 — What Is Sensor Fusion?",
+      "title": "What Is Sensor Fusion? (Understanding Sensor Fusion and Tracking, Part 1)",
       "source": "MathWorks",
       "level": "Beginner",
       "duration": "≈ 13 min",
@@ -9,7 +9,7 @@
       "summary": "Watch how sensors fill gaps in one another’s observations. Distinguish locating your own vehicle from tracking objects around it."
     },
     {
-      "title": "Understanding Kalman Filters, Part 1 — Why Use Kalman Filters?",
+      "title": "Why Use Kalman Filters? (Understanding Kalman Filters, Part 1)",
       "source": "MathWorks",
       "level": "Beginner",
       "duration": "≈ 7 min",
@@ -19,14 +19,14 @@
   ],
   "Essential reading": [
     {
-      "title": "Inertial Navigation Primer §1.1 — Inertial Sensors",
+      "title": "Inertial Sensors (Inertial Navigation Primer §1.1)",
       "source": "VectorNav",
       "level": "Beginner",
       "url": "https://www.vectornav.com/resources/inertial-navigation-primer/theory-of-operation/theory-inertial",
       "summary": "Use the diagrams to connect physical motion to the six channels of an IMU. Skip the performance tables on a first pass."
     },
     {
-      "title": "Inertial Navigation Primer §3.3 — INS Error Budget",
+      "title": "INS Error Budget (Inertial Navigation Primer §3.3)",
       "source": "VectorNav",
       "level": "Intermediate",
       "url": "https://www.vectornav.com/resources/inertial-navigation-primer/specifications--and--error-budgets/specs-inserrorbudget",
@@ -42,14 +42,14 @@
   ],
   "Mathematical foundations": [
     {
-      "title": "STAT 414 · Lesson 16 — Normal Distributions",
+      "title": "Normal Distributions (STAT 414, Lesson 16)",
       "source": "Penn State",
       "level": "Beginner",
       "url": "https://online.stat.psu.edu/stat414/Lesson16",
       "summary": "Use §16.1 to see how the mean moves a bell curve and how variance affects its width. Imagine measurement error on the horizontal axis."
     },
     {
-      "title": "STAT 414 · Lesson 18 — The Correlation Coefficient",
+      "title": "The Correlation Coefficient (STAT 414, Lesson 18)",
       "source": "Penn State",
       "level": "Intermediate",
       "url": "https://online.stat.psu.edu/stat414/Lesson18",
@@ -67,7 +67,7 @@
   ],
   "Optional deep dives": [
     {
-      "title": "Inertial Navigation Primer §2.8 — Kalman Filter",
+      "title": "Kalman Filter (Inertial Navigation Primer §2.8)",
       "source": "VectorNav",
       "level": "Intermediate",
       "url": "https://www.vectornav.com/resources/inertial-navigation-primer/math-fundamentals/math-kalman",

@@ -2,6 +2,7 @@
 
 ## Scope and editorial approach
 
+- Write in plain, direct language. Avoid stock phrases and em dashes, including in resource titles.
 - Maintain one shared learning path on sensor fusion for Formula Student. Connect instrumentation, data acquisition, modelling, estimation and vehicle dynamics in each relevant lesson.
 - The planned sensor set covers a load cell, suspension potentiometers, a wheel speed sensor and an IMU. Treat installation details as unconfirmed. Clearly identify other instruments as external examples.
 - Keep the guide free of team branding. Credit Sailesh discreetly in the lesson footer only. Omit other personal names, assignments, internal deadlines and team designations. Credit learning sources by institution. Publish only requested days.
