@@ -126,8 +126,7 @@ function diagram() {
 }
 
 function overview() {
-  return `<div class="eyebrow">Engineering notebook</div>
-    <h1>Sensor Fusion</h1>
+  return `<h1>Sensor Fusion</h1>
     <p class="intro">How can we estimate the motion of a Formula Student car from wheel speed, inertial measurements, suspension travel and force?</p>
     ${diagram()}
     <div class="path-title"><h2>Learning path</h2><span>${days.length} ${days.length===1?'day':'days'}</span></div>
