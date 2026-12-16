@@ -152,7 +152,7 @@ function page(day, index) {
   </details>`).join('')
   const article = day && `<article><div class="eyebrow">Day ${day.number}</div>${day.html}
     <button id="complete" data-day="${day.id}" aria-pressed="false">${icon('check')}<span>Mark day complete</span></button>
-    <footer class="byline">Written by Sailesh</footer>
+    <footer class="byline">Authored by Sailesh</footer>
     <nav class="pages"><a href="${prev?'../'+prev.id+'/':'../'}">${icon('arrow-left')} ${prev?'Day '+prev.number:'Overview'}</a>
     ${next?`<a href="../${next.id}/">Day ${next.number} ${icon('arrow-right')}</a>`:''}</nav>
     </article>`

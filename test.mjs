@@ -34,7 +34,7 @@ try {
     assert(await page.evaluate(()=>[...document.querySelectorAll('.katex-display')].every(el=>el.scrollWidth<=el.clientWidth+1)))
     assert.equal(await page.locator('.katex-display').count(),3)
     assert.equal(await page.locator('.resource').count(),10)
-    assert.equal(await page.textContent('article footer'),'Written by Sailesh')
+    assert.equal(await page.textContent('article footer'),'Authored by Sailesh')
     assert(await page.evaluate(()=>[...document.querySelectorAll('.topics a[href*="day-01"],article a[href^="#"]')].every(a=>document.querySelector(a.hash))))
     if(width<961) await page.click('#menu')
     await page.locator('.topics a[href*="day-01/#resources"]').click()
