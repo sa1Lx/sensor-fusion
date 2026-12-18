@@ -1,4 +1,5 @@
 {
+  "guide": "Watch [stages 1 to 4](#stage-1) in order. Pause at the [visual explanation](#stage-3) to follow one prediction and update. Try the [velocity playground](#why-do-we-need-sensor-fusion), then read the [Formula Student case study](#stage-7).\n\nFor extra practice, see [the maths illustrations](#stage-5) and [the sensor and braking examples](#stage-6).",
   "stages": [
     {
       "title": "Understanding sensor fusion",

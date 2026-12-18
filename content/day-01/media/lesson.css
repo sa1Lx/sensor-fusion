@@ -1,52 +1,13 @@
-.study-plan{padding:18px 22px;font-size:15px}
-.study-plan div,.card-actions,.scenario,.time,.param{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.study-plan div,.scenario,.param{flex-wrap:wrap}
-.study-plan p{margin:12px 0 4px}
-.study-plan small,.resource small,#study-count,.lab-note{color:var(--muted);font-size:13px}
-.stage h3{display:flex;align-items:baseline;gap:12px;margin-top:42px}
-.stage h3 span,.chapters b{font:var(--mono);color:var(--red)}
-.stage h3 span{font-size:16px}
-.stage .resource{display:block;padding:20px}
-.card-content{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
-.resource:has(.player):not(.featured,.playing) .card-content{grid-template-columns:34% 1fr}
-.card-meta{color:var(--muted);font-size:12px}
-.card-meta b{color:var(--fg);font-weight:550}
-.resource h4{margin:5px 0 2px;font-size:18px;line-height:1.35;letter-spacing:-.02em;color:var(--fg)}
-.resource a:hover,.card-actions a,.resource.featured h4 a:hover{color:var(--red)}
-.resource a .lucide{display:inline;vertical-align:middle;width:15px;height:15px}
-.stage .resource p{margin:10px 0 0}
-.stage .resource .prompt{font-weight:550;color:var(--fg);margin:16px 0 12px}
-.card-actions{border-top:1px solid var(--border);padding-top:12px;font-size:13px}
-.card-actions label,.legend label{cursor:pointer;display:flex;align-items:center;gap:8px}
-.card-actions input,.legend input{margin:0;width:16px;height:16px}
-.takeaway{font-size:14px;border-left:2px solid var(--red);padding-left:14px}
-.takeaway strong{margin-right:6px}
-.featured{border-top:2px solid var(--red)}
-.featured h4{font-size:22px}
-.player{aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:9px;background:#08090b;align-self:start}
-.player button,.player iframe,.player img{width:100%;height:100%;border:0;object-fit:cover;display:block}
-.player button[hidden],.close-player{display:none}
-.player button:focus-visible{outline-offset:-4px}
-.player span,.player time{position:absolute;color:white;border-radius:6px}
-.player span{top:50%;left:50%;transform:translate(-50%,-50%);background:#d42924ed;display:grid;place-items:center;width:48px;height:34px}
-.player span svg{fill:currentColor}
-.player button:hover span{background:#f02e29}
-.player time{bottom:6px;right:6px;background:#000c;padding:2px 6px;font:var(--mono)}
-.playing .close-player{display:block;justify-self:end;color:var(--red)}
-.chapters{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0}
-.chapters a,.scenario button,.scenario select{font-size:13px;padding:6px 10px;background:var(--bg);border-radius:6px;border:1px solid var(--border);color:var(--fg)}
-.corrections{font-size:13px;color:var(--copy)}
-.corrections b{color:var(--fg);margin-right:6px}
-.answer{border-top:1px solid var(--border)}
-.answer summary{padding:16px 4px;gap:16px;font-weight:540;color:var(--fg)}
-.answer summary:after{content:'+';color:var(--red);font:var(--mono);font-size:20px}
-.answer[open] summary:after{content:'−'}
-.answer p{padding:0 8px;margin:0 0 20px}
-
+.scenario,.time,.param{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.scenario,.param{flex-wrap:wrap}
+.lab-note{color:var(--muted);font-size:13px}
+.legend label{cursor:pointer;display:flex;align-items:center;gap:8px}
+.legend input{margin:0;width:16px;height:16px}
+.scenario button,.scenario select{font-size:13px;padding:6px 10px;background:var(--bg);border-radius:6px;border:1px solid var(--border);color:var(--fg)}
 #velocity-lab{padding:20px;font-size:14px;line-height:1.55;--wheel:#f6b559;--imu:#58c2ef;--fused:#ff645d}
 .light #velocity-lab{--wheel:#9f5c00;--imu:#007698;--fused:#cb2723}
 .scenario select{font:inherit;flex:1;min-width:0;max-width:100%;padding:8px;cursor:pointer}
-.scenario button:hover,.chapters a:hover{border-color:var(--red)}
+.scenario button:hover{border-color:var(--red)}
 .legend,.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 12px}
 .legend label{font-size:13px;flex-wrap:wrap;gap:3px 7px;font-weight:550;color:var(--trace)}
 .legend output{font:var(--mono);color:var(--copy);width:100%;padding-left:23px}
@@ -78,9 +39,8 @@
 .param input{width:100%;margin:0;height:22px}
 #velocity-lab .lab-note{margin:8px 0}
 @media(max-width:740px){
-  .stage .resource,.study-plan,#velocity-lab{padding:14px}
-  .resource:has(.player):not(.featured,.playing) .card-content,#velocity-lab fieldset{grid-template-columns:minmax(0,1fr)}
-  .stage h3{font-size:19px}
+  #velocity-lab{padding:14px}
+  #velocity-lab fieldset{grid-template-columns:minmax(0,1fr)}
   .scenario select{order:3;flex-basis:100%}
   .legend,.metrics{grid-template-columns:1fr 1fr;gap:10px 4px}
   .metrics b{margin:0}
@@ -90,5 +50,4 @@
   .legend output{padding-left:19px;font-size:11px}
   .param input{height:28px}
   .time input{max-width:60%}
-  .featured h4{font-size:19px}
 }

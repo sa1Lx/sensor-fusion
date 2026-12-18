@@ -1,0 +1,62 @@
+{
+  "guide": "Watch Part 3 for the intuition, then pause [Part 4](#stage-2) at each update and follow the [worked example](#one-worked-example). Keep the [two references](#stage-3) handy for the equations and sensor axes.",
+  "stages": [
+    {
+      "title": "How much should the wheel count?",
+      "items": [
+        {
+          "title": "Optimal State Estimator",
+          "source": "MATLAB · Understanding Kalman Filters, Part 3",
+          "essential": true,
+          "level": "Beginner",
+          "seconds": 402,
+          "url": "https://www.youtube.com/watch?v=ul3u2yLPwU0",
+          "summary": "Watch how the widths of the two distributions affect the result. The video uses car position. Apply the same idea to a velocity prediction from the IMU and a measurement from the wheel.",
+          "question": "Which reading should carry more weight when the wheel signal is noisy?"
+        }
+      ],
+      "takeaway": "Under the filter’s assumptions, the optimal unbiased estimate has the smallest error variance."
+    },
+    {
+      "title": "Follow one complete cycle",
+      "items": [
+        {
+          "title": "Optimal State Estimator Algorithm",
+          "source": "MATLAB · Understanding Kalman Filters, Part 4",
+          "essential": true,
+          "primary": true,
+          "level": "Beginner",
+          "seconds": 517,
+          "url": "https://www.youtube.com/watch?v=VFXf1lIZ3p8",
+          "summary": "Follow the prediction of both the state and its uncertainty. Find the gain, then watch how the measurement changes both estimates. Focus on the sequence. You can skip memorising the matrix equations.",
+          "question": "Which two results of the correction become inputs to the next prediction?"
+        }
+      ],
+      "takeaway": "The filter carries forward an estimate and a measure of how far it might be wrong."
+    },
+    {
+      "title": "Supporting references",
+      "items": [
+        {
+          "title": "Kalman Filter Equations (Summary)",
+          "source": "Alex Becker · KalmanFilter.net",
+          "type": "Reference sheet",
+          "level": "Intermediate",
+          "url": "https://kalmanfilter.net/multiSummary.html",
+          "summary": "Start with the prediction and update diagram. Match its five equations to the five scalar steps below. The matrix forms generalise these steps to more states. Leave the derivations for later.",
+          "question": "Where does process uncertainty enter the cycle, and where does measurement uncertainty enter?"
+        },
+        {
+          "title": "IMU and Vehicle Coordinate Frame Conventions",
+          "source": "SBG Systems · Qinertia Reference Manual",
+          "type": "Reference",
+          "level": "Beginner",
+          "url": "https://support.sbg-systems.com/sc/qd/latest/reference-manual/conventions",
+          "summary": "Read IMU Coordinate Frame and Vehicle Coordinate Frame. Compare the sensor axes with the car axes and use the right-hand rule to check positive rotation. Verify the actual output settings and mounting before using any log.",
+          "question": "If positive yaw is about a downward axis, which turn gives a positive reading?"
+        }
+      ],
+      "takeaway": "The equations only combine signals correctly when units, times and directions agree."
+    }
+  ]
+}

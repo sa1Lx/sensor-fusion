@@ -68,7 +68,7 @@ function lesson(id) {
   const groups = JSON.parse(read(`${folder}/resources.json`))
   const stages = groups.stages
   const items = stages ? stages.flatMap(stage=>stage.items) : Object.values(groups).flat()
-  const cards = stages ? resourcePath(id, stages, esc, icon) : resources(groups)
+  const cards = stages ? resourcePath(id, stages, esc, icon, md.render(groups.guide || '')) : resources(groups)
   const topics = []
   const tokens = md.parse(source, {})
   const title = tokens[1].content
@@ -100,7 +100,8 @@ function lesson(id) {
   }
   mkdirSync(`dist/${id}`, { recursive:true })
   if (existsSync(`${folder}/media`)) cpSync(`${folder}/media`, `dist/${id}/media`, { recursive:true })
-  return { id, number:id.slice(4), title, summary, topics, html, entries, count:items.length }
+  return { id, number:id.slice(4), title, summary, topics, html, entries, count:items.length,
+    staged: Boolean(stages), css: existsSync(`${folder}/media/lesson.css`), js: existsSync(`${folder}/media/lesson.js`) }
 }
 const days = readdirSync('content').filter(id => /^day-\d+$/.test(id))
   .sort((a,b) => Number(a.slice(4))-Number(b.slice(4))).map(lesson)
@@ -173,7 +174,9 @@ function page(day, index) {
 ${day?['katex','code'].map(s=>`<link rel="stylesheet" href="../assets/${s}.css">`).join(''):''}
 <link rel="stylesheet" href="${root}assets/style.css">
 <script src="${root}assets/site.js" defer></script>
-${day?.id==='day-01' ? '<link rel="stylesheet" href="./media/lesson.css"><script type="module" src="./media/lesson.js"></script>' : ''}
+${day?.staged ? '<link rel="stylesheet" href="../assets/resources.css"><script type="module" src="../assets/resources.js"></script>' : ''}
+${day?.css ? '<link rel="stylesheet" href="./media/lesson.css">' : ''}
+${day?.js ? '<script type="module" src="./media/lesson.js"></script>' : ''}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

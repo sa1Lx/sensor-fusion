@@ -1,13 +1,12 @@
 const clock = seconds => [Math.floor(seconds/60), seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
 
-export function resourcePath(id, stages, esc, icon) {
+export function resourcePath(id, stages, esc, icon, guide) {
   const items = stages.flatMap(stage=>stage.items)
   const total = items.reduce((s,item)=>s+(item.essential && item.seconds || 0),0)
   const opener = `<div class="study-plan panel">
     <div><strong>${clock(total)} essential viewing</strong><span id="study-count">0 of ${items.length} completed</span></div>
     <progress id="study-progress" value="0" max="${items.length}" aria-label="Resources completed"></progress>
-    <p>Watch <a href="#stage-1">stages 1 to 4</a> in order. Pause at the <a href="#stage-3">visual explanation</a> to follow one prediction and update. Try the <a href="#why-do-we-need-sensor-fusion">velocity playground</a>, then read the <a href="#stage-7">Formula Student case study</a>.</p>
-    <p>For extra practice, see <a href="#stage-5">the maths illustrations</a> and <a href="#stage-6">the sensor and braking examples</a>.</p>
+    ${guide}
     <small>Tick items to save your progress in this browser. Reading time is separate.</small>
   </div>`
 
@@ -23,10 +22,10 @@ export function resourcePath(id, stages, esc, icon) {
     const jumps = chapters ? `<nav class="chapters" aria-label="Video chapters">${chapters.map(([start,label])=>
       `<a href="${esc(url)}&amp;t=${start}s" target="_blank" rel="noopener noreferrer" data-start="${start}"><b>${clock(start)}</b> ${esc(label)}</a>`).join('')}</nav>
       <p class="corrections"><b>Creator’s corrections</b> ${esc(corrections)}</p>` : ''
-    return `<section class="resource panel${chapters?' featured':''}">
+    return `<section class="resource panel${chapters || item.primary?' featured':''}">
       <div class="card-content">${poster}
         <div>
-          <div class="card-meta"><b>${essential?'Essential':'Supplementary'}</b> · ${esc(item.type || 'Video')} · ${esc(level)}</div>
+          <div class="card-meta"><b>${essential?'Essential':'Supplementary'}</b> · ${esc(item.type || 'Video')} · ${esc(level)}${item.primary?' · Main lesson':''}</div>
           <h4><a ${link}>${esc(title)} ${icon('arrow-up-right')}</a></h4>
           <small>${esc(source)}</small>
           <p>${esc(summary)}</p>

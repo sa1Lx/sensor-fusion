@@ -1,6 +1,6 @@
 # Sensor Fusion
 
-A shared Formula Student learning guide for vehicle state estimation. [Day 01](content/day-01/index.md) introduces the sensors, uncertainty and Kalman filter intuition through braking and cornering examples. The sensor map and example values are illustrative.
+A shared Formula Student learning guide for vehicle state estimation. [Day 01](content/day-01/index.md) introduces the sensors, uncertainty and Kalman filter intuition through braking and cornering examples. [Day 02](content/day-02/index.md) follows one scalar velocity update and explains how to check sensor inputs. The sensor map and example values are illustrative.
 
 ## Local preview
 
@@ -19,10 +19,10 @@ Run `npm.cmd test` to rebuild and check navigation, search, progress, equations 
 ## Add a lesson
 
 1. Copy `templates/` to the next numbered folder under `content/`. Use the form `day-NN` with a two-digit minimum. Keep unpublished drafts outside `content/`.
-2. In `index.md`, start with one plain-text H1 and a short introductory paragraph. Use unique H2 titles for the sidebar and H3 for subtopics. Use English letters and digits for stable anchors. End with a self-assessment using Markdown task list items.
-3. Fill `resources.json` using [the first lesson](content/day-01/resources.json) as an example. Each group maps to an array. Each card needs `title`, `source`, `url`, `level` and `summary`. Add `duration` for videos with verified runtimes. Keep `{{resources}}` on its own line below the learning resources heading.
+2. In `index.md`, start with one plain-text H1 and a short introductory paragraph. Use unique H2 titles for the sidebar and H3 for subtopics. Use English letters and digits for stable anchors. End with a self-assessment using expandable answers or a checklist.
+3. Follow [Day 02’s resource format](content/day-02/resources.json). Write a short Markdown `guide` and an array of `stages`, each with a title, items and a takeaway. For YouTube cards, record verified runtimes in `seconds` and save thumbnails as `media/VIDEO_ID.jpg`. Set `primary` to true to feature a resource. Keep `{{resources}}` on its own line below the learning resources heading.
 4. Use `$v_x$` inline or `$$` on separate lines enclosing a display equation. KaTeX runs at build time. Use fenced code with a language such as `matlab` or `python`. Put lesson figures and public datasets in a sibling `media/` folder and reference them with `./media/filename`. Only trusted Markdown is supported because HTML is enabled.
-5. For new interactive elements, follow the `{{weights}}` example in `build.mjs` and initialise the element only where it exists in `assets/site.js`. Keep the core idea understandable without interaction.
+5. The builder loads shared cards, playback and progress for staged lessons. Add lesson-specific styles or behaviour in `media/lesson.css` or `media/lesson.js`. The builder includes these files only on their own lesson page when present.
 6. Run the browser checks, review the new lesson and verify sources. Commit and push to `main`. The builder discovers days numerically, builds the overview, sidebar and search index and links adjacent days. The first day links back to the overview. The newest day has no next link.
 
 The build recreates `dist/` from source. Edit the Markdown, generator and assets directly. Fonts, icons, equation styles and syntax highlighting are local. Search runs in the browser. Checklist answers, theme and completion stay in the browser's local storage.
