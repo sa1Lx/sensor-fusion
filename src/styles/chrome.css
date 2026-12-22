@@ -46,6 +46,10 @@
 #search kbd { margin-left: auto }
 #theme .lucide-sun, :root.light #theme .lucide-moon { display: none }
 :root.light #theme .lucide-sun { display: block }
+/* Sound is off until the reader presses this. The crossed speaker shows the off state. */
+#sound .lucide-volume-2, #sound[aria-pressed=true] .lucide-volume-x { display: none }
+#sound[aria-pressed=true] .lucide-volume-2 { display: block }
+#sound[aria-pressed=true] { color: var(--fg) }
 
 #reading {
   position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px;
@@ -169,6 +173,14 @@ dialog#finder[open] { animation: finder-in var(--base) var(--ease) }
 @media (max-width: 380px) {
   .brand { font-size: 14.5px; gap: 8px }
   .brand svg { width: 26px; height: 26px }
+  /* Four controls and the name share 296 px here. */
+  .bar { gap: 2px }
+  .bar .square, #search { width: 36px }
+}
+@media (max-width: 340px) {
+  /* A lesson also has the menu button, so the name gives up a little room. */
+  .bar[data-kind=lesson] .brand { font-size: 13px; gap: 6px }
+  .bar[data-kind=lesson] .brand svg { width: 24px; height: 24px }
 }
 @media (min-width: 961px) {
   .nav-collapsed #sidebar { transform: translateX(-102%); visibility: hidden }

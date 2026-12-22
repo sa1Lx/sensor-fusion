@@ -2,6 +2,7 @@
 import '../styles/tokens.css'
 import '../styles/base.css'
 import '../styles/chrome.css'
+import '../styles/cursor.css'
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url'
 import plexSans from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url'
 import plexSansGreek from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-greek-wght-normal.woff2?url'
@@ -112,6 +113,7 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
   {lesson && <div class="crumb"><a href={root}>Overview</a><Icon name="chevron-right" /><span>Day {lesson.data.number}</span></div>}
   {kind === 'home' && <nav class="bar-links" aria-label="Sections"><a href="#drift">Drift experiment</a><a href="#path">Lessons</a></nav>}
   <button id="search" type="button" aria-label="Search notes" aria-haspopup="dialog"><Icon name="search" /><span>Search notes</span><kbd>Ctrl K</kbd></button>
+  <button class="square" id="sound" type="button" aria-label="Sound" aria-pressed="false"><Icon name="volume-2" /><Icon name="volume-x" /></button>
   <button class="square" id="theme" type="button" aria-label="Switch theme"><Icon name="sun" /><Icon name="moon" /></button>
   {kind === 'lesson' && <div id="reading" aria-hidden="true"></div>}
 </header>

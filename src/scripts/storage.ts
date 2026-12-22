@@ -7,6 +7,7 @@
 //   fusion:day-NN-resource-URL       resource card
 //   fusion:last                      id of the lesson opened most recently
 //   fusion:nav                       "closed" when the desktop sidebar is collapsed
+//   fusion:sound                     "on" when the reader has switched sound on
 
 export interface LessonProgress { id: string; number: string; title: string; track: string[] }
 

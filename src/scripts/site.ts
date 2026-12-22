@@ -138,6 +138,32 @@ document.addEventListener('keydown', event => {
   }
 })
 
+// The pointer reticle is decoration. It loads after the page, for a mouse only, and never under reduced motion.
+if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const reticle = () => { import('./cursor.ts').then(({ initCursor }) => initCursor()).catch(() => {}) }
+  if (document.readyState === 'complete') reticle()
+  else addEventListener('load', reticle, { once: true })
+}
+
+// Sound is off until the reader switches it on. The audio code is fetched only then.
+const soundButton = $('#sound')
+if (soundButton) {
+  let on = get('sound') === 'on'
+  let fetched = false
+  const apply = () => {
+    soundButton.setAttribute('aria-pressed', String(on))
+    if (!on && !fetched) return
+    fetched = true
+    import('./sound.ts').then(sound => on ? sound.start() : sound.stop()).catch(() => {})
+  }
+  soundButton.addEventListener('click', () => {
+    on = !on
+    save('sound', on ? 'on' : 'off')
+    apply()
+  })
+  apply()
+}
+
 // Checklists and resource cards remember their state.
 for (const box of all<HTMLInputElement>('[data-question]')) {
   box.checked = get(box.dataset.question!) === 'true'
