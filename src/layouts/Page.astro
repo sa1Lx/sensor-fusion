@@ -1,0 +1,31 @@
+---
+// A plain page that is not a lesson: the 404 page today, a privacy page later.
+// It shares the header, search, footer and reading styles, and has no sidebar.
+import Base from './Base.astro'
+import SiteFooter from '../components/SiteFooter.astro'
+import '../styles/prose.css'
+import { site } from '../config/site.ts'
+import { getLessons } from '../lessons/index.ts'
+
+interface Props {
+  title: string
+  description: string
+  /** Site-relative path of the page, for example "privacy/". */
+  path: string
+  /** Prefix for links back into the site. One level up by default. */
+  root?: string
+  /** Keep the page out of search engines. */
+  noindex?: boolean
+}
+const { title, description, path, root = '../', noindex = false } = Astro.props
+const lessons = await getLessons()
+---
+<Base title={`${title} | ${site.name}`} description={description} path={path} kind="page" root={root} noindex={noindex} lessons={lessons}>
+  <main id="main" class="page-main">
+    <article class="page">
+      <h1>{title}</h1>
+      <slot />
+    </article>
+    <SiteFooter root={root} lessons={lessons} />
+  </main>
+</Base>

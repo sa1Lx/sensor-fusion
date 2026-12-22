@@ -1,0 +1,19 @@
+---
+// Served by GitHub Pages and Cloudflare Pages for any address that has no file.
+// It can appear at any depth, so every link starts from the configured base path.
+import Page from '../layouts/Page.astro'
+import { site, href } from '../config/site.ts'
+import { getLessons } from '../lessons/index.ts'
+
+const lessons = await getLessons()
+---
+<Page title="Page not found" description="Nothing is published at this address." path="404.html" root={href()} noindex>
+  <div class="lead"><p>Nothing is published at this address. The link may be out of date, or the address may have a typing error.</p></div>
+  <p class="page-hint">Search the notes from the top bar, or start from one of these.</p>
+  <nav class="pages" aria-label="Lessons">
+    <a href={href()}><span>Overview</span><strong>{site.name}</strong></a>
+    {lessons.map(({ data }) => (
+      <a href={href(`${data.id}/`)}><span>Day {data.number}</span><strong>{data.title}</strong></a>
+    ))}
+  </nav>
+</Page>
