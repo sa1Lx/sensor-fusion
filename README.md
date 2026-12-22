@@ -40,7 +40,7 @@ and open [the preview](http://127.0.0.1:4173/sensor-fusion/). Rebuild after edit
 
 ## How the site is built
 
-[Astro](https://astro.build/) generates static HTML. Lesson text stays in Markdown under `content/`. Lesson pages do not load the 3D code.
+[Astro](https://astro.build/) generates static HTML. Lesson text stays in Markdown under `content/`. The reading content of a lesson is plain HTML. A lesson may open with a 3D scene, which loads after the page and falls back to the plain figure.
 
 | Path | Contents |
 | --- | --- |
@@ -51,8 +51,8 @@ and open [the preview](http://127.0.0.1:4173/sensor-fusion/). Rebuild after edit
 | `src/layouts/`, `src/components/` | Page shell, header, footer and the homepage sections |
 | `src/styles/` | Styles. `tokens.css` holds the colours, type and spacing |
 | `src/sim/` | Simulation mathematics: orientation, drift, signals and the scalar estimator. No drawing code |
-| `src/scenes/` | Drawing code for the 3D sensor (`imu/`) and the homepage plots (`plots/`) |
-| `src/scripts/` | Browser behaviour: theme, navigation, search, progress and the homepage scroll story |
+| `src/scenes/` | Drawing code for the 3D sensor (`imu/`), the 3D car (`car/`), the opening scenes of lessons (`lessons/`) and the homepage plots (`plots/`) |
+| `src/scripts/` | Browser behaviour: theme, navigation, search, progress, the homepage scroll story, the animated cursor and the optional sound |
 | `src/figures/` | Opening figures for lessons, drawn as SVG during the build |
 | `src/config/` | Site name and metadata in `site.ts`. Advertising settings in `ads.ts`, switched off |
 | `site.config.mjs` | Site address and base path, read from `SITE_URL` and `BASE_PATH` |
@@ -75,7 +75,7 @@ The build recreates `dist/` from source. Fonts, icons, equation styles and synta
    ---
    ```
 
-   `figure` names an opening figure from `src/figures/index.ts`. The current names are `traces`, `gaussians` and `drift`. Leave it out for a lesson without one. `duration` appears beside the day number. Without it the page shows the running time of the essential videos, when the lesson has any.
+   `figure` names an opening figure from `src/figures/index.ts`. The current names are `traces`, `gaussians` and `drift`. Leave it out for a lesson without one. A figure may have a 3D scene of the same name in `src/scenes/lessons/`. The lesson then opens with that scene and keeps the figure as the fallback. `duration` appears beside the day number. Without it the page shows the running time of the essential videos, when the lesson has any.
 4. Follow [Day 02’s resource format](content/day-02/resources.json). Write a short Markdown `guide` and an array of `stages`, each with a title, items and a takeaway. For YouTube cards, record verified runtimes in `seconds` and save thumbnails as `media/VIDEO_ID.jpg`. Set `primary` to true to feature a resource. Keep `{{resources}}` on its own line below the learning resources heading.
 5. Use `$v_x$` inline or `$$` on separate lines enclosing a display equation. KaTeX runs during the build. Use fenced code with a language such as `matlab` or `python`. Put lesson figures and public datasets in a sibling `media/` folder and reference them with `./media/filename`. Only trusted Markdown is supported because HTML is enabled.
 6. Staged lessons load the shared cards, playback and progress. Add lesson-specific styles or behaviour in `media/lesson.css` or `media/lesson.js`. They are included only on their own lesson page when present.
@@ -86,13 +86,21 @@ For references beside individual experiments, keep `{{resources}}` for the guide
 
 A line that says `{{ad}}` marks a place between major sections where an advertisement could go. It produces nothing while advertising is off. Read [docs/monetisation.md](docs/monetisation.md) before using it.
 
-A new lesson needs no change to the homepage, the 3D sensor or the styles.
+A new lesson needs no change to the homepage, the 3D sensor or the styles. A 3D opening scene is optional.
+
+## Opening scenes, cursor and sound
+
+- A lesson opens with a 3D scene when `src/scenes/lessons/` has a file named after the lesson's `figure`. The file exports `mount(host, { reducedMotion })` and returns an object with `dispose()`. `src/scripts/lesson-scene.ts` loads it after the page has loaded. The plain figure is in the HTML first and stays in place when WebGL is unavailable.
+- A scene pauses when it is off screen or the tab is hidden. With reduced motion it shows a still and changes only when the reader moves a control.
+- The animated cursor in `src/scripts/cursor.ts` is an extra layer over the system pointer, which stays visible. It is left out on touch devices and with reduced motion.
+- Sound in `src/scripts/sound.ts` is synthesised in the browser. It is off until the reader presses the sound button, and the choice is stored under `fusion:sound`.
 
 ## Homepage
 
 - The markup is in `src/components/home/`, the behaviour in `src/scripts/home/` and the 3D sensor in `src/scenes/imu/`. Every number on the page comes from `src/sim/`.
 - The convention is written at the top of `src/sim/orientation.ts`. Axes are right-handed. The world frame has z up. The sensor frame has x forward, y left and z up through the lid. Orientation is a unit quaternion from the sensor frame to the world frame. Yaw ψ, pitch θ and roll φ follow `R = Rz(ψ) Ry(θ) Rx(φ)`.
-- The 3D engine loads on the homepage only, after the page has loaded. A still image appears first and stays in place when WebGL is unavailable. With reduced motion the scenes change without travel and nothing plays on its own.
+- The 3D engine loads after the page has loaded, on the homepage and on lessons that open with a scene. A still image appears first and stays in place when WebGL is unavailable. With reduced motion the scenes change without travel and nothing plays on its own.
+- Below the learning path, the planned sensors are shown on a 3D car from `src/scenes/car/`. It is a conceptual model and the sensor positions are illustrative. The top view drawing stays as the fallback.
 - After changing the model, the brand mark or a lesson title, regenerate the committed images with `npm.cmd run build`, `npm.cmd run assets` and `npm.cmd run build` again. This needs Chrome. Add `stills`, `icons` or `og` to regenerate one group.
 
 ## Publish on GitHub Pages

@@ -249,7 +249,8 @@ try {
     await checkLayout('resources', width)
     await page.click('.pages a')
     await page.waitForURL(base)
-    await page.locator(width > 740 ? '.drawing text' : '.sensors a').first().click()
+    // The sensor list under the 3D car is a set of real links at every width.
+    await page.locator('.sensors a').first().click()
     await page.waitForURL('**/day-01/#wheel-speed')
     await page.click('#search')
     await page.fill('input[type=search]', 'mathematical intuition')
@@ -358,15 +359,70 @@ try {
   await page.waitForFunction(() => document.querySelector('#rig-play').classList.contains('playing'))
   await page.waitForFunction(() => document.querySelector('#rig-x').textContent === '450.0 m' && !document.querySelector('#rig-play').classList.contains('playing'), null, { timeout: 15000 })
   assert.match(await page.locator('.drift a.button').getAttribute('href'), /day-03\/#/)
+  // The planned sensors sit on a 3D car. A hotspot opens its caption and links to the lesson.
+  await page.locator('.sensor-map').evaluate(element => element.scrollIntoView({ block: 'center' }))
+  await page.waitForSelector('.sensor-map.ready', { timeout: 30000 })
+  assert.equal(await page.locator('.sensor-map .sensors a').count(), 4)
+  assert.equal(await page.locator('.car-labels button').count(), 4)
+  await page.locator('.car-labels button').first().evaluate(button => button.click())
+  await page.waitForSelector('.car-panel:not([hidden])')
+  assert.match(await page.locator('.car-panel a').getAttribute('href'), /day-01\/#/)
+  assert((await page.innerText('.car-panel p')).length > 20, 'the sensor caption is empty')
+  assert.equal(await page.getAttribute('.car-xray', 'aria-pressed'), 'true')
+  assert.match(await page.innerText('.sensor-map figcaption'), /Positions are illustrative/)
   // Search works from the homepage with the fetched index.
   await page.keyboard.press('Control+k')
   await page.fill('input[type=search]', 'covariance')
   await page.waitForSelector('#results a')
   await page.keyboard.press('Escape')
   assert.equal(await page.evaluate(() => document.querySelector('#finder').open), false, 'one Escape closes the search')
+  // Sound is off until the reader asks for it, and the choice is remembered.
+  assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'false')
+  assert.equal(await page.evaluate(() => localStorage.getItem('fusion:sound')), null)
+  await page.click('#sound')
+  assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'true')
+  assert.equal(await page.evaluate(() => localStorage.getItem('fusion:sound')), 'on')
+  await page.click('#sound')
+  assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'false')
+  assert.equal(await page.evaluate(() => localStorage.getItem('fusion:sound')), 'off')
+  // The cursor layer follows the mouse. The system pointer stays visible under it.
+  await page.mouse.move(700, 400)
+  await page.mouse.move(730, 430, { steps: 5 })
+  await page.waitForSelector('.cursor.on', { state: 'attached' })
+  assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).cursor), 'none')
+  assert.notEqual(await page.evaluate(() => getComputedStyle(document.body).cursor), 'none')
   assert.deepEqual(errors, [])
   await page.close()
-  console.log('3D orientation, scroll story, drift exhibit and search passed.')
+  console.log('3D orientation, scroll story, drift exhibit, sound, cursor and search passed.')
+
+  // ---------- Lessons open with a 3D scene and keep the plain figure underneath ----------
+  const opener = await browser.newPage()
+  const openerErrors = []
+  watch(opener, openerErrors)
+  let openers = 0
+  for (const width of [1440, 390]) {
+    await opener.setViewportSize({ width, height: 844 })
+    for (const day of days) {
+      await opener.goto(base + day + '/')
+      if (!(await opener.locator('.lesson-figure.staged').count())) continue
+      openers++
+      // The stage has its size before the scene arrives, so the text below it does not move.
+      const before = await opener.locator('.lesson-stage').boundingBox()
+      await opener.waitForSelector('.lesson-figure.has-scene .lesson-scene canvas', { timeout: 30000 })
+      const after = await opener.locator('.lesson-stage').boundingBox()
+      assert.deepEqual([after.width, after.height].map(Math.round), [before.width, before.height].map(Math.round), `${day} stage changed size at ${width}`)
+      const canvas = opener.locator('.lesson-scene canvas').first()
+      assert.equal(await canvas.getAttribute('role'), 'img', `${day} scene canvas has no role`)
+      assert((await canvas.getAttribute('aria-label') || '').length > 30, `${day} scene has no description`)
+      await opener.waitForFunction(() => getComputedStyle(document.querySelector('.lesson-stage > .fig')).visibility === 'hidden')
+      assert(await opener.locator('.lesson-figure figcaption').isVisible(), `${day} lost its caption`)
+      assert.equal(await opener.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `${day} overflows at ${width} with its scene`)
+    }
+  }
+  assert(openers >= 6, 'the three lessons should each open with a scene at both widths')
+  assert.deepEqual(openerErrors, [])
+  await opener.close()
+  console.log('Lesson scenes passed.')
 
   // ---------- A missing address gets the site's own 404 page, usable at any depth ----------
   const lost = await browser.newPage()
@@ -410,6 +466,15 @@ try {
   await still.click('#rig-play')
   assert.equal(await still.textContent('#rig-x'), '450.0 m')
   assert.equal(await still.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+  // The animated cursor is left out when reduced motion is requested.
+  await still.mouse.move(600, 400)
+  await still.mouse.move(640, 430, { steps: 4 })
+  assert.equal(await still.locator('.cursor').count(), 0)
+  // A lesson scene still appears, as a composed still.
+  for (const day of days) {
+    await still.goto(base + day + '/')
+    await still.waitForSelector('.lesson-figure.has-scene .lesson-scene canvas', { timeout: 30000 })
+  }
   assert.deepEqual(calmErrors, [])
   await calm.close()
 } finally {
@@ -429,8 +494,19 @@ try {
     assert(await page.locator('.hud').isHidden())
     assert(await page.locator('.poster-a').evaluate(image => image.complete && image.naturalWidth > 0 && Number(getComputedStyle(image).opacity) === 1))
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    // The car falls back to the top view drawing.
+    await page.locator('.sensor-map').evaluate(element => element.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(800)
+    assert.equal(await page.locator('.sensor-map.ready').count(), 0)
+    assert(await page.locator('.sensor-map .drawing img').isVisible(), 'the top view drawing is the fallback without WebGL')
+    await page.evaluate(() => scrollTo(0, 0))
     await page.locator('#resume').click()
     await page.waitForURL(base + 'day-01/')
+    // The lesson keeps its plain figure when the 3D scene cannot run.
+    await page.waitForLoadState('load')
+    await page.waitForTimeout(800)
+    assert.equal(await page.locator('.lesson-figure.has-scene').count(), 0)
+    assert(await page.locator('.lesson-stage > .fig').isVisible(), 'the plain figure is the fallback without WebGL')
     assert.deepEqual(errors, [])
     await page.close()
   }
