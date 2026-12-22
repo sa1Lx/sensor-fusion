@@ -1,54 +1,35 @@
-/* The pointer reticle. An extra layer that trails the system cursor, which stays visible.
+/* The pointer atom. An extra layer that travels with the system cursor, which stays visible.
    src/scripts/cursor.ts creates it for a mouse only, and never under reduced motion.
-   Position and ring size are written as transforms by the script. Everything else is here. */
+   The atom is drawn on a canvas centred on the pointer. Position is written as a transform by the script. */
 
 .cursor {
   position: fixed; left: 0; top: 0; z-index: 2147483000; width: 0; height: 0;
   pointer-events: none; user-select: none; color: var(--fg); opacity: 0;
-  transition: opacity 180ms var(--ease), color 180ms var(--ease);
-  will-change: transform; contain: layout style;
+  transition: opacity 200ms var(--ease), color 180ms var(--ease);
+  will-change: transform;
+  /* Light adds to whatever is under it, like a glow. */
+  mix-blend-mode: screen;
 }
 .cursor.on { opacity: 1 }
-/* Over the dark stages the reticle stays light, also in the light theme. */
+/* Over the dark stages the atom stays light, also in the light theme. */
 .cursor.on-dark { color: #f2f1ed }
+/* On a light page the atom is drawn in darker inks, laid over the page. */
+:root.light .cursor:not(.on-dark) { mix-blend-mode: normal }
 
-.cursor-ring {
-  position: absolute; left: -18px; top: -18px; width: 36px; height: 36px;
-  border: 1.5px solid currentColor; border-radius: 50%; opacity: .46;
-  will-change: transform; transition: opacity 180ms var(--ease);
+.cursor canvas {
+  position: absolute; left: -190px; top: -190px; width: 380px; height: 380px;
+  pointer-events: none;
 }
-
-/* Four ticks at north, east, south and west. They are the crosshair of the drag and measure states. */
-.cursor-ticks i {
-  position: absolute; left: -0.5px; top: -4px; width: 1px; height: 8px; background: currentColor; opacity: 0;
-  transform: rotate(var(--turn)) translateY(-34px);
-  transition: transform 220ms var(--ease), opacity 160ms var(--ease);
-}
-.cursor-ticks i:nth-child(1) { --turn: 0deg }
-.cursor-ticks i:nth-child(2) { --turn: 90deg }
-.cursor-ticks i:nth-child(3) { --turn: 180deg }
-.cursor-ticks i:nth-child(4) { --turn: 270deg }
 
 .cursor-label {
-  position: absolute; left: 30px; top: 16px; font: var(--mono); font-size: 10.5px; letter-spacing: .06em;
-  white-space: nowrap; opacity: 0; transform: translateX(-6px);
-  transition: opacity 160ms var(--ease), transform 220ms var(--ease);
+  position: absolute; left: 0; top: 0; font: var(--mono); font-size: 10.5px; letter-spacing: .06em;
+  white-space: nowrap; opacity: 0; transform: translate(58px, 62px);
+  transition: opacity 160ms var(--ease), transform 240ms var(--ease);
 }
-
-/* Something that can be pressed: the ring grows and takes the accent. */
-.cursor[data-state=link] { color: var(--red) }
-.cursor[data-state=link] .cursor-ring { opacity: .95 }
-
-/* A 3D view that can be turned: ring, four ticks and a word. The ticks close in while the button is down. */
-.cursor[data-state=drag] .cursor-ring { opacity: .3 }
-.cursor[data-state=drag] .cursor-ticks i { opacity: .95; transform: rotate(var(--turn)) translateY(-27px) }
-.cursor[data-state=drag].down .cursor-ticks i { transform: rotate(var(--turn)) translateY(-13px) }
-.cursor[data-state=drag] .cursor-label { opacity: .9; transform: none }
+/* A 3D view that can be turned: the word sits outside the gyroscope. */
+.cursor[data-state=drag] .cursor-label { opacity: .95; transform: translate(70px, 74px) }
+.cursor[data-state=drag].down .cursor-label { transform: translate(52px, 56px) }
 .cursor[data-state=drag].down { color: var(--red) }
-
-/* A plot or a slider: fine crosshair lines, no ring. */
-.cursor[data-state=measure] .cursor-ring { opacity: 0 }
-.cursor[data-state=measure] .cursor-ticks i { opacity: .8; transform: rotate(var(--turn)) translateY(-19px) scaleY(2.75) }
-.cursor[data-state=measure].down .cursor-ticks i { transform: rotate(var(--turn)) translateY(-15px) scaleY(2.25) }
+.cursor[data-state=link] { color: var(--red) }
 
 @media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse), print { .cursor { display: none } }
