@@ -349,4 +349,9 @@
 @media (max-width: 860px) and (max-height: 700px) {
   /* A short phone: the plot keeps its room and the caption carries the explanation. */
   .scene-long p:not(.aside) { display: none }
+  /* The readout tightens so its controls stay clear of the sensor below them. */
+  .hud { top: calc(var(--bar) + 4px) }
+  .hud-cell { gap: 2px; padding-block: 6px }
+  .hud-tools { padding-top: 6px }
+  .hud-tools button, .hud-convention summary { min-height: 32px }
 }
