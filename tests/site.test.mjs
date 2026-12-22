@@ -359,6 +359,20 @@ try {
   await page.waitForFunction(() => document.querySelector('#rig-play').classList.contains('playing'))
   await page.waitForFunction(() => document.querySelector('#rig-x').textContent === '450.0 m' && !document.querySelector('#rig-play').classList.contains('playing'), null, { timeout: 15000 })
   assert.match(await page.locator('.drift a.button').getAttribute('href'), /day-03\/#/)
+  // The diffusion exhibit: the spread of the cloud follows the equation, and a bias moves the whole cloud.
+  await page.locator('#diffusion').evaluate(element => element.scrollIntoView({ block: 'center' }))
+  await page.waitForSelector('#cloud-stage.live', { timeout: 30000 })
+  const metres = async id => Number((await reading(id)).replace('−', '-').replace(' m', ''))
+  await set('#cloud-time', 300)
+  const [analytic, measured] = [await metres('cloud-sigma'), await metres('cloud-measured')]
+  assert(analytic > 0 && Math.abs(measured - analytic) / analytic < 0.1, `cloud spread ${measured} m is not close to ${analytic} m`)
+  assert.equal(await metres('cloud-shift'), 0)
+  await page.check('#cloud-bias')
+  assert.equal(await metres('cloud-shift'), 450)
+  await set('#cloud-time', 0)
+  assert.equal(await metres('cloud-sigma'), 0)
+  await page.click('#cloud-reset')
+  assert.equal(await page.isChecked('#cloud-bias'), false)
   // The planned sensors sit on a 3D car. A hotspot opens its caption and links to the lesson.
   await page.locator('.sensor-map').evaluate(element => element.scrollIntoView({ block: 'center' }))
   await page.waitForSelector('.sensor-map.ready', { timeout: 30000 })
@@ -385,6 +399,16 @@ try {
   await page.click('#sound')
   assert.equal(await page.getAttribute('#sound', 'aria-pressed'), 'false')
   assert.equal(await page.evaluate(() => localStorage.getItem('fusion:sound')), 'off')
+  // The molecular field is running with atoms to simulate, and the page has its lit surface.
+  await page.waitForSelector('canvas.field[data-state="running"]', { state: 'attached' })
+  assert(Number(await page.getAttribute('canvas.field', 'data-atoms')) > 100, 'the field has no atoms')
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains('atmos-on')), true)
+  // A heading drawn with particles always ends as plain readable text.
+  await page.evaluate(() => scrollTo(0, 0))
+  await page.waitForFunction(() => {
+    const title = document.querySelector('.hero-title')
+    return !title.classList.contains('pt-wait') && Number(getComputedStyle(title).opacity) > 0.9
+  }, null, { timeout: 10000 })
   // The cursor layer follows the mouse. The system pointer stays visible under it.
   await page.mouse.move(700, 400)
   await page.mouse.move(730, 430, { steps: 5 })
@@ -470,6 +494,10 @@ try {
   await still.mouse.move(600, 400)
   await still.mouse.move(640, 430, { steps: 4 })
   assert.equal(await still.locator('.cursor').count(), 0)
+  // So are the particle field and the particle headings.
+  assert.equal(await still.locator('canvas.field').count(), 0)
+  assert.equal(await still.locator('canvas.particle-text').count(), 0)
+  assert.equal(await still.evaluate(() => Number(getComputedStyle(document.querySelector('.hero-title')).opacity)), 1)
   // A lesson scene still appears, as a composed still.
   for (const day of days) {
     await still.goto(base + day + '/')

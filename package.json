@@ -8,8 +8,8 @@
     "preview": "node serve.mjs",
     "assets": "node tools/assets.mjs",
     "check": "astro check",
-    "test": "npm run build && node --test tests/unit.test.mjs && node tests/site.test.mjs && node tests/dev.test.mjs",
-    "test:unit": "node --test tests/unit.test.mjs"
+    "test": "npm run build && npm run test:unit && node tests/site.test.mjs && node tests/dev.test.mjs",
+    "test:unit": "node --test tests/unit.test.mjs tests/particles.test.mjs tests/randomwalk.test.mjs"
   },
   "type": "module",
   "dependencies": {
