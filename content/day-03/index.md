@@ -1,3 +1,8 @@
+---
+figure: drift
+duration: 3 to 4 hours
+---
+
 # IMU Characterisation and Data Acquisition
 
 A stationary IMU gives us a useful reference. We know its velocity is zero. How far will the estimated position move in five minutes?

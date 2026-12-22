@@ -1,0 +1,59 @@
+---
+// The Day 03 drift experiment as a standalone exhibit. A sensor that never
+// moves, an acceleration bias, and the position error that follows.
+import katex from 'katex'
+import Icon from '../Icon.astro'
+import { positionError, velocityError } from '../../sim/drift.ts'
+import type { LessonEntry } from '../../lessons/index.ts'
+
+interface Props { lessons: LessonEntry[] }
+const lab = Astro.props.lessons.find(lesson => lesson.data.figure === 'drift')
+const bias = 0.01, seconds = 300
+const math = (tex: string) => katex.renderToString(tex, { displayMode: false })
+---
+<section class="drift always-dark" id="drift" aria-labelledby="drift-title">
+  <div class="drift-inner">
+    <header class="drift-head">
+      <h2 class="display" id="drift-title"><span>{positionError(bias, seconds)} metres.</span> <span>Without moving.</span></h2>
+      <p>Leave a sensor on the bench. If its accelerometer reads just {bias} m/s² too high, about a thousandth of gravity, and you integrate that reading twice, the position estimate is {positionError(bias, seconds)} m from the truth after five minutes. The sensor never moved.</p>
+    </header>
+
+    <div class="rig" id="rig" data-bias={bias} data-seconds={seconds}>
+      <div class="rig-readouts">
+        <div><span>Elapsed</span><output class="data" id="rig-t">{seconds} s</output></div>
+        <div class="imu"><span>Velocity error</span><output class="data" id="rig-v">{velocityError(bias, seconds).toFixed(2)} m/s</output></div>
+        <div class="v"><span>Position error</span><output class="data" id="rig-x">{positionError(bias, seconds).toFixed(1)} m</output></div>
+      </div>
+
+      <figure class="rig-track">
+        <svg id="rig-svg" role="img" aria-labelledby="rig-desc" preserveAspectRatio="none"></svg>
+        <p class="visually-hidden" id="rig-desc" aria-live="polite">Top view of a distance scale. The true position stays at zero. With a bias of {bias} m/s² the estimated position is {positionError(bias, seconds)} m away after {seconds} s.</p>
+        <figcaption>Simulation of the equations below. Each tick on the estimate lane is 10 s of elapsed time, so wider gaps mean a faster error. This is not measured sensor performance.</figcaption>
+      </figure>
+
+      <div class="rig-controls">
+        <div class="rig-buttons">
+          <button type="button" class="button" id="rig-play" aria-label="Play the drift"><Icon name="play" /><Icon name="pause" /><span>Play</span></button>
+          <button type="button" class="button quiet" id="rig-reset">Reset</button>
+          <span class="rig-speed data">300 s in 6 s</span>
+        </div>
+        <label for="rig-time">Time <output class="data" for="rig-time" id="rig-time-label">{seconds} s</output>
+          <input type="range" id="rig-time" min="0" max={seconds} step="1" value={seconds}>
+        </label>
+        <label for="rig-bias">Acceleration bias <i>b</i> <output class="data" for="rig-bias" id="rig-bias-label">{bias.toFixed(3)} m/s²</output>
+          <input type="range" id="rig-bias" min="-0.05" max="0.05" step="0.001" value={bias}>
+        </label>
+        <label class="rig-compare"><input type="checkbox" id="rig-compare" checked> Compare with zero bias</label>
+      </div>
+    </div>
+
+    <div class="drift-foot">
+      <p class="drift-math">
+        <span set:html={math('e_v = b\\,t')} />
+        <span set:html={math('e_x = \\tfrac{1}{2}\\,b\\,t^2')} />
+      </p>
+      <p>Velocity error grows in a straight line. Position error is the area under that line, so doubling the time quadruples it. This is why an inertial sensor alone cannot hold a position, and why the rest of this site exists.</p>
+      {lab && <a class="button quiet" href={`${lab.id}/#02-integration-drift`}><span>Run the experiment in Day {lab.data.number}</span><Icon name="arrow-right" /></a>}
+    </div>
+  </div>
+</section>

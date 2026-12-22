@@ -1,3 +1,7 @@
+---
+figure: traces
+---
+
 # Introduction to Sensor Fusion
 
 A wheel locks under braking. The sensor reads zero, yet the car is still moving. How fast is it going?

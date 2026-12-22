@@ -1,0 +1,72 @@
+/* Staged learning resources. */
+
+.study-plan { padding: 20px 22px; margin: 4px 0 8px; font-size: 15.5px }
+.study-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px }
+.study-head strong { font-size: 16px }
+#study-count { font: var(--mono); color: var(--muted) }
+.study-plan p { margin: 14px 0 6px }
+.study-plan small, .resource small { font-size: 13.5px; color: var(--muted) }
+
+.stage > h3 { display: flex; align-items: baseline; gap: 14px; margin-top: 48px }
+.stage > h3 span { font: 500 13px/1 var(--font-mono); color: var(--red) }
+
+.resource { margin: 14px 0; padding: 20px 22px; font-size: 15px; line-height: 1.6; transition: border-color var(--base) var(--ease) }
+.resource:hover { border-color: var(--border-strong) }
+.resource.featured { border-color: var(--border-strong); box-shadow: inset 0 2px 0 var(--red) }
+.card-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px }
+.resource:has(.player):not(.featured, .playing) .card-content { grid-template-columns: 36% 1fr }
+.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 12.5px; color: var(--muted) }
+.card-meta > * + *::before { content: ''; display: inline-block; width: 1px; height: 10px; margin: 0 10px; background: var(--border-strong) }
+.card-meta b { color: var(--fg); font-weight: 600 }
+.resource.optional .card-meta b { color: var(--muted) }
+.resource h4 { margin: 8px 0 3px; font: 600 18px/1.32 var(--font-sans); letter-spacing: -0.012em }
+.resource.featured h4 { font-size: 21px }
+.resource h4 a:hover { color: var(--red) }
+.resource a .lucide { display: inline; vertical-align: -2px; width: 15px; height: 15px; color: var(--muted); transition: transform var(--base) var(--ease), color var(--fast) }
+.resource a:hover .lucide { color: var(--red); transform: translate(2px, -2px) }
+.stage .resource p { margin: 10px 0 0 }
+.stage .resource .prompt {
+  margin: 16px 0 14px; padding-left: 14px; border-left: 1px solid var(--amber);
+  font-weight: 500; color: var(--fg);
+}
+.card-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--border); font-size: 13.5px }
+.card-actions label { display: flex; align-items: center; gap: 10px; padding: 4px 8px 4px 0; color: var(--copy) }
+.card-actions label:has(:checked) { color: var(--muted) }
+.card-actions a { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); text-align: right }
+.card-actions a:hover { color: var(--red) }
+.card-actions .host { font: var(--mono); font-size: 11.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch }
+.takeaway { margin: 18px 0 0; padding-left: 14px; border-left: 1px solid var(--border-strong); font-size: 15px; color: var(--copy) }
+.takeaway strong { margin-right: 6px }
+
+.player { position: relative; align-self: start; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); background: #050607 }
+.player button, .player iframe, .player img { display: block; width: 100%; height: 100%; border: 0; object-fit: cover }
+.player img { transition: transform var(--slow) var(--ease), opacity var(--base) }
+.player button:hover img { transform: scale(1.03); opacity: 0.86 }
+.player button[hidden], .close-player { display: none }
+.player button:focus-visible { outline-offset: -4px }
+.player span, .player time { position: absolute; color: #fff }
+.player span { top: 50%; left: 50%; display: grid; place-items: center; width: 52px; height: 52px; transform: translate(-50%, -50%); border-radius: 50%; background: #090a0bcc; box-shadow: inset 0 0 0 1px #fff5; transition: background-color var(--base) var(--ease) }
+.player span svg { fill: currentColor; width: 18px; height: 18px; margin-left: 2px }
+.player button:hover span { background: var(--red) }
+.player time { right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 3px; background: #000c; font: var(--mono) }
+.playing .close-player { display: block; justify-self: end; font-size: 13.5px; color: var(--red) }
+
+.chapters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px }
+.chapters a { padding: 7px 11px; font-size: 13.5px; color: var(--fg); text-decoration: none !important; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg) }
+.chapters a:hover { border-color: var(--red) }
+.chapters b { margin-right: 4px; font: var(--mono); color: var(--red) }
+.corrections { font-size: 13.5px; color: var(--copy) }
+.corrections b { margin-right: 6px; color: var(--fg) }
+
+/* Unstaged list */
+.resource.linked { display: flex; gap: 16px; color: var(--copy) }
+.resource.linked strong { display: block; margin: 4px 0; font-size: 16.5px }
+.resource.linked > .lucide { margin-left: auto }
+.tile { display: grid; place-content: center; width: 38px; height: 38px; flex: none; border-radius: var(--radius); background: var(--tint); color: var(--red) }
+
+@media (max-width: 740px) {
+  .study-plan, .resource { padding: 16px }
+  .resource:has(.player):not(.featured, .playing) .card-content { grid-template-columns: minmax(0, 1fr) }
+  .resource.featured h4 { font-size: 19px }
+  .card-actions .host, .tile { display: none }
+}

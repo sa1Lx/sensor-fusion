@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro'
+import Story from '../components/home/Story.astro'
+import Drift from '../components/home/Drift.astro'
+import Path from '../components/home/Path.astro'
+import SiteFooter from '../components/SiteFooter.astro'
+import 'katex/dist/katex.min.css'
+import '../styles/figures.css'
+import '../styles/home.css'
+import { site, absolute } from '../config/site.ts'
+import { getLessons } from '../lessons/index.ts'
+
+const lessons = await getLessons()
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    description: site.description,
+    url: absolute(),
+    inLanguage: site.language
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `${site.name} learning path`,
+    numberOfItems: lessons.length,
+    itemListElement: lessons.map(({ data }, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      url: absolute(`${data.id}/`),
+      name: data.title
+    }))
+  }
+]
+---
+<Base title={`${site.name} | Learn state estimation from imperfect sensors`} description={site.description} path="" kind="home"
+  lessons={lessons} structuredData={structuredData}>
+  <main id="main" class="home-main">
+    <Story lessons={lessons} />
+    <Drift lessons={lessons} />
+    <Path lessons={lessons} />
+    <SiteFooter root="./" lessons={lessons} />
+  </main>
+  <script>import '../scripts/home/index.ts'</script>
+</Base>

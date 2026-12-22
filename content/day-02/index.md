@@ -1,3 +1,7 @@
+---
+figure: gaussians
+---
+
 # Understanding the Kalman Filter
 
 Using the IMU, we predict 15.4 m/s. The wheel suggests 15.9 m/s. How much of that 0.5 m/s gap should change our estimate?

@@ -1,0 +1,83 @@
+---
+// The learning path, generated from content/day-NN. A new lesson appears here
+// without touching this file. Its figure comes from the lesson's front matter.
+import Icon from '../Icon.astro'
+import { figure } from '../../figures/index.ts'
+import { slug } from '../../lessons/render.ts'
+import vehicle from '../../assets/vehicle.svg?url'
+import type { LessonEntry } from '../../lessons/index.ts'
+
+interface Props { lessons: LessonEntry[] }
+const { lessons } = Astro.props
+const first = lessons[0]
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
+
+// Illustrative sensor positions on the top view of the car, nose to the left.
+const sensors: [string, number, number, number, number, number][] = [
+  ['Wheel speed sensor', 30, 54, 325, 74, 295],
+  ['Load cell', 30, 250, 346, 204, 290],
+  ['IMU', 930, 54, 502, 163, 601],
+  ['Suspension potentiometers', 930, 250, 625, 192, 693]
+]
+---
+<section class="path" id="path" aria-labelledby="path-title">
+  <header class="path-head">
+    <div>
+      <h2 class="heading" id="path-title">The learning path</h2>
+      <p>{plural(lessons.length, 'lesson')} so far. Each one starts from a question on track and ends with something you can check yourself.</p>
+    </div>
+    <div class="path-status">
+      <p><span class="data" id="path-count">0 / {lessons.length}</span> complete</p>
+      <a class="button" id="path-resume" href={`${first.id}/`}><span>Start Day {first.data.number}</span><Icon name="arrow-right" /></a>
+    </div>
+  </header>
+
+  <ol class="lessons" style={`--count:${lessons.length}`}>
+    {lessons.map(({ data }) => {
+      const fig = figure(data.figure)
+      return (
+        <li>
+          <a class="lesson" data-day={data.id} href={`${data.id}/`}>
+            <span class="node" aria-hidden="true"><Icon name="check" /></span>
+            <span class="lesson-day data">Day {data.number}</span>
+            <span class="lesson-text">
+              <strong class="heading">{data.title}</strong>
+              <span class="lesson-summary">{data.summary}</span>
+              <span class="lesson-meta-row">
+                {data.duration && <span>{data.duration}</span>}
+                <span>{plural(data.topics.length, 'section')}</span>
+                <span>{plural(data.resourceCount, 'resource')}</span>
+              </span>
+              <span class="lesson-progress">
+                <span class="meter" aria-hidden="true"><i></i></span>
+                <span class="state">Not started</span>
+                <span class="go"><span>Start</span><Icon name="arrow-right" /></span>
+              </span>
+            </span>
+            <span class="lesson-figure-mini" aria-hidden="true">{fig ? <Fragment set:html={fig.mini} /> : <span class="blank data">{data.number}</span>}</span>
+          </a>
+        </li>
+      )
+    })}
+  </ol>
+
+  <figure class="sensor-map always-dark">
+    <div class="drawing">
+      <img src={vehicle} width="640" height="300" loading="lazy" alt="Illustrative top view of a Formula Student car with its nose to the left">
+      <svg viewBox="0 0 960 300" aria-label="Explore the sensors">
+        {sensors.map(([label, x, y, cx, cy, bend]) => {
+          const lines = label.length > 18 ? label.split(' ') : [label]
+          return (
+            <a href={`${first.id}/#${slug(label)}`}>
+              <path d={`M${x} ${y + 10}H${bend}L${cx} ${cy}`} />
+              <circle cx={cx} cy={cy} r="10" /><circle cx={cx} cy={cy} r="4" />
+              <text text-anchor={x < 480 ? 'start' : 'end'}>{lines.map((line, i) => <tspan x={x} y={y - 19 * (lines.length - i - 1)}>{line}</tspan>)}</text>
+            </a>
+          )
+        })}
+      </svg>
+    </div>
+    <div class="sensors">{sensors.map(([label]) => <a href={`${first.id}/#${slug(label)}`}>{label}</a>)}</div>
+    <figcaption>The four planned sensor types, each linked to its section in Day {first.data.number}. Positions are illustrative. Installation details are still open.</figcaption>
+  </figure>
+</section>

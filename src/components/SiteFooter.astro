@@ -1,0 +1,17 @@
+---
+import BrandMark from './BrandMark.astro'
+import { site } from '../config/site.ts'
+import type { LessonEntry } from '../lessons/index.ts'
+interface Props { root: string; lessons: LessonEntry[] }
+const { root, lessons } = Astro.props
+---
+<footer class="site-footer">
+  <a class="foot-brand" href={root}><BrandMark />{site.name}</a>
+  <nav aria-label="Footer">
+    <a href={root}>Overview</a>
+    {lessons.map(({ data }) => <a href={`${root}${data.id}/`}>Day {data.number}</a>)}
+    <a href={site.repository} rel="noopener">Source</a>
+    {site.privacy && <a href={`${root}${site.privacy}`}>Privacy</a>}
+  </nav>
+  <span class="credit">Authored by {site.author}</span>
+</footer>

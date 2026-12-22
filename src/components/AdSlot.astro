@@ -1,0 +1,7 @@
+---
+// Renders nothing and reserves no space while advertising is off.
+// Configure in src/config/ads.ts. See docs/monetisation.md.
+import { adSlot, type AdPlacement } from '../config/ads.ts'
+interface Props { placement: AdPlacement }
+---
+<Fragment set:html={adSlot(Astro.props.placement)} />
