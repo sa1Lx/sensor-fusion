@@ -4,9 +4,11 @@
 
 import { initPath } from './path.ts'
 import { initDrift } from './drift.ts'
+import { initCar } from './car.ts'
 
 initPath()
 initDrift()
+initCar()
 
 // GSAP and the story controller load after the first paint. Three.js loads later still, inside the story.
 const story = () => import('./story.ts').then(({ initStory }) => initStory(() => import('../../scenes/imu/scene.ts')))

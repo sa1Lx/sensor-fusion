@@ -1,0 +1,83 @@
+/* The 3D car stage in the sensor map on the homepage. The top view picture
+   stays underneath as the fallback until the 3D scene has drawn a frame. */
+
+.sensor-map .car-stage {
+  position: relative; height: min(70vh, 620px); min-height: 400px; overflow: hidden;
+  background:
+    radial-gradient(90% 70% at 50% 58%, rgb(255 255 255 / 0.055), transparent 70%),
+    linear-gradient(var(--grid) 1px, transparent 1px) center / 26px 26px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) center / 26px 26px,
+    #0b0c0e;
+}
+.sensor-map.ready .car-stage { background: radial-gradient(80% 62% at 50% 62%, #1b1e22 0%, #0d0e10 58%, #08090a 100%) }
+.car-stage .drawing { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); background: none; transition: opacity 600ms var(--ease) }
+.sensor-map.ready .drawing { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 600ms var(--ease), visibility 0s 600ms }
+
+.car-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; cursor: grab; outline: none; transition: opacity 700ms var(--ease) }
+.car-canvas:active { cursor: grabbing }
+.sensor-map.ready .car-canvas { opacity: 1 }
+.car-canvas:focus-visible { outline: 2px solid var(--red); outline-offset: -4px }
+
+.car-leaders { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity 500ms var(--ease) 300ms }
+.car-leaders line { stroke: var(--red); stroke-width: 1; opacity: 0.75 }
+.car-labels { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 500ms var(--ease) 300ms }
+.sensor-map.ready .car-leaders, .sensor-map.ready .car-labels { opacity: 1 }
+
+.car-spot {
+  position: absolute; left: 0; top: 0; display: inline-flex; align-items: center; gap: 8px; pointer-events: auto;
+  padding: 5px 10px 5px 8px; font: 500 12.5px/1.2 var(--font-mono); letter-spacing: 0; white-space: nowrap; color: var(--fg);
+  background: rgb(11 12 14 / 0.78); border: 1px solid var(--border-strong); border-radius: var(--radius); cursor: pointer;
+  transition: border-color var(--fast), background-color var(--fast), color var(--fast), opacity var(--fast);
+}
+.car-spot i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); flex: none }
+.car-spot:hover, .car-spot:focus-visible, .car-spot.on { border-color: var(--red); background: rgb(38 14 9 / 0.9) }
+.car-spot:focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
+.car-stage.focused .car-spot:not(.on) { opacity: 0.5 }
+
+.car-note { position: absolute; left: 20px; top: 16px; margin: 0; font-size: 13px; color: var(--muted); pointer-events: none; opacity: 0; transition: opacity 500ms var(--ease) }
+.car-tools { position: absolute; right: 16px; top: 12px; display: flex; gap: 8px; opacity: 0; visibility: hidden; transition: opacity 500ms var(--ease) }
+.sensor-map.ready .car-note { opacity: 1 }
+.sensor-map.ready .car-tools { opacity: 1; visibility: visible }
+.car-tools button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px; font: 500 13px var(--font-text); color: var(--fg);
+  background: rgb(11 12 14 / 0.7); border: 1px solid var(--border-strong); border-radius: var(--radius); cursor: pointer;
+  transition: border-color var(--fast), background-color var(--fast);
+}
+.car-tools button:hover { border-color: var(--fg) }
+.car-tools button[aria-pressed='true'] { border-color: var(--red); background: rgb(38 14 9 / 0.9) }
+.car-tools button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
+.car-tools svg { width: 14px; height: 14px }
+
+.car-panel {
+  position: absolute; left: 20px; bottom: 20px; width: min(380px, calc(100% - 40px)); padding: 16px 18px;
+  background: rgb(11 12 14 / 0.86); border: 1px solid var(--border-strong); border-left: 2px solid var(--red); border-radius: var(--radius);
+}
+.car-panel[hidden] { display: none }
+.car-panel strong { display: block; font-size: 17px; color: var(--fg) }
+.car-panel p { margin: 6px 0 12px; font-size: 14px; line-height: 1.5; color: var(--muted) }
+.car-panel a { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--red-ink); text-decoration: none }
+.car-panel a:hover { text-decoration: underline }
+.car-panel a svg { width: 14px; height: 14px }
+
+/* The sensor list is the main control at every width. */
+.sensor-map .sensors { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 14px 14px 4px; border-top: 1px solid var(--border) }
+.sensor-map .sensors a {
+  padding: 8px 14px; font-size: 13.5px; color: var(--fg); text-decoration: none; border: 1px solid var(--border-strong); border-radius: var(--radius);
+  transition: border-color var(--fast), background-color var(--fast);
+}
+.sensor-map .sensors a:hover, .sensor-map .sensors a:focus-visible, .sensor-map .sensors a.on { border-color: var(--red); background: rgb(38 14 9 / 0.9) }
+.sensor-map figcaption { border-top: 0; text-align: center }
+
+@media (max-width: 740px) {
+  .sensor-map .car-stage { height: 400px; min-height: 0 }
+  .car-note { left: 14px; top: 12px; right: 14px; font-size: 12.5px }
+  .car-tools { right: 10px; top: auto; bottom: 10px }
+  .car-spot { padding: 9px; gap: 0; border-radius: 50%; background: rgb(11 12 14 / 0.35) }
+  .car-spot span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .car-leaders { display: none }
+  .car-panel { left: 10px; right: 10px; bottom: 54px; width: auto; padding: 12px 14px }
+  .car-panel p { font-size: 13.5px; margin: 4px 0 8px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .car-canvas, .car-leaders, .car-labels, .car-note, .car-tools, .car-stage .drawing { transition: none }
+}
