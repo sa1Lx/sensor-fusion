@@ -210,3 +210,14 @@ if (sigma) {
   sigma.addEventListener('input', update)
   update()
 }
+
+// Site-wide effects: the molecular field, the particle headings and the page
+// atmosphere. Each is optional. The page is complete without them, they load
+// after it, and a failure in one is ignored.
+const effects = () => {
+  import('./field.ts').then(module => module.init()).catch(() => {})
+  import('./particle-text.ts').then(module => module.init()).catch(() => {})
+  import('./atmosphere.ts').then(module => module.init()).catch(() => {})
+}
+if (document.readyState === 'complete') effects()
+else addEventListener('load', effects, { once: true })
