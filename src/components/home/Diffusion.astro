@@ -1,0 +1,85 @@
+---
+// Diffusion of position estimates. Every particle is one simulated stationary
+// sensor that integrates its own noisy accelerometer twice. Noise spreads the
+// cloud. A bias moves the whole cloud. All numbers come from src/sim/randomwalk.ts.
+import katex from 'katex'
+import Icon from '../Icon.astro'
+import '../../styles/diffusion.css'
+import { errorModel, sampleRate } from '../../sim/signal.ts'
+import { cloud, cloudSpread, paths, positionSpread } from '../../sim/randomwalk.ts'
+import type { LessonEntry } from '../../lessons/index.ts'
+
+interface Props { lessons: LessonEntry[] }
+const lab = Astro.props.lessons.find(lesson => lesson.data.figure === 'drift')
+const topic = lab?.data.topics.find(entry => /noise/i.test(entry.label))
+const sigma = errorModel.accelNoise
+const dt = 1 / sampleRate
+const run = paths(cloud.count, cloud.seconds, sampleRate, cloud.seed)
+const last = cloud.seconds * cloud.count
+const analytic = positionSpread(sigma, dt, cloud.seconds * sampleRate)
+const measured = sigma * cloudSpread(run.x, run.y, last, cloud.count)
+const metres = (value: number) => value.toFixed(value < 10 ? 2 : 1) + ' m'
+const math = (tex: string) => katex.renderToString(tex, { displayMode: false })
+
+// The still: the first 700 sensors at 300 s, in a square 3.4 sigma to each side.
+const shown = 700
+const half = 3.4 * analytic
+const px = (value: number) => (300 + 300 * value / half).toFixed(0)
+const dots = Array.from({ length: shown }, (_, i) => `M${px(sigma * run.x[last + i])} ${px(-sigma * run.y[last + i])}h0`).join('')
+const ring = (k: number) => (300 * k * analytic / half).toFixed(1)
+---
+<section class="diffusion always-dark" id="diffusion" aria-labelledby="diffusion-title">
+  <div class="diffusion-inner">
+    <header class="diffusion-head">
+      <h2 class="display" id="diffusion-title"><span>{cloud.count.toLocaleString('en-GB')} sensors.</span> <span>One bench.</span></h2>
+      <p>Put {cloud.count.toLocaleString('en-GB')} identical sensors on the same bench and let each one integrate its own noisy accelerometer twice. None of them moves. Their position estimates still wander apart, and after five minutes the cloud is {metres(analytic)} wide at one sigma.</p>
+    </header>
+
+    <div class="cloud" id="cloud" data-count={cloud.count} data-seconds={cloud.seconds}>
+      <div class="cloud-readouts">
+        <div><span>Elapsed</span><output class="data" id="cloud-t">{cloud.seconds} s</output></div>
+        <div class="analytic"><span>Spread, one sigma, from the equation</span><output class="data" id="cloud-sigma">{metres(analytic)}</output></div>
+        <div class="measured"><span>Spread of the cloud, measured</span><output class="data" id="cloud-measured">{metres(measured)}</output></div>
+        <div class="shift"><span>Bias shift</span><output class="data" id="cloud-shift">{metres(0)}</output></div>
+      </div>
+
+      <figure class="cloud-stage" id="cloud-stage">
+        <svg class="cloud-still" id="cloud-still" viewBox="0 0 600 600" role="img" aria-labelledby="cloud-desc" preserveAspectRatio="xMidYMid meet">
+          <g class="true" id="cloud-origin"><circle cx="300" cy="300" r="7" /><path d="M286 300h28M300 286v28" /></g>
+          <circle class="ring" id="cloud-ring1" cx="300" cy="300" r={ring(1)} />
+          <circle class="ring two" id="cloud-ring2" cx="300" cy="300" r={ring(2)} />
+          <path class="dots" id="cloud-dots" d={dots} />
+        </svg>
+        <canvas class="cloud-canvas" id="cloud-canvas" tabindex="0" role="img" data-cursor="drag"
+          aria-label="Interactive 3D view of 2,000 simulated position estimates spreading out from the true position of a sensor that never moves. Drag to turn the view."></canvas>
+        <div class="cloud-labels" id="cloud-labels" aria-hidden="true"></div>
+        <p class="visually-hidden" id="cloud-desc" aria-live="polite">Top view of the position estimates of {cloud.count.toLocaleString('en-GB')} simulated sensors after {cloud.seconds} s. They are scattered around the true position with a one sigma spread of {metres(analytic)}.</p>
+        <figcaption>Illustrative noise, not a sensor specification. Simulation with seeded random numbers. The rings mark one and two sigma from the equation below. The still image shows {shown} of the sensors.</figcaption>
+      </figure>
+
+      <div class="cloud-controls">
+        <div class="cloud-buttons">
+          <button type="button" class="button" id="cloud-play" aria-label="Play the diffusion"><Icon name="play" /><Icon name="pause" /><span>Play</span></button>
+          <button type="button" class="button quiet" id="cloud-reset">Reset</button>
+          <span class="cloud-speed data">300 s in 8 s</span>
+        </div>
+        <label for="cloud-time">Time <output class="data" for="cloud-time" id="cloud-time-label">{cloud.seconds} s</output>
+          <input type="range" id="cloud-time" min="0" max={cloud.seconds} step="1" value={cloud.seconds}>
+        </label>
+        <label for="cloud-noise">Accelerometer noise <i>σ<sub>a</sub></i> <output class="data" for="cloud-noise" id="cloud-noise-label">{sigma.toFixed(2)} m/s²</output>
+          <input type="range" id="cloud-noise" min="0.01" max="0.2" step="0.01" value={sigma}>
+        </label>
+        <label class="cloud-bias"><input type="checkbox" id="cloud-bias" data-bias={cloud.bias}> Add a bias of {cloud.bias} m/s²</label>
+      </div>
+    </div>
+
+    <div class="diffusion-foot">
+      <p class="diffusion-math">
+        <span set:html={math('\\sigma_x = \\sigma_a\\,\\Delta t^2 \\sqrt{\\tfrac{n(n+1)(2n+1)}{6}}')} />
+        <span set:html={math('\\sigma_x \\approx \\sigma_a \\sqrt{\\Delta t\\, t^3 / 3}')} />
+      </p>
+      <p>Noise spreads the cloud. Its one sigma radius grows with time to the power 1.5. A bias carries the whole cloud away without changing its shape, and grows with time squared. Switch the bias on and watch which error wins. Here <span set:html={math('n')} /> is the number of samples and <span set:html={math('\\Delta t')} /> is {dt} s.</p>
+      {lab && <a class="button quiet" href={`${lab.id}/${topic ? '#' + topic.anchor : ''}`}><span>From noise to prediction in Day {lab.data.number}</span><Icon name="arrow-right" /></a>}
+    </div>
+  </div>
+</section>

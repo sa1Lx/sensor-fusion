@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro'
 import Story from '../components/home/Story.astro'
 import Drift from '../components/home/Drift.astro'
+import Diffusion from '../components/home/Diffusion.astro'
 import Path from '../components/home/Path.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import 'katex/dist/katex.min.css'
@@ -39,6 +40,7 @@ const structuredData = [
   <main id="main" class="home-main">
     <Story lessons={lessons} />
     <Drift lessons={lessons} />
+    <Diffusion lessons={lessons} />
     <Path lessons={lessons} />
     <SiteFooter root="./" lessons={lessons} />
   </main>

@@ -14,3 +14,8 @@ initCar()
 const story = () => import('./story.ts').then(({ initStory }) => initStory(() => import('../../scenes/imu/scene.ts')))
 if (document.readyState === 'complete') story()
 else addEventListener('load', story, { once: true })
+
+// The diffusion exhibit is optional and loads after the page.
+const diffusion = () => import('./diffusion.ts').then(({ initDiffusion }) => initDiffusion()).catch(() => {})
+if (document.readyState === 'complete') void diffusion()
+else addEventListener('load', () => void diffusion(), { once: true })
