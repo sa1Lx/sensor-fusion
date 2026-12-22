@@ -1,0 +1,131 @@
+---
+// The opening sequence. One sticky stage holds the 3D sensor and the plots.
+// The scenes are ordinary content that scrolls past it, so the page works
+// without JavaScript, without WebGL and with reduced motion.
+import Icon from '../Icon.astro'
+import { site } from '../../config/site.ts'
+import { errorModel } from '../../sim/signal.ts'
+import { estimateRun, estimateSettings } from '../../sim/estimate.ts'
+import { G } from '../../sim/orientation.ts'
+import type { LessonEntry } from '../../lessons/index.ts'
+import poster from '../../assets/imu-poster.webp?url'
+import exploded from '../../assets/imu-exploded.webp?url'
+
+interface Props { lessons: LessonEntry[] }
+const { lessons } = Astro.props
+const first = lessons[0]
+const { rmse } = estimateRun()
+const scenes = [
+  { id: 'top', label: 'Instrument' },
+  { id: 'measurements', label: 'Measurements' },
+  { id: 'inside', label: 'Inside' },
+  { id: 'signal', label: 'Signal' },
+  { id: 'estimate', label: 'Estimate' }
+]
+---
+<section class="story always-dark" id="story" aria-label="How a sensor becomes an estimate">
+  <div class="stage" id="stage">
+    <!-- Stills of the model: shown until the 3D scene is ready, and kept when WebGL is unavailable. -->
+    <img class="stage-poster poster-a" src={poster} alt="" width="1080" height="1080" decoding="async" fetchpriority="high">
+    <img class="stage-poster poster-b" src={exploded} alt="" width="1080" height="1080" decoding="async" loading="lazy">
+    <canvas class="stage-plot" id="plot" aria-hidden="true"></canvas>
+    <canvas class="stage-canvas" id="imu" tabindex="0" role="img"
+      aria-label="Interactive 3D model of a conceptual inertial measurement unit. Drag to rotate it. With the keyboard, use the arrow keys to turn it, Shift with left or right to roll it, and Home to reset."></canvas>
+    <svg class="stage-leaders" id="leaders" aria-hidden="true"></svg>
+    <div class="stage-labels" id="labels" aria-hidden="true"></div>
+
+    <div class="hud" id="hud">
+      <p class="stage-note" id="stage-note">Conceptual model. Drag to rotate.</p>
+      <div class="hud-values" role="group" aria-label="Orientation of the sensor relative to the world frame">
+        <div class="hud-cell" style="--c:var(--axis-z)"><span>Yaw <i>ψ</i></span><output id="hud-yaw" class="data">0.0°</output></div>
+        <div class="hud-cell" style="--c:var(--axis-y)"><span>Pitch <i>θ</i></span><output id="hud-pitch" class="data">0.0°</output></div>
+        <div class="hud-cell" style="--c:var(--axis-x)"><span>Roll <i>φ</i></span><output id="hud-roll" class="data">0.0°</output></div>
+      </div>
+      <div class="hud-values hud-force" id="hud-force" role="group" aria-label="Specific force sensed at rest, in sensor axes, metres per second squared" hidden>
+        <div class="hud-cell" style="--c:var(--amber)"><span><i>f</i><sub>x</sub></span><output id="hud-fx" class="data">0.00</output></div>
+        <div class="hud-cell" style="--c:var(--amber)"><span><i>f</i><sub>y</sub></span><output id="hud-fy" class="data">0.00</output></div>
+        <div class="hud-cell" style="--c:var(--amber)"><span><i>f</i><sub>z</sub> m/s²</span><output id="hud-fz" class="data">{G.toFixed(2)}</output></div>
+      </div>
+      <div class="hud-tools">
+        <button type="button" id="hud-reset"><Icon name="rotate-ccw" />Reset</button>
+        <button type="button" id="hud-axes" aria-pressed="false">Axes</button>
+        <button type="button" id="hud-gravity" aria-pressed="false">Specific force</button>
+        <details class="hud-convention">
+          <summary>Convention</summary>
+          <div>
+            <p><strong>Axes.</strong> Right-handed. The world frame has z up. The sensor frame has x forward, y left and z up through the lid, as engraved.</p>
+            <p><strong>Angles.</strong> Yaw ψ about z, then pitch θ about the new y, then roll φ about the new x. Positive pitch tips the x axis down.</p>
+            <p><strong>Readings.</strong> Orientation maps sensor axes to world axes. Specific force is what a sensor at rest would sense: {G.toFixed(2)} m/s² upward, resolved along its own axes.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <p class="stage-static-note">Still image of the conceptual model. The interactive 3D view needs WebGL, which this browser has not made available.</p>
+
+    <nav class="scene-rail" id="rail" aria-label="Scenes">
+      {scenes.map((scene, i) => <a href={`#${scene.id}`} data-rail={i}><span class="data">{String(i + 1).padStart(2, '0')}</span><b>{scene.label}</b></a>)}
+    </nav>
+  </div>
+
+  <div class="scenes">
+    <div class="scene scene-hero" id="top" data-scene="0">
+      <div class="scene-body">
+        <h1 class="display hero-title"><span>Sensor</span> <span>Fusion.</span></h1>
+        <p class="hero-lede">{site.tagline}</p>
+        <p class="hero-copy">A learning path through instrumentation, state estimation and vehicle dynamics for Formula Student, with simulations you can run in the page.</p>
+        <div class="hero-actions">
+          <a class="button" id="resume" href={`${first.id}/`}><span>Start Day {first.data.number}</span><Icon name="arrow-right" /></a>
+          <a class="button quiet" href="#path">See all lessons</a>
+        </div>
+      </div>
+    </div>
+
+    <article class="scene" id="measurements" data-scene="1">
+      <div class="scene-body">
+        <h2 class="heading">Six numbers. Nothing else.</h2>
+        <p>Three accelerometers report specific force along the sensor axes. Three gyroscopes report angular rate about them. Position, velocity and heading are not measured. They have to be worked out.</p>
+        <dl class="readout">
+          <div>
+            <dt>Specific force, m/s²</dt>
+            <dd class="data"><span style="--c:var(--axis-x)">x <output id="m-fx">0.00</output></span><span style="--c:var(--axis-y)">y <output id="m-fy">0.00</output></span><span style="--c:var(--axis-z)">z <output id="m-fz">{G.toFixed(2)}</output></span></dd>
+          </div>
+          <div>
+            <dt>Angular rate, rad/s</dt>
+            <dd class="data"><span style="--c:var(--axis-x)">x <output id="m-wx">0.00</output></span><span style="--c:var(--axis-y)">y <output id="m-wy">0.00</output></span><span style="--c:var(--axis-z)">z <output id="m-wz">0.00</output></span></dd>
+          </div>
+        </dl>
+        <p class="aside">At rest the accelerometers still read {G.toFixed(2)} m/s². They sense the bench pushing up. Drag the sensor and gravity spreads across the axes, which is how a small tilt comes to look like acceleration.</p>
+      </div>
+    </article>
+
+    <article class="scene" id="inside" data-scene="2">
+      <div class="scene-body">
+        <h2 class="heading">A conceptual look inside</h2>
+        <p>Inside the sealed enclosure, micromachined structures flex under acceleration and rotation. Electronics turn that movement into numbers. Industrial units also calibrate those numbers for temperature and axis misalignment before they leave the connector.</p>
+        <p class="aside">Illustrative construction. This is not a teardown of any commercial sensor.</p>
+      </div>
+    </article>
+
+    <article class="scene" id="signal" data-scene="3">
+      <div class="scene-body">
+        <h2 class="heading">The signal is never clean</h2>
+        <p>The sensor is sitting still. Zoom in on one accelerometer and one gyroscope and neither holds a steady value. Every sample scatters, and the accelerometer settles on a small offset that no amount of averaging removes.</p>
+        <p class="aside">Simulated from the orientation on screen, with seeded noise. Drag the sensor to disturb it. Noise σ is {errorModel.accelNoise} m/s² and {errorModel.gyroNoise} rad/s. The offset is {errorModel.accelBias} m/s² on x.</p>
+      </div>
+    </article>
+
+    <article class="scene scene-long" id="estimate" data-scene="4">
+      <div class="scene-body">
+        <h2 class="heading">Two flawed sources, one estimate</h2>
+        <p>Integrate the accelerometer and its offset becomes a velocity error that never stops growing. Trust wheel speed alone and every sample scatters. A Kalman filter weighs one against the other, sample by sample.</p>
+        <dl class="scores">
+          <div class="imu"><dt>IMU integral</dt><dd class="data">{rmse.imu.toFixed(2)}<small> m/s</small></dd></div>
+          <div class="wheel"><dt>Wheel speed</dt><dd class="data">{rmse.wheel.toFixed(2)}<small> m/s</small></dd></div>
+          <div class="v"><dt>Fused estimate</dt><dd class="data">{rmse.v.toFixed(2)}<small> m/s</small></dd></div>
+        </dl>
+        <p class="aside">Root mean square error against the true velocity over 12 s. Synthetic run of the <a href={`${first.id}/#why-do-we-need-sensor-fusion`}>Day 01 velocity playground</a> with an accelerometer offset of {estimateSettings.accelBias} m/s² and wheel noise σ of {estimateSettings.wheelNoise} m/s.</p>
+      </div>
+    </article>
+  </div>
+</section>
