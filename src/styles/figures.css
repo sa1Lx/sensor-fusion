@@ -1,0 +1,36 @@
+/* Build-time lesson figures. Colours follow the site: amber for raw
+   measurements, blue for the inertial path, vermilion for the estimate. */
+
+.fig { display: block; width: 100%; height: auto; overflow: visible }
+.fig text { font: 500 11.5px var(--font-mono); fill: var(--faint) }
+.fig .rule { stroke: var(--border); stroke-width: 1 }
+.fig .rule.strong, .fig .tick { stroke: var(--border-strong) }
+.fig polyline, .fig path { fill: none; vector-effect: non-scaling-stroke }
+.fig polyline { stroke-linejoin: round; stroke-linecap: round }
+.fig .wheel { stroke: var(--amber); stroke-width: 1.2 }
+.fig .imu { stroke: var(--axis-z); stroke-width: 1.5 }
+.fig .v { stroke: var(--red); stroke-width: 2.4 }
+.fig .truth { stroke: var(--fg); stroke-width: 1.2; stroke-dasharray: 5 5; opacity: 0.8 }
+.fig .drop { stroke-width: 1; stroke-dasharray: 2 4; opacity: 0.7 }
+.fig .fill-v { fill: var(--red); opacity: 0.1; stroke: none }
+.fig .dot-v { fill: var(--red); stroke: var(--bg); stroke-width: 2 }
+.fig .dim { stroke: var(--muted); stroke-width: 1 }
+.fig text.label { font-size: 12px; stroke: none }
+.fig text.label.wheel { fill: var(--amber) }
+.fig text.label.imu { fill: var(--axis-z) }
+.fig text.label.v { fill: var(--red) }
+.fig text.label.truth { fill: var(--muted) }
+
+.keys { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 8px }
+.key { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; color: var(--copy) }
+.key i { width: 14px; height: 2px; background: var(--muted) }
+.key.wheel i { background: var(--amber) }
+.key.imu i { background: var(--axis-z) }
+.key.v i { height: 3px; background: var(--red) }
+.key.truth i { background: repeating-linear-gradient(90deg, var(--fg) 0 4px, transparent 4px 7px) }
+
+/* The figure scales down with the column, so enlarge its lettering on phones. */
+@media (max-width: 740px) {
+  .lesson-figure .fig text { font-size: 19px }
+  .lesson-figure .fig text.label { font-size: 20px }
+}

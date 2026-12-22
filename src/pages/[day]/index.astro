@@ -1,0 +1,120 @@
+---
+import Base from '../../layouts/Base.astro'
+import Icon from '../../components/Icon.astro'
+import AdSlot from '../../components/AdSlot.astro'
+import SiteFooter from '../../components/SiteFooter.astro'
+import 'katex/dist/katex.min.css'
+import '../../styles/prose.css'
+import '../../styles/resources.css'
+import '../../styles/figures.css'
+import { site, absolute } from '../../config/site.ts'
+import { figure } from '../../figures/index.ts'
+import { getLessons, socialCard, type LessonEntry } from '../../lessons/index.ts'
+
+export async function getStaticPaths() {
+  const lessons = await getLessons()
+  return lessons.map((entry, index) => ({ params: { day: entry.id }, props: { entry, index, lessons } }))
+}
+interface Props { entry: LessonEntry; index: number; lessons: LessonEntry[] }
+const { entry, index, lessons } = Astro.props
+const { data } = entry
+const prev = lessons[index - 1]
+const next = lessons[index + 1]
+const fig = figure(data.figure)
+const path = `${data.id}/`
+
+const structuredData = [
+  {
+    '@context': 'https://schema.org',
+    '@type': ['TechArticle', 'LearningResource'],
+    headline: data.title,
+    name: data.title,
+    description: data.summary,
+    url: absolute(path),
+    inLanguage: site.language,
+    isAccessibleForFree: true,
+    learningResourceType: 'Lesson',
+    position: index + 1,
+    image: absolute(`og/${socialCard(data.id)}.png`),
+    isPartOf: { '@type': 'WebSite', name: site.name, url: absolute() },
+    teaches: data.topics.map(topic => topic.label)
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: site.name, item: absolute() },
+      { '@type': 'ListItem', position: 2, name: `Day ${data.number}: ${data.title}`, item: absolute(path) }
+    ]
+  }
+]
+---
+<Base title={`${data.title} | Day ${data.number} | ${site.name}`} description={data.summary} path={path} kind="lesson"
+  lessons={lessons} lesson={entry} image={data.id} structuredData={structuredData}>
+  <Fragment slot="styles">
+    {data.css && <link rel="stylesheet" href="./media/lesson.css">}
+  </Fragment>
+  <div id="shade"></div>
+  <aside id="sidebar" aria-label="Lessons">
+    <nav aria-label="Guide">
+      <a class="home" href="../"><Icon name="house" /> Overview</a>
+      <div class="label">Learning path</div>
+      {lessons.map(lesson => (
+        <details open={lesson === entry}>
+          <summary><span>Day {lesson.data.number}</span><i class="done-mark" data-done={lesson.id}></i><Icon name="chevron-down" /></summary>
+          <a class:list={['nav-title', { current: lesson === entry }]} href={`../${lesson.id}/`} aria-current={lesson === entry ? 'page' : undefined}>{lesson.data.title}</a>
+          <div class="topics">
+            {lesson.data.topics.map(topic => <a href={`../${lesson.id}/#${topic.anchor}`}>{topic.label}</a>)}
+          </div>
+        </details>
+      ))}
+    </nav>
+    <div class="progress"><div>Your progress <span id="count"></span></div><progress max={lessons.length} value="0" aria-label="Days completed"></progress></div>
+  </aside>
+  <main id="main" class="lesson-main">
+    <div class="lesson-body">
+    <article data-lesson={data.id}>
+      <header class="lesson-head">
+        <div class="lesson-meta">
+          <span class="day">Day {data.number}</span>
+          <span class="rule" aria-hidden="true"></span>
+          {data.duration && <span>{data.duration}</span>}
+        </div>
+        <h1>{data.title}</h1>
+        <div class="lead" set:html={data.summaryHtml} />
+        {fig && (
+          <figure class="lesson-figure">
+            <Fragment set:html={fig.full} />
+            <figcaption set:html={fig.caption} />
+          </figure>
+        )}
+        <details class="toc-inline">
+          <summary>On this page <Icon name="chevron-down" /></summary>
+          <ol>{data.topics.map(topic => <li><a href={`#${topic.anchor}`}>{topic.label}</a></li>)}</ol>
+        </details>
+      </header>
+      <Fragment set:html={entry.rendered?.html} />
+      <AdSlot placement="lesson-end" />
+      <div class="lesson-end">
+        <button id="complete" type="button" data-day={data.id} aria-pressed="false"><span class="box"><Icon name="check" /></span><span class="state">Mark day complete</span></button>
+        <nav class="pages" aria-label="Adjacent lessons">
+          <a class="prev" href={prev ? `../${prev.id}/` : '../'}>
+            <span><Icon name="arrow-left" /> {prev ? `Day ${prev.data.number}` : 'Overview'}</span>
+            <strong>{prev ? prev.data.title : site.name}</strong>
+          </a>
+          {next && (
+            <a class="next" href={`../${next.id}/`}>
+              <span>Day {next.data.number} <Icon name="arrow-right" /></span>
+              <strong>{next.data.title}</strong>
+            </a>
+          )}
+        </nav>
+      </div>
+    </article>
+    <AdSlot placement="rail" />
+    </div>
+    <SiteFooter root="../" lessons={lessons} />
+  </main>
+  {data.staged && <script>import '../../scripts/resources.ts'</script>}
+  {data.js && <script type="module" src="./media/lesson.js" is:inline></script>}
+</Base>

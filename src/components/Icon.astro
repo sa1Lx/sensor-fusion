@@ -1,0 +1,5 @@
+---
+import { icon } from '../lessons/icons.ts'
+interface Props { name: string }
+---
+<Fragment set:html={icon(Astro.props.name)} />

@@ -6,3 +6,4 @@ Thumbs.db
 .env*
 playwright-report/
 test-results/
+.astro/
