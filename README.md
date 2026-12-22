@@ -4,32 +4,96 @@ A shared Formula Student learning guide for vehicle state estimation. [Day 01](c
 
 [Day 03](content/day-03/index.md) covers bench acquisition, stationary IMU statistics, integration drift and coordinate checks with the Ellipse-N. Store lab files outside this public repository.
 
+The homepage opens with an interactive 3D inertial sensor. It is a conceptual model drawn for this guide and does not reproduce a commercial product. Every value shown beside it is computed from the orientation on screen or from a simulation that is labelled as one.
+
 ## Local preview
 
 Use Node.js 24.2 or newer and npm. From the repository root in PowerShell run
 
 ```powershell
 npm.cmd ci --ignore-scripts
+npm.cmd run dev
+```
+
+Open [the development server](http://127.0.0.1:4321/sensor-fusion/). It reloads when a file changes. Stop it with Ctrl+C. On macOS and Linux use `npm` in place of `npm.cmd`.
+
+To see the production build, run
+
+```powershell
 npm.cmd run build
 npm.cmd run preview
 ```
 
-Open [the preview](http://127.0.0.1:4173/sensor-fusion/). Stop it with Ctrl+C. Rebuild after editing, then refresh. On macOS and Linux use `npm` in place of `npm.cmd`.
+and open [the preview](http://127.0.0.1:4173/sensor-fusion/). Rebuild after editing, then refresh.
 
-Run `npm.cmd test` to rebuild and check navigation, search, progress, equations and responsive layout in headless Chrome. For installed Edge set `$env:BROWSER_CHANNEL='msedge'` before running the tests. Set `$env:SCREENSHOTS='1'` to save review images in `test-results/`.
+| Command | Purpose |
+| --- | --- |
+| `npm.cmd run dev` | Development server with live reload |
+| `npm.cmd run build` | Write the static site to `dist/` |
+| `npm.cmd run preview` | Serve `dist/` under `/sensor-fusion/` |
+| `npm.cmd test` | Build, then run the unit tests and the browser checks |
+| `npm.cmd run test:unit` | Unit tests of the simulation mathematics only |
+| `npm.cmd run check` | Type check the Astro and TypeScript sources |
+| `npm.cmd run assets` | Regenerate the committed stills, icons and social images |
+
+`npm.cmd test` needs Google Chrome. It checks navigation, search, progress, equations and layout at six widths from 320 to 1920 pixels. It also checks the readouts of the 3D sensor, the drift experiment, reduced motion, the 404 page and the fallback without WebGL. For installed Edge set `$env:BROWSER_CHANNEL='msedge'` before running the tests. Set `$env:SCREENSHOTS='1'` to save review images in `test-results/`.
+
+## How the site is built
+
+[Astro](https://astro.build/) generates static HTML. Lesson text stays in Markdown under `content/`. Lesson pages do not load the 3D code.
+
+| Path | Contents |
+| --- | --- |
+| `content/day-NN/` | One lesson: `index.md`, `resources.json` and a `media/` folder |
+| `templates/` | Starting files for a new lesson |
+| `src/lessons/` | Reads `content/` and renders Markdown, equations, code and resource cards |
+| `src/pages/` | Homepage, lesson pages, lesson media, search index, sitemap, robots file and 404 page |
+| `src/layouts/`, `src/components/` | Page shell, header, footer and the homepage sections |
+| `src/styles/` | Styles. `tokens.css` holds the colours, type and spacing |
+| `src/sim/` | Simulation mathematics: orientation, drift, signals and the scalar estimator. No drawing code |
+| `src/scenes/` | Drawing code for the 3D sensor (`imu/`) and the homepage plots (`plots/`) |
+| `src/scripts/` | Browser behaviour: theme, navigation, search, progress and the homepage scroll story |
+| `src/figures/` | Opening figures for lessons, drawn as SVG during the build |
+| `src/config/` | Site name and metadata in `site.ts`. Advertising settings in `ads.ts`, switched off |
+| `site.config.mjs` | Site address and base path, read from `SITE_URL` and `BASE_PATH` |
+| `tests/` | Unit tests and browser checks |
+| `tools/assets.mjs` | Regenerates the committed images |
+| `docs/` | Notes on [deployment](docs/deployment.md) and [advertising](docs/monetisation.md) |
+
+The build recreates `dist/` from source. Fonts, icons, equation styles and syntax highlighting are local. Search runs in the browser. Checklist answers, theme and completion stay in the browser's local storage under keys that start with `fusion:`. Keep those keys, the lesson addresses and the heading anchors stable so that readers keep their progress and old links keep working.
 
 ## Add a lesson
 
 1. Copy `templates/` to the next numbered folder under `content/`. Use the form `day-NN` with a two-digit minimum. Keep unpublished drafts outside `content/`.
 2. In `index.md`, start with one plain-text H1 and a short introductory paragraph. Use unique H2 titles for the sidebar and H3 for subtopics. Use English letters and digits for stable anchors. End with a self-assessment using expandable answers or a checklist.
-3. Follow [Day 02’s resource format](content/day-02/resources.json). Write a short Markdown `guide` and an array of `stages`, each with a title, items and a takeaway. For YouTube cards, record verified runtimes in `seconds` and save thumbnails as `media/VIDEO_ID.jpg`. Set `primary` to true to feature a resource. Keep `{{resources}}` on its own line below the learning resources heading.
-4. Use `$v_x$` inline or `$$` on separate lines enclosing a display equation. KaTeX runs at build time. Use fenced code with a language such as `matlab` or `python`. Put lesson figures and public datasets in a sibling `media/` folder and reference them with `./media/filename`. Only trusted Markdown is supported because HTML is enabled.
-5. The builder loads shared cards, playback and progress for staged lessons. Add lesson-specific styles or behaviour in `media/lesson.css` or `media/lesson.js`. The builder includes these files only on their own lesson page when present.
-6. Run the browser checks, review the new lesson and verify sources. Commit and push to `main`. The builder discovers days numerically, builds the overview, sidebar and search index and links adjacent days. The first day links back to the overview. The newest day has no next link.
+3. Optional settings go in a block at the very top of `index.md`, before the H1.
+
+   ```text
+   ---
+   figure: drift
+   duration: 3 to 4 hours
+   ---
+   ```
+
+   `figure` names an opening figure from `src/figures/index.ts`. The current names are `traces`, `gaussians` and `drift`. Leave it out for a lesson without one. `duration` appears beside the day number. Without it the page shows the running time of the essential videos, when the lesson has any.
+4. Follow [Day 02’s resource format](content/day-02/resources.json). Write a short Markdown `guide` and an array of `stages`, each with a title, items and a takeaway. For YouTube cards, record verified runtimes in `seconds` and save thumbnails as `media/VIDEO_ID.jpg`. Set `primary` to true to feature a resource. Keep `{{resources}}` on its own line below the learning resources heading.
+5. Use `$v_x$` inline or `$$` on separate lines enclosing a display equation. KaTeX runs during the build. Use fenced code with a language such as `matlab` or `python`. Put lesson figures and public datasets in a sibling `media/` folder and reference them with `./media/filename`. Only trusted Markdown is supported because HTML is enabled.
+6. Staged lessons load the shared cards, playback and progress. Add lesson-specific styles or behaviour in `media/lesson.css` or `media/lesson.js`. They are included only on their own lesson page when present.
+7. Create the image that appears when the lesson is shared. Run `npm.cmd run build`, then `npm.cmd run assets og`, then build again, and commit the new `public/og/day-NN.png`. Until it exists the lesson uses the homepage image and the tests name the missing file.
+8. Extend `tests/site.test.mjs` for the new day, run `npm.cmd test`, review the lesson and verify sources. Commit and push to `main`. The site discovers days numerically, builds the overview, sidebar, search index and sitemap, and links adjacent days. The first day links back to the overview. The newest day has no next link.
 
 For references beside individual experiments, keep `{{resources}}` for the guide and progress, then place each stage separately with `{{stage:1}}`, `{{stage:2}}` and so on. Without stage markers the whole path appears together.
 
-The build recreates `dist/` from source. Edit the Markdown, generator and assets directly. Fonts, icons, equation styles and syntax highlighting are local. Search runs in the browser. Checklist answers, theme and completion stay in the browser's local storage.
+A line that says `{{ad}}` marks a place between major sections where an advertisement could go. It produces nothing while advertising is off. Read [docs/monetisation.md](docs/monetisation.md) before using it.
+
+A new lesson needs no change to the homepage, the 3D sensor or the styles.
+
+## Homepage
+
+- The markup is in `src/components/home/`, the behaviour in `src/scripts/home/` and the 3D sensor in `src/scenes/imu/`. Every number on the page comes from `src/sim/`.
+- The convention is written at the top of `src/sim/orientation.ts`. Axes are right-handed. The world frame has z up. The sensor frame has x forward, y left and z up through the lid. Orientation is a unit quaternion from the sensor frame to the world frame. Yaw ψ, pitch θ and roll φ follow `R = Rz(ψ) Ry(θ) Rx(φ)`.
+- The 3D engine loads on the homepage only, after the page has loaded. A still image appears first and stays in place when WebGL is unavailable. With reduced motion the scenes change without travel and nothing plays on its own.
+- After changing the model, the brand mark or a lesson title, regenerate the committed images with `npm.cmd run build`, `npm.cmd run assets` and `npm.cmd run build` again. This needs Chrome. Add `stills`, `icons` or `og` to regenerate one group.
 
 ## Publish on GitHub Pages
 
@@ -44,5 +108,7 @@ The build recreates `dist/` from source. Edit the Markdown, generator and assets
 
 4. Open **Actions → Publish learning guide**. If needed, choose **Run workflow → main → Run workflow**. Wait for build and deploy to succeed. Follow the deployment URL or visit `https://OWNER.github.io/sensor-fusion/`.
 5. Future pushes to `main` trigger [.github/workflows/pages.yml](.github/workflows/pages.yml) automatically. It uploads only the generated `dist/` directory. See [GitHub’s Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+For another owner, a custom domain or Cloudflare Pages, set `SITE_URL` and `BASE_PATH` as described in [docs/deployment.md](docs/deployment.md). The address in canonical links, the sitemap and social images comes from those two settings.
 
 Review all tracked files for publication before pushing. Keep internal data and credentials out of the repository.
