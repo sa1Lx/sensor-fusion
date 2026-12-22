@@ -68,7 +68,9 @@ function lesson(id) {
   const groups = JSON.parse(read(`${folder}/resources.json`))
   const stages = groups.stages
   const items = stages ? stages.flatMap(stage=>stage.items) : Object.values(groups).flat()
-  const cards = stages ? resourcePath(id, stages, esc, icon, md.render(groups.guide || '')) : resources(groups)
+  const path = stages && resourcePath(id, stages, esc, icon, md.render(groups.guide || ''))
+  const inline = source.includes('{{stage:')
+  const cards = path ? path.opener + (inline ? '' : path.sections.join('')) : resources(groups)
   const topics = []
   const tokens = md.parse(source, {})
   const title = tokens[1].content
@@ -84,6 +86,11 @@ function lesson(id) {
   const html = md.renderer.render(tokens, md.options, {})
     .replace('<p>{{weights}}</p>', weights)
     .replace('<p>{{resources}}</p>', cards)
+    .replace(/<p>\{\{stage:(\d+)\}\}<\/p>/g, (_, n) => {
+      const section = path?.sections[n-1]
+      if (!section) throw new Error(`${id}: unknown resource stage ${n}`)
+      return section
+    })
     .replace(/<li>\[ \] (.*?)<\/li>/g, (_, text) =>
       `<li class="check"><label><input type="checkbox" data-question="${id}-${++question}">${text}</label></li>`)
   const entries = []

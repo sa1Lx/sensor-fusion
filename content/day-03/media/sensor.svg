@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 326" role="img">
+  <title>Example sensor axes, rotated with positive Z into the page</title>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" stroke="#25303c" fill="none"/></pattern>
+    <marker id="x" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5z" fill="#ff6962"/></marker>
+    <marker id="y" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5z" fill="#6ecbff"/></marker>
+  </defs>
+  <rect width="340" height="326" fill="#12161c"/><rect y="45" width="340" height="234" fill="url(#grid)"/>
+  <g font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#edf2fc">
+    <text x="18" y="29">Sensor frame</text>
+    <text x="320" y="28" text-anchor="end" font-family="monospace" font-weight="normal" font-size="12" fill="#bbcadc">TOP VIEW</text>
+    <g transform="translate(170 171) rotate(26)" stroke="#8b9cb1" stroke-width="1.4">
+    <rect x="-61" y="-64" width="122" height="128" rx="10" fill="#232c38"/>
+      <rect x="-52" y="-55" width="104" height="110" rx="6" fill="#131a23" stroke="#495b72"/>
+      <path d="M-18 64v9h36v-9M-10 73v9h20v-9" fill="#344357"/>
+      <g fill="#455971"><circle cx="-44" cy="-46" r="4"/><circle cx="44" cy="-46" r="4"/><circle cx="-44" cy="46" r="4"/><circle cx="44" cy="46" r="4"/></g>
+      <text x="0" y="36" font-size="13" letter-spacing="3" text-anchor="middle" stroke="none" fill="#9caec5">IMU</text>
+      <path d="M0 0V-102" stroke="#ff6962" stroke-width="3" marker-end="url(#x)"/>
+      <path d="M0 0H116" stroke="#6ecbff" stroke-width="3" marker-end="url(#y)"/>
+      <circle r="12" fill="#101820" stroke="#7bd6b4" stroke-width="2"/>
+      <path d="M-5-5L5 5M-5 5L5-5" stroke="#7bd6b4" stroke-width="2.5"/>
+    </g>
+    <text x="228" y="79" fill="#ff6962">+X</text>
+    <text x="294" y="234" fill="#6ecbff">+Y</text>
+    <path d="M160 163L96 125H72" fill="none" stroke="#7bd6b4"/>
+    <text x="42" y="130" fill="#7bd6b4">+Z</text>
+    <text x="170" y="307" text-anchor="middle" font-weight="normal" font-size="15">×  Positive Z points into the page</text>
+  </g>
+</svg>

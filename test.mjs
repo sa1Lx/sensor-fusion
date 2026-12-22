@@ -56,14 +56,64 @@ try {
     assert(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),name+' overflows at '+width)
     if(process.env.SCREENSHOTS) await page.screenshot({path:'test-results/'+name+width+'.png'})
   }
+  async function checkLab(width) {
+    await page.locator('.pages a[href="../day-03/"]').click()
+    await page.waitForURL(base+'day-03/')
+    assert.equal(await page.textContent('article h1'),'IMU Characterisation and Data Acquisition')
+    assert.equal(await page.locator('.resource').count(),12)
+    assert.equal(await page.locator('.check').count(),18)
+    assert.equal(await page.locator('.answer:not(.references):not([open])').count(),10)
+    assert.equal(await page.locator('.katex-display').count(),9)
+    assert.equal(await page.locator('.katex-error').count(),0)
+    await page.evaluate(()=>Promise.all([...document.images].map(img=>img.decode())))
+    assert(await page.evaluate(()=>[...document.querySelectorAll('article a[href^="#"], .topics a[href*="day-03/"]')].every(a=>document.getElementById(a.hash.slice(1)))))
+    await checkLayout('lab3-',width)
+    if(width<961) await page.click('#menu')
+    await page.locator('.topics a[href*="day-03/#02-integration-drift"]').click()
+    await page.waitForURL('**/#02-integration-drift')
+    await page.locator('.references summary').first().click()
+    await page.locator('.answer:not(.references) summary').first().click()
+    for (const [selector,name] of [['#stage-1','reading'],['.sheet','table'],['#drift-demo','drift'],['.frames','axes'],['#lab-deliverables','checklist']]){
+      await page.locator(selector).evaluate(el=>el.scrollIntoView({block:'start'}))
+      await checkLayout('lab3-'+name,width)
+    }
+    assert(await page.evaluate(()=>[...document.querySelectorAll('.katex-display,article table')].every(el=>el.scrollWidth<=el.clientWidth+1)), 'Lab math/table overflow at '+width)
+    const set = (selector,value)=>page.locator(selector).evaluate((el,n)=>{
+      el.value=n
+      el.dispatchEvent(new Event('input',{bubbles:true}))
+    },value)
+    async function errorsAt(t,v,d) {
+      await set('#duration',t)
+      assert.equal(await page.textContent('#final-v'),v+' m/s')
+      assert.equal(await page.textContent('#final-x'),d+' m')
+      assert(await page.evaluate(()=>[...document.querySelectorAll('#drift-demo .trace')].every(path=>
+        !/NaN|Infinity/.test(path.getAttribute('d')) && path.getTotalLength()>0)))
+    }
+    for(const [t,v,d] of [[10,0.1,0.5],[30,0.3,4.5],[60,0.6,18],[120,1.2,72],[300,3,450]]) await errorsAt(t,v,d)
+    await set('#bias',-0.05)
+    await errorsAt(600,-30,-9000)
+    await page.click('#zero-bias')
+    await errorsAt(60,0,0)
+    await page.click('#drift-reset')
+    assert.equal(await page.inputValue('#duration'),'300')
+    assert.equal(await page.textContent('#final-x'),'450 m')
+    await page.locator('.check input').first().check()
+    await page.reload()
+    assert(await page.locator('.check input').first().isChecked())
+    await page.locator('.check input').first().uncheck()
+    await page.locator('.pages a[href="../day-02/"]').click()
+    await page.waitForURL(base+'day-02/')
+  }
   for(const width of [1440,1024,768,390,320]) {
     await page.setViewportSize({width,height:900})
     await page.goto(base)
     await checkLayout('home',width)
+    assert.equal(await page.locator('.lesson[data-day="day-03"]').count(),1)
     // Follow both directions between the lessons and check the new entry points.
     await page.locator('.lesson[data-day="day-01"]').click()
     await page.locator('.pages a[href="../day-02/"]').click()
     await page.waitForURL(base+'day-02/')
+    await checkLab(width)
     assert.equal(await page.textContent('article h1'),'Understanding the Kalman Filter')
     assert.equal(await page.locator('.resource').count(),4)
     assert.equal(await page.locator('.featured .player').getAttribute('data-video'),'VFXf1lIZ3p8')

@@ -1,0 +1,149 @@
+{
+  "guide": "Open the references beside each procedure as needed. Start with [acquisition](#data-acquisition), then work through [stationary measurements](#01-stationary-imu), [integration drift](#02-integration-drift) and [axis checks](#03-coordinate-frames).",
+  "stages": [
+    {
+      "title": "Acquisition with sbgCenter",
+      "items": [
+        {
+          "title": "sbgCenter application",
+          "source": "SBG Systems",
+          "type": "Application",
+          "essential": true,
+          "level": "Beginner",
+          "url": "https://support.sbg-systems.com/sc/dev/latest/sbgcenter-application",
+          "summary": "Check connection, configuration export, live status and playback features before the session.",
+          "question": "How will you keep a copy of the existing settings?"
+        },
+        {
+          "title": "Data logging configuration",
+          "source": "SBG Systems",
+          "type": "Latest handbook",
+          "essential": true,
+          "level": "Beginner",
+          "url": "https://support.sbg-systems.com/sc/el/latest/operating-handbooks/general-configuration/data-logging-configuration",
+          "summary": "Locate output selection and the interface capacity check. This is SBG’s latest support logging example. Use the handbook matching your firmware and retain the existing connection settings.",
+          "question": "How can you spot an overloaded output port?"
+        },
+        {
+          "title": "Recording data using sbgCenter",
+          "source": "SBG Systems",
+          "type": "Firmware v3.x",
+          "essential": true,
+          "level": "Beginner",
+          "url": "https://support.sbg-systems.com/sc/el/firmware-v3.x/how-to-articles/acquire-data/using-sbgcenter",
+          "summary": "Follow the record, stop and save sequence. Check how the application buffers data before it writes the project to disk.",
+          "question": "When is the recording safely stored?"
+        },
+        {
+          "title": "Converting sbgECom recordings to text",
+          "source": "SBG Systems",
+          "type": "Firmware v3.x",
+          "essential": true,
+          "level": "Beginner",
+          "url": "https://support.sbg-systems.com/sc/el/firmware-v3.x/how-to-articles/convert-sbgecom-data-to-text",
+          "summary": "Follow the import and export wizard. Replace the example heave fields with timestamped IMU channels. Check the separator, precision and output period.",
+          "question": "Could the export settings change the apparent sampling rate?"
+        }
+      ],
+      "takeaway": "The two v3.x guides apply to that firmware family. Confirm the installed version before following menu instructions."
+    },
+    {
+      "title": "Reading and plotting the stationary run",
+      "items": [
+        {
+          "title": "Introduction to Inertial Sensors",
+          "source": "VectorNav",
+          "type": "Primer",
+          "essential": false,
+          "level": "Beginner",
+          "url": "https://www.vectornav.com/resources/inertial-navigation-primer/theory-of-operation/theory-inertial",
+          "summary": "Use the accelerometer and gyroscope diagrams to relate the six channels to physical motion.",
+          "question": "Which sensor responds to tilt even after motion stops?"
+        },
+        {
+          "title": "Reading CSV files",
+          "source": "pandas",
+          "type": "Python reference",
+          "essential": false,
+          "level": "Beginner",
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html",
+          "summary": "Check read_csv options for delimiters, header rows, missing values and numeric types.",
+          "question": "Did the timestamp column retain its precision?"
+        },
+        {
+          "title": "Calculating successive differences",
+          "source": "pandas",
+          "type": "Python reference",
+          "essential": false,
+          "level": "Beginner",
+          "url": "https://pandas.pydata.org/docs/reference/api/pandas.Series.diff.html",
+          "summary": "Read how Series.diff compares adjacent samples and treats the first row.",
+          "question": "Why should the first difference be missing?"
+        },
+        {
+          "title": "Standard deviation",
+          "source": "NumPy",
+          "type": "Python reference",
+          "essential": false,
+          "level": "Beginner",
+          "url": "https://numpy.org/doc/stable/reference/generated/numpy.std.html",
+          "summary": "Use the axis and ddof descriptions to calculate a sample standard deviation for each channel.",
+          "question": "What unit should the result have?"
+        },
+        {
+          "title": "Variance",
+          "source": "NumPy",
+          "type": "Python reference",
+          "essential": false,
+          "level": "Beginner",
+          "url": "https://numpy.org/doc/stable/reference/generated/numpy.var.html",
+          "summary": "Compare the default denominator with the sample variance formula. Use ddof=1 for this exercise.",
+          "question": "How does variance change if you scale a signal by ten?"
+        },
+        {
+          "title": "Quick start guide",
+          "source": "Matplotlib",
+          "type": "Python reference",
+          "essential": false,
+          "level": "Beginner",
+          "url": "https://matplotlib.org/stable/users/explain/quick_start.html",
+          "summary": "Focus on figure, axes, subplots, legends and labels. Give every time trace a unit and share the time axis where useful.",
+          "question": "Which signals would you line up with temperature?"
+        }
+      ],
+      "takeaway": "Keep a separate result for every axis. Combining all six channels would mix directions and units."
+    },
+    {
+      "title": "Why drift grows",
+      "items": [
+        {
+          "title": "INS Error Budget",
+          "source": "VectorNav",
+          "type": "Primer",
+          "essential": false,
+          "level": "Intermediate",
+          "url": "https://www.vectornav.com/resources/inertial-navigation-primer/specifications--and--error-budgets/specs-inserrorbudget",
+          "summary": "Focus on accelerometer bias and its effect on velocity and position. Skip the full mathematical treatment.",
+          "question": "If the duration doubles, what happens to the two errors?"
+        }
+      ],
+      "takeaway": "A small persistent error can dominate a long integration."
+    },
+    {
+      "title": "Axis conventions",
+      "items": [
+        {
+          "title": "Coordinate Frame Conventions",
+          "source": "SBG Systems",
+          "type": "Frame reference",
+          "essential": false,
+          "level": "Beginner",
+          "url": "https://support.sbg-systems.com/sc/qd/latest/reference-manual/conventions",
+          "summary": "Read IMU Coordinate Frame and Vehicle Coordinate Frame. Trace the positive axes and right-hand rotations. Compare those examples with the mounting and output settings you actually have.",
+          "question": "Would clockwise rotation viewed from above give a positive Z rate in your recorded frame?"
+        }
+      ],
+      "takeaway": "An axis name is only meaningful with its direction, frame and units."
+    }
+  ]
+}

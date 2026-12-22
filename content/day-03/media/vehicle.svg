@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 326" role="img">
+  <title>Example vehicle axes, forward, left and up</title>
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" stroke="#25303c" fill="none"/></pattern>
+    <marker id="x" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5z" fill="#ff6962"/></marker>
+    <marker id="y" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0 0L5 2.5 0 5z" fill="#6ecbff"/></marker>
+  </defs>
+  <rect width="340" height="326" fill="#12161c"/><rect y="45" width="340" height="234" fill="url(#grid)"/>
+  <g font-family="Arial, sans-serif" font-size="16" font-weight="bold" fill="#edf2fc">
+    <text x="18" y="29">Vehicle frame</text>
+    <text x="320" y="28" text-anchor="end" font-family="monospace" font-weight="normal" font-size="12" fill="#bbcadc">TOP VIEW</text>
+    <g transform="translate(170 171) rotate(0)" stroke="#8b9cb1" stroke-width="1.4">
+    <g fill="#131a22"><rect x="-59" y="-67" width="22" height="40" rx="5"/><rect x="37" y="-67" width="22" height="40" rx="5"/><rect x="-59" y="39" width="22" height="40" rx="5"/><rect x="37" y="39" width="22" height="40" rx="5"/></g>
+      <path d="M-37-56L37-40M-37-40L37-56M-37 49L37 65M-37 65L37 49"/>
+      <path d="M-6-77L-15-22-31-12V32L-12 62V82H12V62L31 32V-12L15-22 6-77Z" fill="#253041"/>
+      <path d="M-60-83H60V-74H-60ZM-51 80H51V92H-51Z" fill="#334151"/>
+      <rect x="-14" y="-13" width="28" height="50" rx="12" fill="#101820"/>
+      <path d="M0 0V-102" stroke="#ff6962" stroke-width="3" marker-end="url(#x)"/>
+      <path d="M0 0H-116" stroke="#6ecbff" stroke-width="3" marker-end="url(#y)"/>
+      <circle r="12" fill="#101820" stroke="#7bd6b4" stroke-width="2"/>
+      <circle r="4" fill="#7bd6b4" stroke="none"/>
+    </g>
+    <text x="184" y="68" fill="#ff6962">+X</text>
+    <text x="25" y="178" fill="#6ecbff">+Y</text>
+    <path d="M180 179l27 28h14" fill="none" stroke="#7bd6b4"/>
+    <text x="226" y="212" fill="#7bd6b4">+Z</text>
+    <text x="170" y="307" text-anchor="middle" font-weight="normal" font-size="15">⊙  Positive Z points out of the page</text>
+  </g>
+</svg>

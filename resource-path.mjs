@@ -4,10 +4,10 @@ export function resourcePath(id, stages, esc, icon, guide) {
   const items = stages.flatMap(stage=>stage.items)
   const total = items.reduce((s,item)=>s+(item.essential && item.seconds || 0),0)
   const opener = `<div class="study-plan panel">
-    <div><strong>${clock(total)} essential viewing</strong><span id="study-count">0 of ${items.length} completed</span></div>
+    <div><strong>${total ? clock(total)+' essential viewing' : 'Lab references'}</strong><span id="study-count">0 of ${items.length} completed</span></div>
     <progress id="study-progress" value="0" max="${items.length}" aria-label="Resources completed"></progress>
     ${guide}
-    <small>Tick items to save your progress in this browser. Reading time is separate.</small>
+    <small>Tick items to save your progress in this browser.${total ? ' Reading time is separate.' : ''}</small>
   </div>`
 
   function card(item) {
@@ -39,10 +39,11 @@ export function resourcePath(id, stages, esc, icon, guide) {
       </div>
     </section>`
   }
-  return opener + stages.map(({title,items,takeaway},i)=>`
+  const sections = stages.map(({title,items,takeaway},i)=>`
     <section class="stage" id="stage-${i+1}">
       <h3><span>${String(i+1).padStart(2,'0')}</span>${esc(title)}</h3>
       ${items.map(card).join('')}
       <p class="takeaway"><strong>Takeaway</strong> ${esc(takeaway)}</p>
-    </section>`).join('')
+    </section>`)
+  return {opener, sections}
 }

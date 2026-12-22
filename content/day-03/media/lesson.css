@@ -1,0 +1,87 @@
+article{overflow-wrap:anywhere}
+.frames,.sheet{scroll-margin-top:calc(var(--bar) + 18px)}
+article h1{font-size:clamp(32px,3.7vw,46px)}
+article h1+p{margin-bottom:18px}
+article ol li::marker{font:var(--mono);color:var(--red)}
+article code{font:var(--mono);color:var(--fg);background:var(--hover);padding:3px 5px;border-radius:4px}
+.lab-meta,.folders{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:23px}
+.lab-meta span,.folders span{font:var(--mono);font-size:12px;color:var(--copy);padding:5px 9px;border-radius:6px;border:1px solid var(--border)}
+.lab-meta span:first-child{color:var(--red);background:var(--tint);border-color:transparent}
+.folders code{align-self:center}
+article blockquote{padding:12px 18px}
+article table{border:1px solid var(--border);border-spacing:0;border-radius:10px;width:100%;overflow:hidden;font-size:14px;line-height:1.5;margin:18px 0 22px}
+article th,article td{padding:11px 12px;text-align:left;vertical-align:top}
+article th{background:var(--panel);font-weight:600;color:var(--fg)}
+article td{border-top:1px solid var(--border)}
+article td:first-child{font-weight:540;color:var(--fg)}
+article table:has(th:nth-child(4)) td:nth-child(2){min-width:76px}
+.sheet{overflow-x:auto;margin:16px 0}
+.sheet table{margin:0;min-width:680px;overflow:visible}
+.sheet th,.sheet td{padding:11px 8px}
+.sheet td{border-right:1px solid var(--border)}
+.sheet :is(td,th):first-child{position:sticky;left:0;background:var(--panel)}
+article .references{border:1px solid var(--border);border-radius:10px;margin:22px 0}
+.references>summary{font-size:14px;padding:14px 16px;gap:8px}
+.references>summary:after{color:var(--red)}
+.references .stage{padding:0 14px}
+.references h3{margin-top:12px}
+.references h3 span{display:none}
+.references .resource p{padding:0}
+.references .takeaway{padding-left:12px}
+article ul:has(.check){margin:16px 0}
+article .check{font-size:15px;line-height:1.55}
+article .check input{cursor:pointer}
+.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
+.frames img{width:100%;height:auto;border-radius:10px;border:1px solid var(--border)}
+.frames figcaption{grid-column:1/-1;padding:0;color:var(--muted);border:none;font-size:13px}
+
+#drift-demo{padding:20px;margin:18px 0;line-height:1.45}
+.demo-head,.controls label,#drift-demo figcaption{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.demo-head{font:var(--mono);font-size:13px;color:var(--muted)}
+#drift-demo button{padding:7px 12px;background:var(--bg);color:var(--fg);border:1px solid var(--border);border-radius:7px;font:500 13px Inter,sans-serif}
+#drift-demo button:hover{border-color:var(--red)}
+.controls,.curves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:18px 0}
+.controls label{font-size:14px;font-weight:550;color:var(--fg)}
+.controls output{font:var(--mono);color:var(--red);font-size:13px}
+.controls input{width:100%;margin:0;height:24px}
+.curves{gap:14px;margin-bottom:10px}
+#drift-demo figure{margin:0;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:9px;color:var(--red)}
+#drift-demo figure+figure{color:#6ecbff}
+.light #drift-demo figure+figure{color:#056798}
+#drift-demo figcaption{padding:0;border:none;font-size:13px;font-weight:550;color:inherit}
+#drift-demo figcaption output{font:var(--mono);font-size:16px}
+#drift-demo svg{display:block;width:100%;height:222px;margin-top:12px}
+#drift-demo text{font:var(--mono);font-size:11px;fill:var(--muted)}
+#drift-demo .grid{stroke:var(--border)}
+#drift-demo .trace{stroke:currentColor;fill:none;stroke-width:2.5}
+#drift-demo circle{fill:currentColor}
+#drift-demo small{color:var(--muted);font-size:13px}
+@media(max-width:740px){
+  .sheet::before{content:'Scroll across for all columns →';display:block;font-size:12px;color:var(--muted);margin-bottom:8px;position:sticky;left:0}
+  .controls,.curves{grid-template-columns:1fr;gap:14px}
+  #drift-demo{padding:13px}
+  #drift-demo figure{padding:10px}
+  .demo-head{font-size:11px}
+  article table{font-size:13px}
+  article th,article td{padding:9px 7px}
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) :is(tbody,tr){display:block}
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))){display:block}
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td{display:block;border:0;padding:5px 12px}
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td:first-child{background:var(--panel);padding-block:9px}
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td:nth-child(2)::before{content:'Unit · ';color:var(--muted)}
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td:nth-child(4)::before{content:'Use · ';color:var(--muted)}
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td:last-child{padding-bottom:12px}
+  article .katex-display{font-size:clamp(14px,3.7vw,16px);padding-inline:4px}
+}
+@media(max-width:600px){
+  .frames{grid-template-columns:1fr}
+  .frames img{max-width:380px;justify-self:center}
+}
+@media print{
+  header,aside,#drift-demo button{display:none}
+  main{padding:0;margin:0}
+  .sheet{overflow:visible}
+  .sheet table{min-width:0;font-size:11px}
+  table,figure{break-inside:avoid}
+}

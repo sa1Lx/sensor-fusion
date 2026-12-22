@@ -2,6 +2,8 @@
 
 A shared Formula Student learning guide for vehicle state estimation. [Day 01](content/day-01/index.md) introduces the sensors, uncertainty and Kalman filter intuition through braking and cornering examples. [Day 02](content/day-02/index.md) follows one scalar velocity update and explains how to check sensor inputs. The sensor map and example values are illustrative.
 
+[Day 03](content/day-03/index.md) covers bench acquisition, stationary IMU statistics, integration drift and coordinate checks with the Ellipse-N. Store lab files outside this public repository.
+
 ## Local preview
 
 Use Node.js 24.2 or newer and npm. From the repository root in PowerShell run
@@ -24,6 +26,8 @@ Run `npm.cmd test` to rebuild and check navigation, search, progress, equations 
 4. Use `$v_x$` inline or `$$` on separate lines enclosing a display equation. KaTeX runs at build time. Use fenced code with a language such as `matlab` or `python`. Put lesson figures and public datasets in a sibling `media/` folder and reference them with `./media/filename`. Only trusted Markdown is supported because HTML is enabled.
 5. The builder loads shared cards, playback and progress for staged lessons. Add lesson-specific styles or behaviour in `media/lesson.css` or `media/lesson.js`. The builder includes these files only on their own lesson page when present.
 6. Run the browser checks, review the new lesson and verify sources. Commit and push to `main`. The builder discovers days numerically, builds the overview, sidebar and search index and links adjacent days. The first day links back to the overview. The newest day has no next link.
+
+For references beside individual experiments, keep `{{resources}}` for the guide and progress, then place each stage separately with `{{stage:1}}`, `{{stage:2}}` and so on. Without stage markers the whole path appears together.
 
 The build recreates `dist/` from source. Edit the Markdown, generator and assets directly. Fonts, icons, equation styles and syntax highlighting are local. Search runs in the browser. Checklist answers, theme and completion stay in the browser's local storage.
 
