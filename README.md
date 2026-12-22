@@ -36,7 +36,7 @@ and open [the preview](http://127.0.0.1:4173/sensor-fusion/). Rebuild after edit
 | `npm.cmd run check` | Type check the Astro and TypeScript sources |
 | `npm.cmd run assets` | Regenerate the committed stills, icons and social images |
 
-`npm.cmd test` needs Google Chrome. It checks navigation, search, progress, equations and layout at six widths from 320 to 1920 pixels. It also checks the readouts of the 3D sensor, the drift experiment, reduced motion, the 404 page and the fallback without WebGL, and that the development server answers the same addresses as the build. For installed Edge set `$env:BROWSER_CHANNEL='msedge'` before running the tests. Set `$env:SCREENSHOTS='1'` to save review images in `test-results/`.
+`npm.cmd test` needs Google Chrome. It checks navigation, search, progress, equations and layout at six widths from 320 to 1920 pixels. It also checks the readouts of the 3D sensor, the drift experiment and the diffusion experiment, the particle field, reduced motion, the 404 page and the fallback without WebGL, and that the development server answers the same addresses as the build. For installed Edge set `$env:BROWSER_CHANNEL='msedge'` before running the tests. Set `$env:SCREENSHOTS='1'` to save review images in `test-results/`.
 
 ## How the site is built
 
@@ -50,9 +50,9 @@ and open [the preview](http://127.0.0.1:4173/sensor-fusion/). Rebuild after edit
 | `src/pages/` | Homepage, lesson pages, lesson media, search index, sitemap, robots file and 404 page |
 | `src/layouts/`, `src/components/` | Page shell, header, footer and the homepage sections |
 | `src/styles/` | Styles. `tokens.css` holds the colours, type and spacing |
-| `src/sim/` | Simulation mathematics: orientation, drift, signals and the scalar estimator. No drawing code |
-| `src/scenes/` | Drawing code for the 3D sensor (`imu/`), the 3D car (`car/`), the opening scenes of lessons (`lessons/`) and the homepage plots (`plots/`) |
-| `src/scripts/` | Browser behaviour: theme, navigation, search, progress, the homepage scroll story, the animated cursor and the optional sound |
+| `src/sim/` | Simulation mathematics: orientation, drift, signals, the scalar estimator, the random walk of integrated noise and particle diffusion with pair forces. No drawing code |
+| `src/scenes/` | Drawing code for the 3D sensor (`imu/`), the 3D car (`car/`), the diffusion cloud (`diffusion/`), the opening scenes of lessons (`lessons/`) and the homepage plots (`plots/`) |
+| `src/scripts/` | Browser behaviour: theme, navigation, search, progress, the homepage scroll story, the particle field, the particle headings, the page atmosphere, the animated cursor and the optional sound |
 | `src/figures/` | Opening figures for lessons, drawn as SVG during the build |
 | `src/config/` | Site name and metadata in `site.ts`. Advertising settings in `ads.ts`, switched off |
 | `site.config.mjs` | Site address and base path, read from `SITE_URL` and `BASE_PATH` |
@@ -92,14 +92,25 @@ A new lesson needs no change to the homepage, the 3D sensor or the styles. A 3D 
 
 - A lesson opens with a 3D scene when `src/scenes/lessons/` has a file named after the lesson's `figure`. The file exports `mount(host, { reducedMotion })` and returns an object with `dispose()`. `src/scripts/lesson-scene.ts` loads it after the page has loaded. The plain figure is in the HTML first and stays in place when WebGL is unavailable.
 - A scene pauses when it is off screen or the tab is hidden. With reduced motion it shows a still and changes only when the reader moves a control.
-- The animated cursor in `src/scripts/cursor.ts` is an extra layer over the system pointer, which stays visible. It is left out on touch devices and with reduced motion.
+- The animated cursor in `src/scripts/cursor.ts` is an extra layer over the system pointer, which stays visible. It shrinks and fades over running text so the words under it stay readable. It is left out on touch devices and with reduced motion.
 - Sound in `src/scripts/sound.ts` is synthesised in the browser. It is off until the reader presses the sound button, and the choice is stored under `fusion:sound`.
+
+## Particles and atmosphere
+
+These layers are decoration. They show no values, the page is complete without them, and the text itself is always in the HTML.
+
+- The particle field in `src/scripts/field.ts` draws atoms that diffuse, bond and break across every page. The physics is in `src/sim/particles.ts`: Brownian diffusion and a short-range pair force that attracts at a distance and repels up close. The pointer gathers a cluster, holding the button charges it and releasing sends a shockwave.
+- Three constants at the top of `field.ts` set how strong the field is. `LEVEL` is the brightness of the resting field, where 1 is the full effect. `QUIET` is the share of the field that is wiped behind the reading column of a lesson. `DENSITY` is the area of viewport for each atom, so a larger number means fewer atoms. The cluster under the pointer dims when the pointer rests, and nothing gathers while the pointer is over text.
+- Page titles form from particles in `src/scripts/particle-text.ts` and then give way to the real heading.
+- `src/styles/atmosphere.css` and `src/scripts/atmosphere.ts` add the faint lattice, the light under the pointer, the metal fill of display headings and the border light on cards. The lattice and the light lie over the text, so keep them faint.
+- With reduced motion the field and the particle headings are left out and the atmosphere stays still.
 
 ## Homepage
 
 - The markup is in `src/components/home/`, the behaviour in `src/scripts/home/` and the 3D sensor in `src/scenes/imu/`. Every number on the page comes from `src/sim/`.
 - The convention is written at the top of `src/sim/orientation.ts`. Axes are right-handed. The world frame has z up. The sensor frame has x forward, y left and z up through the lid. Orientation is a unit quaternion from the sensor frame to the world frame. Yaw ψ, pitch θ and roll φ follow `R = Rz(ψ) Ry(θ) Rx(φ)`.
 - The 3D engine loads after the page has loaded, on the homepage and on lessons that open with a scene. A still image appears first and stays in place when WebGL is unavailable. With reduced motion the scenes change without travel and nothing plays on its own.
+- The diffusion exhibit shows the position estimates of 2,000 simulated sensors that never move, each integrating its own noisy acceleration twice. Its numbers come from `src/sim/randomwalk.ts` with seeded random numbers, and the cloud is drawn by `src/scenes/diffusion/`. The noise level is illustrative. A top view drawn as SVG is the fallback.
 - Below the learning path, the planned sensors are shown on a 3D car from `src/scenes/car/`. It is a conceptual model and the sensor positions are illustrative. The top view drawing stays as the fallback.
 - After changing the model, the brand mark or a lesson title, regenerate the committed images with `npm.cmd run build`, `npm.cmd run assets` and `npm.cmd run build` again. This needs Chrome. Add `stills`, `icons` or `og` to regenerate one group.
 
