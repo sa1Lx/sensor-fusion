@@ -3,7 +3,7 @@
 // both the visual layout and MathML that search engines and readers can parse.
 
 import { readFileSync, readdirSync, existsSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative, sep } from 'node:path'
 import MarkdownIt from 'markdown-it'
 import katex from 'katex'
 import hljs from 'highlight.js'
@@ -144,7 +144,13 @@ export function renderLesson(root: string, id: string): Lesson {
   }
 
   const mediaDir = join(folder, 'media')
-  const media = existsSync(mediaDir) ? readdirSync(mediaDir) : []
+  // Every file under media/, as a path relative to it with forward slashes.
+  const media = existsSync(mediaDir)
+    ? readdirSync(mediaDir, { recursive: true, withFileTypes: true })
+        .filter(entry => entry.isFile())
+        .map(entry => relative(mediaDir, join(entry.parentPath, entry.name)).split(sep).join('/'))
+        .sort()
+    : []
   const seconds = stages ? essentialSeconds(stages) : 0
   return {
     id, number: id.slice(4), title, summary, summaryHtml, topics, html, entries, track, media,

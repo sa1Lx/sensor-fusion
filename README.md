@@ -36,7 +36,7 @@ and open [the preview](http://127.0.0.1:4173/sensor-fusion/). Rebuild after edit
 | `npm.cmd run check` | Type check the Astro and TypeScript sources |
 | `npm.cmd run assets` | Regenerate the committed stills, icons and social images |
 
-`npm.cmd test` needs Google Chrome. It checks navigation, search, progress, equations and layout at six widths from 320 to 1920 pixels. It also checks the readouts of the 3D sensor, the drift experiment, reduced motion, the 404 page and the fallback without WebGL. For installed Edge set `$env:BROWSER_CHANNEL='msedge'` before running the tests. Set `$env:SCREENSHOTS='1'` to save review images in `test-results/`.
+`npm.cmd test` needs Google Chrome. It checks navigation, search, progress, equations and layout at six widths from 320 to 1920 pixels. It also checks the readouts of the 3D sensor, the drift experiment, reduced motion, the 404 page and the fallback without WebGL, and that the development server answers the same addresses as the build. For installed Edge set `$env:BROWSER_CHANNEL='msedge'` before running the tests. Set `$env:SCREENSHOTS='1'` to save review images in `test-results/`.
 
 ## How the site is built
 
