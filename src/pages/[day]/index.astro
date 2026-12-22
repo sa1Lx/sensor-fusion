@@ -9,7 +9,7 @@ import '../../styles/resources.css'
 import '../../styles/figures.css'
 import { site, absolute } from '../../config/site.ts'
 import { figure } from '../../figures/index.ts'
-import { getLessons, socialCard, type LessonEntry } from '../../lessons/index.ts'
+import { getLessons, hasLessonScene, socialCard, type LessonEntry } from '../../lessons/index.ts'
 
 export async function getStaticPaths() {
   const lessons = await getLessons()
@@ -21,6 +21,8 @@ const { data } = entry
 const prev = lessons[index - 1]
 const next = lessons[index + 1]
 const fig = figure(data.figure)
+// A lesson whose figure has a 3D scene opens with a stage. The others keep the plain figure.
+const staged = Boolean(fig) && hasLessonScene(data.figure)
 const path = `${data.id}/`
 
 const structuredData = [
@@ -83,8 +85,11 @@ const structuredData = [
         <h1>{data.title}</h1>
         <div class="lead" set:html={data.summaryHtml} />
         {fig && (
-          <figure class="lesson-figure">
-            <Fragment set:html={fig.full} />
+          <figure class:list={['lesson-figure', { staged }]} data-scene={staged ? data.figure : undefined}>
+            <div class:list={['lesson-stage', { 'always-dark': staged }]}>
+              <Fragment set:html={fig.full} />
+              {staged && <div class="lesson-scene always-dark" hidden></div>}
+            </div>
             <figcaption set:html={fig.caption} />
           </figure>
         )}
@@ -115,6 +120,7 @@ const structuredData = [
     </div>
     <SiteFooter root="../" lessons={lessons} />
   </main>
+  {staged && <script>import '../../scripts/lesson-scene.ts'</script>}
   {data.staged && <script>import '../../scripts/resources.ts'</script>}
   {data.js && <script type="module" src="./media/lesson.js" is:inline></script>}
 </Base>

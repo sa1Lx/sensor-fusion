@@ -1,0 +1,47 @@
+/* Day 01 opening scene. Everything sits inside the .lesson-scene host. */
+.lt { position: absolute; inset: 0; overflow: hidden; container-type: inline-size; color: var(--fg); font: var(--mono) }
+.lt canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; outline: 0 }
+.lt canvas:active { cursor: grabbing }
+
+.lt-labels { position: absolute; inset: 0; pointer-events: none }
+.lt-labels span { position: absolute; left: 0; top: 0; white-space: nowrap; font: 500 11px/1 var(--font-mono); color: var(--faint); will-change: transform }
+.lt-labels .phase { color: var(--muted); font-size: 11.5px }
+.lt-labels .flag {
+  padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--amber) 60%, transparent); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--amber-tint) 86%, transparent); color: var(--amber);
+  font: 600 11.5px/1 var(--font-mono); opacity: 0; transition: opacity var(--base) var(--ease)
+}
+.lt-labels .flag.on { opacity: 1 }
+
+.lt-read { position: absolute; left: 16px; top: 14px; display: flex; gap: 20px; margin: 0; pointer-events: none }
+.lt-read div { display: grid; gap: 4px }
+.lt-read dt { display: flex; align-items: center; gap: 6px; color: var(--muted); font: 500 11px/1 var(--font-mono) }
+.lt-read dt::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c, var(--faint)) }
+.lt-read dd { margin: 0; min-width: 8.5ch; font: 500 15px/1.1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--fg) }
+
+.lt-controls { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 26px 16px 12px; background: linear-gradient(to top, rgb(9 10 11 / 0.88) 35%, rgb(9 10 11 / 0)) }
+.lt-controls button {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 1px solid var(--border-strong); border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 80%, transparent);
+  color: var(--fg); cursor: pointer; transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease)
+}
+.lt-controls button:hover { background: var(--hover); border-color: var(--muted) }
+.lt-controls button:focus-visible, .lt-controls input:focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
+.lt-controls svg { width: 14px; height: 14px; fill: currentColor }
+.lt-controls .pause, .lt-controls button.playing .play { display: none }
+.lt-controls button.playing .pause { display: block }
+.lt-controls input[type=range] { flex: 1; min-width: 0; margin: 0 }
+.lt-controls output { flex: none; min-width: 7ch; text-align: right; font: 500 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted) }
+.lt-note { position: absolute; right: 16px; top: 16px; margin: 0; font: 500 11px/1.3 var(--font-mono); color: var(--faint); text-align: right; pointer-events: none }
+
+@container (max-width: 620px) {
+  .lt-read { left: 12px; top: 10px; gap: 16px }
+  .lt-read dd { font-size: 12px; min-width: 0 }
+  .lt-read dt { font-size: 10px }
+  .lt-read .wide, .lt-note, .lt-labels .minor { display: none }
+  .lt-labels span { font-size: 10px }
+  .lt-controls { padding: 20px 12px 8px; gap: 10px }
+}
+@container (max-width: 380px) {
+  .lt-read { gap: 12px }
+}

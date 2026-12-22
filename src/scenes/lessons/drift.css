@@ -1,0 +1,77 @@
+/* Day 03 opening scene. Loaded with src/scenes/lessons/drift.ts. */
+
+.drift-scene { overflow: hidden }
+
+.drift-canvas {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  touch-action: pan-y; cursor: grab; opacity: 0;
+  transition: opacity var(--slow) var(--ease);
+}
+.drift-canvas:active { cursor: grabbing }
+
+.drift-ui {
+  position: absolute; inset: 0; container-type: inline-size; pointer-events: none;
+  color: var(--fg); opacity: 0; transition: opacity var(--slow) var(--ease);
+}
+.drift-scene.ready .drift-canvas, .drift-scene.ready .drift-ui { opacity: 1 }
+
+.drift-readouts {
+  position: absolute; top: 14px; left: 16px; display: flex; width: min(calc(100% - 32px), 460px); margin: 0;
+  border-top: 1px solid var(--border-strong);
+}
+.drift-readouts div { flex: 1 1 0; min-width: 0; padding: 8px 10px 0 0 }
+.drift-readouts dt { color: var(--muted); font: 500 11px/1.3 var(--font-sans); white-space: nowrap }
+.drift-readouts dd {
+  margin: 3px 0 0; font: 500 19px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.drift-readouts .imu dd { color: var(--axis-z) }
+.drift-readouts .est dd { color: var(--red-ink) }
+
+.drift-labels { position: absolute; inset: 0; overflow: hidden }
+.drift-label {
+  position: absolute; top: 0; left: 0; color: var(--muted); font: 500 11px/1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums; white-space: nowrap; will-change: transform;
+  transition: opacity var(--base) var(--ease);
+}
+.drift-label.off { opacity: 0 }
+.drift-label.scale { color: var(--faint) }
+.drift-label.true { color: var(--fg) }
+.drift-label.mark { color: var(--red-ink) }
+.drift-label.est {
+  padding: 3px 7px; border: 1px solid color-mix(in srgb, var(--red) 60%, transparent); border-radius: 2px;
+  background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--red-ink); font-size: 12px;
+}
+
+.drift-controls {
+  position: absolute; right: 16px; bottom: 12px; left: 16px; display: flex; align-items: center; gap: 12px;
+  pointer-events: auto;
+}
+.drift-play {
+  display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg) 72%, transparent); color: var(--fg);
+  font: 500 13px/1 var(--font-sans); cursor: pointer; transition: background var(--fast) var(--ease);
+}
+.drift-play[hidden], .drift-speed[hidden] { display: none }
+.drift-play:hover { background: var(--hover) }
+.drift-play:focus-visible, .drift-scrub input:focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
+.drift-play svg { width: 11px; height: 11px; fill: currentColor }
+.drift-play .pause, .drift-play[data-state='playing'] .play { display: none }
+.drift-play[data-state='playing'] .pause { display: block }
+.drift-scrub {
+  display: flex; flex: 1 1 auto; align-items: center; gap: 10px; min-width: 0;
+  color: var(--muted); font: 500 12px/1 var(--font-sans);
+}
+.drift-scrub span { flex: none; white-space: nowrap }
+.drift-scrub input { flex: 1 1 auto; width: auto; min-width: 0; height: 28px; margin: 0; accent-color: var(--red) }
+.drift-time { flex: none; min-width: 5ch; color: var(--fg); font: var(--mono); font-variant-numeric: tabular-nums; text-align: right }
+.drift-speed { flex: none; color: var(--faint); font: var(--mono); white-space: nowrap }
+
+@container (max-width: 520px) {
+  .drift-readouts { top: 10px; left: 12px; width: calc(100% - 24px) }
+  .drift-readouts dd { font-size: 15px }
+  .drift-readouts dt { font-size: 10px }
+  .drift-controls { right: 12px; bottom: 8px; left: 12px; gap: 8px }
+  .drift-play { padding: 0 11px }
+  .drift-play span, .drift-speed, .drift-label.scale { display: none }
+}

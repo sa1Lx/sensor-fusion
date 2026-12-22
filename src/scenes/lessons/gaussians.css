@@ -1,0 +1,79 @@
+/* The Day 02 opening scene. Loaded with the scene, so lessons without it carry none of this. */
+.kalman {
+  position: absolute; inset: 0; overflow: hidden;
+  color: var(--text, #f2f1ed); user-select: none; -webkit-user-select: none;
+  background:
+    radial-gradient(90% 70% at 50% 78%, #ffffff0a 0%, transparent 62%),
+    linear-gradient(to bottom, transparent 55%, #00000059 100%);
+}
+.kalman canvas {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+  touch-action: pan-y; cursor: grab;
+}
+.kalman.dragging canvas { cursor: grabbing }
+
+.kalman-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none }
+.kalman-label {
+  position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform;
+  font: 500 11px/1.2 var(--font-mono, monospace); color: var(--muted, #9ca0a4);
+  font-variant-numeric: tabular-nums; text-shadow: 0 0 5px #090a0b, 0 0 2px #090a0b, 0 1px 10px #090a0b;
+}
+.kalman-label.tick { translate: -50% 5px }
+.kalman-label.axis { translate: -100% 4px }
+.kalman-label.depth { translate: 0 calc(-100% - 7px); font-size: 10.5px }
+.kalman-label.end { translate: calc(-100% - 9px) -50%; font-size: 10px }
+.kalman-label.end + .kalman-label.end { translate: 9px -50% }
+.kalman-label.prediction { translate: calc(-100% - 14px) -50%; color: var(--axis-z, #6aa7f5) }
+.kalman-label.reading { translate: 14px -50%; color: var(--amber, #e9a23b) }
+.kalman-label.estimate { translate: -50% calc(-100% - 14px); color: var(--accent, #ff4025); font-size: 12.5px; font-weight: 600 }
+.kalman-label.gain { translate: -50% 11px; color: var(--accent, #ff4025); font-weight: 600 }
+
+.kalman-readouts { position: absolute; left: 18px; top: 14px; pointer-events: none }
+.kalman-title { margin: 0 0 9px; font: 500 11px/1.3 var(--font-mono, monospace); color: var(--muted, #9ca0a4) }
+.kalman-readouts dl { display: flex; margin: 0; border-top: 1px solid var(--border-strong, #ffffff2e) }
+.kalman-readouts dl > div { padding: 9px 20px 0 0; margin-right: 20px; border-right: 1px solid var(--border, #ffffff1a) }
+.kalman-readouts dl > div:last-child { margin-right: 0; padding-right: 0; border-right: 0 }
+.kalman-readouts dt { font: 500 11px/1.3 var(--font-sans, sans-serif); color: var(--muted, #9ca0a4) }
+.kalman-readouts dd { margin: 3px 0 0; font: 500 17px/1.2 var(--font-mono, monospace); font-variant-numeric: tabular-nums }
+.kalman-readouts dd small { font-size: 11px; color: var(--muted, #9ca0a4) }
+.kalman-readouts dl > div:first-child dd, .kalman-readouts dl > div:nth-child(2) dd output { color: var(--accent, #ff4025) }
+
+.kalman-control {
+  position: absolute; right: 18px; top: 14px; width: min(270px, 100% - 36px);
+  display: grid; grid-template-columns: 1fr auto; gap: 7px 12px; align-items: center;
+}
+.kalman-control label {
+  grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px;
+  font: 500 12px/1.3 var(--font-sans, sans-serif); color: var(--muted, #9ca0a4);
+}
+.kalman-control output { font: 500 12px/1.3 var(--font-mono, monospace); color: var(--amber, #e9a23b) }
+.kalman-control input[type=range] { width: 100%; min-height: 24px; margin: 0; accent-color: var(--amber, #e9a23b); cursor: pointer }
+.kalman-control button {
+  min-height: 30px; padding: 0 11px; cursor: pointer;
+  font: 500 12px/1 var(--font-sans, sans-serif); color: var(--text, #f2f1ed);
+  background: #0b0c0dcc; border: 1px solid var(--border-strong, #ffffff2e); border-radius: var(--radius, 6px);
+}
+.kalman-control button:hover { background: var(--hover, #1e2124) }
+.kalman-control :focus-visible { outline: 2px solid var(--accent, #ff4025); outline-offset: 2px }
+
+.kalman-steps {
+  position: absolute; left: 18px; bottom: 14px; display: flex; gap: 16px;
+  margin: 0; padding: 0; list-style: none; pointer-events: none;
+  font: 500 11px/1.2 var(--font-mono, monospace); color: var(--muted, #9ca0a4);
+}
+.kalman-steps li { display: flex; align-items: center; gap: 7px; opacity: 0.5; transition: opacity 0.3s, color 0.3s }
+.kalman-steps li::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor }
+.kalman-steps li.on { opacity: 1; color: var(--text, #f2f1ed) }
+
+/* A narrow stage: readouts along the top, the control along the bottom, the landscape between them. */
+.kalman[data-compact] .kalman-readouts { left: 12px; right: 12px; top: 10px }
+.kalman[data-compact] .kalman-title { margin-bottom: 6px; font-size: 10.5px }
+.kalman[data-compact] .kalman-readouts dl > div { flex: 1; padding: 6px 0 0; margin-right: 12px }
+.kalman[data-compact] .kalman-readouts dd { font-size: 14px }
+.kalman[data-compact] .kalman-control { left: 12px; right: 12px; top: auto; bottom: 8px; width: auto; gap: 2px 10px }
+.kalman[data-compact] .kalman-steps, .kalman[data-still] .kalman-steps { display: none }
+.kalman[data-compact] .kalman-label { font-size: 10px }
+.kalman[data-compact] .kalman-label.estimate { font-size: 11px }
+.kalman[data-compact] .kalman-label.depth, .kalman[data-compact] .kalman-label.axis, .kalman[data-compact] .kalman-label.end { display: none }
+.kalman[data-compact] .kalman-label.prediction { translate: calc(-100% - 16px) calc(-100% - 2px) }
+.kalman[data-compact] .kalman-label.reading { translate: 2px calc(-100% - 5px) }

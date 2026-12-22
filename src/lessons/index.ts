@@ -17,6 +17,13 @@ export async function getLessons(): Promise<LessonEntry[]> {
 export const socialCard = (name: string) =>
   existsSync(join(process.cwd(), 'public/og', `${name}.png`)) ? name : 'home'
 
+/**
+ * True when src/scenes/lessons has a 3D scene for a figure name. Such a lesson
+ * opens with a stage. A lesson without one keeps its plain figure.
+ */
+export const hasLessonScene = (name: string) =>
+  /^[a-z0-9-]+$/.test(name) && existsSync(join(process.cwd(), 'src/scenes/lessons', `${name}.ts`))
+
 /** What the browser needs to show progress for one lesson. */
 export const progressInfo = (lessons: LessonEntry[]) =>
   lessons.map(({ data }) => ({ id: data.id, number: data.number, title: data.title, track: data.track }))
