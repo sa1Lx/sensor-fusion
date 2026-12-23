@@ -1,77 +1,77 @@
-/* Day 03 opening scene. Loaded with src/scenes/lessons/drift.ts. */
-
-.drift-scene { overflow: hidden }
-
-.drift-canvas {
-  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
-  touch-action: pan-y; cursor: grab; opacity: 0;
-  transition: opacity var(--slow) var(--ease);
-}
-.drift-canvas:active { cursor: grabbing }
+/* Day 03 opening scene. Loaded with src/scenes/lessons/drift.ts.
+   Icon sizes are repeated here because the lesson styles may stretch every svg inside a figure. */
 
 .drift-ui {
-  position: absolute; inset: 0; container-type: inline-size; pointer-events: none;
-  color: var(--fg); opacity: 0; transition: opacity var(--slow) var(--ease);
+  position: absolute; inset: 0; container-type: size; pointer-events: none;
+  color: var(--fg); font-family: var(--font-sans); opacity: 0; transition: opacity var(--slow) var(--ease);
 }
-.drift-scene.ready .drift-canvas, .drift-scene.ready .drift-ui { opacity: 1 }
+.drift-ui.ready { opacity: 1 }
+/* The title stands on dark ground where it lies over the picture. In the far view the ground is darker, because columns stand behind the text. */
+@media (min-width: 761px) {
+  .drift-ui::before, .drift-ui::after { content: ''; position: absolute; inset: 0 30% 18% 0; background: radial-gradient(ellipse 100% 100% at 0 22%, rgb(0 0 0 / .84) 52%, transparent) }
+  /* A layer of its own that is never quite clear, so that the browser paints it at the start and not in the middle of the run. */
+  .drift-ui::before { opacity: calc(.01 + .99 * var(--shade, 0)); will-change: opacity }
+}
 
-.drift-readouts {
-  position: absolute; top: 14px; left: 16px; display: flex; width: min(calc(100% - 32px), 460px); margin: 0;
-  border-top: 1px solid var(--border-strong);
-}
-.drift-readouts div { flex: 1 1 0; min-width: 0; padding: 8px 10px 0 0 }
-.drift-readouts dt { color: var(--muted); font: 500 11px/1.3 var(--font-sans); white-space: nowrap }
-.drift-readouts dd {
-  margin: 3px 0 0; font: 500 19px/1.2 var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap;
-}
-.drift-readouts .imu dd { color: var(--axis-z) }
-.drift-readouts .est dd { color: var(--red-ink) }
+/* ---------- Labels in the picture ---------- */
 
-.drift-labels { position: absolute; inset: 0; overflow: hidden }
+/* Above the dark ground of the desk, which would dim a name that comes close to it. */
+.drift-labels { position: absolute; inset: 0; z-index: 2; overflow: hidden }
 .drift-label {
-  position: absolute; top: 0; left: 0; color: var(--muted); font: 500 11px/1.2 var(--font-mono);
-  font-variant-numeric: tabular-nums; white-space: nowrap; will-change: transform;
-  transition: opacity var(--base) var(--ease);
+  position: absolute; top: 0; left: 0; white-space: nowrap; color: var(--fg);
+  font: 650 17px/1.2 var(--font-sans); font-variant-numeric: tabular-nums; text-shadow: 0 0 6px #000, 0 0 2px #000;
 }
-.drift-label.off { opacity: 0 }
-.drift-label.scale { color: var(--faint) }
-.drift-label.true { color: var(--fg) }
-.drift-label.mark { color: var(--red-ink) }
-.drift-label.est {
-  padding: 3px 7px; border: 1px solid color-mix(in srgb, var(--red) 60%, transparent); border-radius: 2px;
-  background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--red-ink); font-size: 12px;
-}
+/* A name can lie on the bright pool, so it brings its own dark ground with a soft edge. On black it cannot be seen. */
+.drift-label::after { content: ''; position: absolute; z-index: -1; inset: 1px 2px; background: rgb(0 0 0 / .5); box-shadow: 0 0 9px 7px rgb(0 0 0 / .5) }
+/* White marks the truth and red the estimate, as everywhere on the site. */
+.drift-label::before { content: ''; display: inline-block; box-sizing: border-box; width: 14px; height: 14px; margin-right: 8px; border-radius: 50%; vertical-align: -1px }
+.drift-label.estimate::before { background: radial-gradient(circle, var(--red) 5.2px, transparent 6px) }
+.drift-label.truth::before { border: 2px solid var(--fg); background: conic-gradient(var(--fg) 25%, #000 0 50%, var(--fg) 0 75%, #000 0) }
+/* Once the mark stands on the sensor itself, the name does without its own. */
+.drift-pin.on ~ .truth::before { opacity: 0 }
+.drift-ui .drift-pin { position: absolute; top: -10px; left: -10px; width: 20px; height: 20px; max-width: none; opacity: 0; transition: opacity var(--base) var(--ease) }
+.drift-ui .drift-pin.on { opacity: 1 }
 
-.drift-controls {
-  position: absolute; right: 16px; bottom: 12px; left: 16px; display: flex; align-items: center; gap: 12px;
-  pointer-events: auto;
+/* ---------- The desk along the bottom edge ---------- */
+
+.drift-desk {
+  position: absolute; z-index: 1; right: 0; bottom: 0; left: 0; display: flex; align-items: center; gap: 22px;
+  padding: 20px var(--gutter) 24px; pointer-events: auto;
+}
+/* So do the controls, at every moment of the run and however many rows they take. */
+.drift-desk::before {
+  content: ''; position: absolute; z-index: -1; inset: -72px 0 0;
+  background: linear-gradient(transparent, rgb(0 0 0 / .55) 40px, rgb(0 0 0 / .93) 78px);
 }
 .drift-play {
-  display: inline-flex; flex: none; align-items: center; gap: 8px; min-height: 36px; padding: 0 12px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius);
-  background: color-mix(in srgb, var(--bg) 72%, transparent); color: var(--fg);
-  font: 500 13px/1 var(--font-sans); cursor: pointer; transition: background var(--fast) var(--ease);
+  display: grid; flex: none; place-items: center; width: 52px; height: 52px;
+  background: var(--paint); color: var(--on-paint); box-shadow: var(--lift);
+  transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
-.drift-play[hidden], .drift-speed[hidden] { display: none }
-.drift-play:hover { background: var(--hover) }
-.drift-play:focus-visible, .drift-scrub input:focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
-.drift-play svg { width: 11px; height: 11px; fill: currentColor }
-.drift-play .pause, .drift-play[data-state='playing'] .play { display: none }
-.drift-play[data-state='playing'] .pause { display: block }
-.drift-scrub {
-  display: flex; flex: 1 1 auto; align-items: center; gap: 10px; min-width: 0;
-  color: var(--muted); font: 500 12px/1 var(--font-sans);
-}
-.drift-scrub span { flex: none; white-space: nowrap }
-.drift-scrub input { flex: 1 1 auto; width: auto; min-width: 0; height: 28px; margin: 0; accent-color: var(--red) }
-.drift-time { flex: none; min-width: 5ch; color: var(--fg); font: var(--mono); font-variant-numeric: tabular-nums; text-align: right }
-.drift-speed { flex: none; color: var(--faint); font: var(--mono); white-space: nowrap }
+.drift-play:hover { transform: translateY(-3px); box-shadow: var(--lift-high) }
+.drift-play:active { transform: translateY(5px); box-shadow: 0 0 0 var(--blue-light), 0 0 0 var(--yellow-light) }
+.drift-ui .drift-play svg { width: 20px; height: 20px; max-width: none; fill: currentColor }
+.drift-play[data-shows=play] .pause, .drift-play[data-shows=pause] .play { display: none }
+.drift-time { display: flex; flex: 1 1 auto; align-items: center; gap: 14px; min-width: 0; font: 600 16px/1 var(--font-sans); color: var(--copy) }
+.drift-time input { flex: 1 1 auto; min-width: 0 }
+.drift-note { flex: none; font: 500 16px/1 var(--font-sans); color: var(--muted); white-space: nowrap }
+.drift-readouts { display: flex; flex: none; gap: 30px; margin: 0 0 0 10px }
+.drift-readouts div { min-width: 5.6em }
+.drift-readouts dt { font: 500 15px/1.2 var(--font-sans); color: var(--muted); white-space: nowrap }
+.drift-readouts dd { margin: 4px 0 0; font: 700 32px/1 var(--font-sans); font-variant-numeric: tabular-nums; color: var(--fg); white-space: nowrap }
 
+@container (max-width: 900px) {
+  .drift-desk { flex-wrap: wrap; gap: 12px 16px; padding: 12px var(--gutter) 16px }
+  .drift-readouts { order: -1; flex: 1 0 100%; justify-content: space-between; margin: 0; gap: 12px }
+  .drift-readouts div { min-width: 0 }
+}
 @container (max-width: 520px) {
-  .drift-readouts { top: 10px; left: 12px; width: calc(100% - 24px) }
-  .drift-readouts dd { font-size: 15px }
-  .drift-readouts dt { font-size: 10px }
-  .drift-controls { right: 12px; bottom: 8px; left: 12px; gap: 8px }
-  .drift-play { padding: 0 11px }
-  .drift-play span, .drift-speed, .drift-label.scale { display: none }
+  .drift-play { width: 46px; height: 46px }
+  /* A small basis keeps the button, the fader and the note in one row on the narrowest phones. */
+  .drift-time { flex-basis: 90px }
+  .drift-readouts dt { font-size: 14px }
+  .drift-readouts dd { font-size: 23px }
+  .drift-time > span { display: none }
+  .drift-note { font-size: 14px }
+  .drift-label { font-size: 15px }
 }

@@ -1,50 +1,167 @@
-.scenario,.time,.param{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.scenario,.param{flex-wrap:wrap}
-.lab-note{color:var(--muted);font-size:13.5px}
-.legend label{cursor:pointer;display:flex;align-items:center;gap:8px}
-.scenario button{font-size:13.5px;min-height:40px;padding:0 14px;background:var(--bg);border-radius:4px;border:1px solid var(--border-strong);color:var(--fg)}
-#velocity-lab{padding:22px;margin:26px 0;font-size:14.5px;line-height:1.55;--wheel:var(--amber);--imu:var(--axis-z);--fused:var(--red)}
-.scenario>label{font-weight:600;color:var(--fg)}
-.scenario select{font:inherit;flex:1;min-width:0;max-width:100%}
-.scenario button:hover{border-color:var(--red)}
-.legend,.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0 12px}
-.legend label{font-size:13.5px;flex-wrap:wrap;gap:3px 9px;font-weight:500;color:var(--trace)}
-.legend output{font:var(--mono);color:var(--copy);width:100%;padding-left:27px}
-.legend input{--check:var(--trace)}
-.legend label:has(input:not(:checked)){color:var(--muted)}
-.truth{--trace:var(--fg)}
-.wheel{--trace:var(--wheel)}
-.imu{--trace:var(--imu)}
-.v{--trace:var(--fused)}
-.plot{background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0 6px 6px}
-.plot svg{width:100%;height:300px;display:block;touch-action:pan-y;cursor:crosshair}
-.plot text{fill:var(--muted);font:var(--mono);font-size:11px}
-.plot path{stroke:var(--border)}
-.plot .divider,.plot .marker{stroke:var(--muted);stroke-dasharray:3 5}
-.plot .marker{stroke-dasharray:none}
-.plot polyline{stroke:var(--trace);fill:none;stroke-width:1.8;stroke-linejoin:round}
-.plot .truth{stroke-dasharray:6 5}
-.plot .wheel{stroke-width:1.25}
-.plot .v{stroke-width:3}
-.plot circle{fill:var(--trace)}
-.time{margin-top:10px;font-weight:500;color:var(--fg)}
-.time input{flex:1;min-width:0}
-.time output,.param output{font:var(--mono);font-size:12px;color:var(--fg)}
-.metrics{grid-template-columns:repeat(5,1fr);font-size:12.5px;color:var(--muted);padding-top:14px;border-top:1px solid var(--border)}
-.metrics b{display:block;color:var(--trace,var(--fg));font:var(--mono);font-size:14px;margin-top:6px}
-#velocity-lab fieldset{border:none;border-top:1px solid var(--border);margin:18px 0 0;min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 28px;padding:14px 0 4px}
-#velocity-lab legend{font-weight:600;color:var(--fg);padding:0 10px 0 0}
-.param{font-size:13.5px;gap:2px}
-#velocity-lab .lab-note{margin:8px 0}
-@media(max-width:740px){
-  #velocity-lab{padding:14px}
-  #velocity-lab fieldset{grid-template-columns:minmax(0,1fr)}
-  .scenario select{order:3;flex-basis:100%}
-  .legend,.metrics{grid-template-columns:1fr 1fr;gap:10px 4px}
-  .metrics b{margin:0}
-  .plot svg{height:240px}
-  .plot text{font-size:10px}
-  .legend label{font-size:12.5px;gap:3px 7px}
-  .legend output{padding-left:25px;font-size:11px}
-  .time input{max-width:60%}
+/* The velocity playground, and at the end the drawing of the car.
+   One desk: a black stage for the traces, a scoreboard and a bank of faders.
+   model.js computes every value and lesson.js writes the markup. The faders themselves are in tools.css. */
+
+#velocity-lab {
+  --edge: 30px; --plot: 440px; --value: 2.25rem; --first: calc(20% - 0.6 * var(--edge) - 12px);
+  --truth: var(--fg); --wheel: var(--yellow); --imu: var(--blue); --fused: var(--red);
+  display: grid; grid-template-columns: repeat(35, minmax(0, 1fr));
+  margin: 2.6rem 0 3.4rem; padding-bottom: 34px; font-size: 1.0625rem; line-height: 1.5;
 }
+:where(#velocity-lab) > * { grid-column: 1 / -1; min-width: 0 }
+#velocity-lab > p { max-width: var(--measure); margin: 24px var(--edge) 0 }
+/* The stage lies behind the readings, the plot and the time fader. */
+#velocity-lab:has(.plot)::before { content: ''; grid-area: 2 / 1 / 5 / -1; background: #000 }
+#velocity-lab :is(.legend, .plot, .time) {
+  --fg: #f5f5f1; --copy: #d9dbdb; --muted: #a9afb4; --border-strong: #5d656d; --paint: #f5f5f1; --on-paint: #101214;
+  --truth: #f5f5f1; --wheel: #ffc91f; --imu: #4c8dff; --fused: #ff3b30; --yellow: #ffcb24;
+}
+.truth { --trace: var(--truth) }
+.wheel { --trace: var(--wheel) }
+.imu { --trace: var(--imu) }
+.v { --trace: var(--fused) }
+
+.scenario { grid-row: 1; display: flex; align-items: center; gap: 12px 16px; padding: 24px var(--edge) }
+.scenario label { font-weight: 700; font-size: 1.1875rem; color: var(--fg) }
+.scenario select { flex: 1; min-width: 0; max-width: 27rem; min-height: 52px; padding-left: 18px; border: 0; background-color: var(--raised); font-weight: 700; color: var(--fg) }
+.scenario select:hover { background-color: var(--hover) }
+.scenario button { margin-left: auto }
+
+/* The time and the four readings at that time. Each name is the switch of its trace. */
+.time { display: contents }
+.time :is(label, output) { grid-area: 2 / 1 / 3 / 8; margin-left: var(--edge); color: var(--fg) }
+.time label { align-self: start; margin-top: 28px; font-weight: 600; line-height: 28px }
+.time output { align-self: end }
+.legend { grid-area: 2 / 8 / 3 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 12px; margin: 28px var(--edge) 0 0 }
+.legend label { display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 20px 12px; font-weight: 600; line-height: 1.2; color: var(--copy) }
+.legend label:hover { color: var(--fg) }
+.legend input { width: 28px; height: 28px; --check: var(--trace) }
+.legend output { grid-column: 1 / -1; color: var(--trace) }
+.time output, .legend output { font: 700 var(--value)/0.8 Units, var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap }
+.legend label:has(input:not(:checked)) output { font: 600 1.0625rem/calc(var(--value) * 0.8) var(--font-sans); color: var(--muted) }
+
+.plot { grid-row: 3; padding: 32px var(--edge) 0 }
+.plot svg { display: block; width: 100%; height: var(--plot); touch-action: pan-y; cursor: crosshair; overflow: visible }
+.plot text { fill: var(--muted); font: 500 14px var(--font-sans); font-variant-numeric: tabular-nums }
+.plot path { stroke: #ffffff1c }
+.plot .divider { stroke: #ffffff4d; stroke-dasharray: 2 6 }
+.plot polyline { fill: none; stroke: var(--trace); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.plot polyline.truth { stroke-width: 3; stroke-dasharray: 9 8; fill: #ffffff14 }
+.plot polyline.imu { stroke-width: 3.5 }
+.plot polyline.v { stroke-width: 6 }
+.plot circle { r: 9px; fill: var(--trace); stroke: #000; stroke-width: 3 }
+.plot .marker { stroke: #f5f5f1; stroke-width: 2 }
+
+/* The cap stands under the line in the plot. The axis runs from 34 px to 15 px before the end, the cap is 22 px wide. */
+.time input { grid-area: 4 / 1 / 5 / -1; width: calc(100% - 2 * var(--edge) - 27px); margin: 4px 0 26px calc(var(--edge) + 23px); --slot: #3c4248 }
+
+/* The columns of the scoreboard are the columns of the readings above the plot. */
+.metrics { grid-row: 5; display: grid; grid-template-columns: var(--first) repeat(4, minmax(0, 1fr)); gap: 12px; padding: 32px var(--edge) 0; color: var(--copy); font-weight: 600 }
+.metrics b { display: block; margin-top: 18px; font: 700 clamp(1.4rem, 3.5cqi, 2.7rem)/0.8 Units, var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--trace, var(--fg)) }
+.lab-note { font-size: 1.0625rem; color: var(--muted) }
+#warning { grid-row: 9; margin-top: 34px; font-size: 1.1875rem; font-weight: 600; line-height: 1.45; color: var(--fg) }
+
+/* Every fader has the colour of the sensor it disturbs, or whose reading it judges. */
+#velocity-lab fieldset { grid-row: 7; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 40px; margin: 44px var(--edge) 0; padding: 0; border: 0 }
+#velocity-lab fieldset + fieldset { grid-row: 8 }
+#velocity-lab legend { padding: 0; margin-bottom: 20px; font: 850 1.9rem/1 var(--font-display); color: var(--fg) }
+.param { display: grid; grid-template-columns: minmax(6.2rem, 1fr) auto; align-items: baseline; align-content: end; gap: 4px 12px; font-weight: 600; line-height: 1.3; text-wrap: balance; color: var(--fg) }
+.param output { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right }
+.param input { grid-column: 1 / -1; --level: var(--yellow-light) }
+fieldset .param:nth-of-type(1) input { --level: var(--blue-light) }
+/* A bias can go both ways, so its fader has a mark at zero and no level. */
+fieldset .param:nth-of-type(2):not(:last-child) input { --level: #0000; background: linear-gradient(var(--blue-light) 0 0) center / 6px 100% no-repeat }
+
+@container page (min-width: 66rem) {
+  #velocity-lab fieldset { grid-area: 7 / 1 / 8 / 25; margin-right: 0 }
+  #velocity-lab fieldset + fieldset { grid-area: 7 / 25 / 8 / -1; margin-right: var(--edge) }
+  /* With a mouse the faders stand upright, side by side, as they do on a desk. */
+  @media (hover: hover) and (pointer: fine) {
+    #velocity-lab fieldset { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px }
+    #velocity-lab fieldset + fieldset { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+    .param { grid-row: span 3; grid-template: subgrid / minmax(0, 1fr); justify-items: center; align-items: start; gap: 16px; text-align: center }
+    /* The unit goes under the value. */
+    .param output { grid-row: 1; width: min-content; font: 700 1.75rem/1.1 Units, var(--font-sans); text-align: center }
+    fieldset + fieldset .param:nth-of-type(1) output { width: max-content; max-width: 7.6rem }
+    .param input { grid-column: 1; grid-row: 2; width: 56px; height: 236px; writing-mode: vertical-lr; direction: rtl; --reach: 100vh }
+    .param input::-webkit-slider-runnable-track { width: 56px; height: 100%; background: linear-gradient(var(--slot) 0 0) center / 10px 100% no-repeat }
+    .param input::-webkit-slider-thumb {
+      width: 56px; height: 28px;
+      border-image: linear-gradient(to bottom, var(--cap) 12px, var(--line) 12px 16px, var(--cap) 16px 28.5px, var(--level) 28.5px) 0 fill / 0 / 0 0 var(--reach) 0;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, calc(50% + 5px) 100%, calc(50% + 5px) var(--reach), calc(50% - 5px) var(--reach), calc(50% - 5px) 100%, 0 100%);
+    }
+    .param input::-moz-range-track { width: 10px; height: 100% }
+    .param input::-moz-range-progress { width: 10px }
+    .param input::-moz-range-thumb { width: 56px; height: 28px; background: linear-gradient(var(--cap) 12px, var(--line) 12px 16px, var(--cap) 16px) }
+    fieldset .param:nth-of-type(2):not(:last-child) input { background-size: 100% 6px }
+  }
+}
+@container page (max-width: 56rem) {
+  #velocity-lab { --edge: 24px; --plot: 360px }
+  .time output, .legend output { --value: clamp(1.4rem, 3.4cqi, 1.9rem) }
+  .legend, .metrics { column-gap: 8px }
+  .time label, .legend label, .metrics { font-size: 1rem }
+  .time label { line-height: 2.4 }
+  .legend label { column-gap: 10px }
+}
+@container page (max-width: 36rem) {
+  /* Name on the left, value on the right, one line each. */
+  #velocity-lab { --edge: 18px; --plot: 270px }
+  .scenario { flex-wrap: wrap; padding-block: 18px }
+  .scenario label { flex: 1 }
+  .scenario select { order: 3; flex-basis: 100%; max-width: none; padding: 0 34px 0 14px; font-size: 1rem }
+  .time label { grid-column: 1 / 18; margin-top: 12px; font-size: 1.0625rem; line-height: 46px }
+  .time output { grid-column: 18 / -1; place-self: start end; margin: 12px var(--edge) 0 0; line-height: 46px }
+  .legend { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 58px var(--edge) 0 }
+  .legend label { grid-template-columns: 28px minmax(0, 1fr) auto; gap: 14px; min-height: 46px; font-size: 1.0625rem }
+  .time output, .legend output { --value: 1.6rem }
+  .legend output { grid-column: 3 }
+  .plot { padding-top: 14px }
+  .plot text { font-size: 13px }
+  .plot polyline { stroke-width: 1.5 }
+  .plot polyline.truth { stroke-width: 2.5; stroke-dasharray: 7 6 }
+  .plot polyline.imu { stroke-width: 3 }
+  .plot polyline.v { stroke-width: 4.5 }
+  .plot circle { r: 7px }
+  .time input { margin-bottom: 14px }
+  .metrics { grid-template-columns: minmax(0, 1fr); gap: 0; padding-top: 12px; font-size: 1.0625rem }
+  .metrics div { display: flex; align-items: center; justify-content: space-between; min-height: 46px }
+  .metrics b { margin: 0; font-size: 1.6rem }
+  #velocity-lab fieldset { grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 34px }
+}
+
+/* On paper the stage is white, the switches become samples of their lines and the settings become a list. */
+@media print {
+  #velocity-lab { --edge: 0px; --value: 1.9rem; --first: 20%; margin: 2rem 0 2.6rem; padding: 0; break-inside: avoid }
+  #velocity-lab:has(.plot)::before { content: none }
+  #velocity-lab :is(.legend, .plot, .time) {
+    --fg: #000; --copy: #16181a; --muted: #454b50;
+    --truth: #000; --wheel: var(--yellow); --imu: var(--blue); --fused: var(--red);
+  }
+  .scenario { padding: 0 }
+  .scenario select { min-height: 0; padding: 0; background: none }
+  .legend { margin-top: 20px }
+  .time label { margin-top: 20px }
+  .legend input { height: 5px; border: 0; background: var(--trace); print-color-adjust: exact }
+  .legend input::after { content: none }
+  .plot { padding-top: 18px }
+  .plot svg { width: 100% !important; height: auto }
+  .plot path { stroke: #0000001f }
+  .plot .divider { stroke: #00000070 }
+  .plot polyline.wheel { stroke: #c79000 }
+  .plot polyline.truth { fill: #00000012 }
+  .plot circle { stroke: #fff }
+  .plot .marker { stroke: #000 }
+  .metrics { grid-row: 4; padding-top: 16px }
+  .metrics b { margin-top: 9px; font-size: 1.9rem }
+  #velocity-lab > p { margin-top: 14px }
+  #velocity-lab fieldset { display: block; grid-area: 7 / 1 / 8 / 19; margin: 22px 20px 0 0 }
+  #velocity-lab fieldset + fieldset { grid-area: 7 / 19 / 8 / -1; margin: 22px 0 0 20px }
+  #velocity-lab legend { margin-bottom: 8px; font-size: 1.5rem }
+  .param { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid var(--border); text-align: left }
+  .param output, fieldset + fieldset .param:nth-of-type(1) output { width: auto; max-width: none; font: 700 1em/1.3 var(--font-sans); text-align: right }
+}
+
+/* ---------- The car and its four sensors ---------- */
+
+.car-plan img { display: block; width: 100%; height: auto; background: #000 }

@@ -1,47 +1,67 @@
-/* Day 01 opening scene. Everything sits inside the .lesson-scene host. */
-.lt { position: absolute; inset: 0; overflow: hidden; container-type: inline-size; color: var(--fg); font: var(--mono) }
-.lt canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; outline: 0 }
-.lt canvas:active { cursor: grabbing }
-
-.lt-labels { position: absolute; inset: 0; pointer-events: none }
-.lt-labels span { position: absolute; left: 0; top: 0; white-space: nowrap; font: 500 11px/1 var(--font-mono); color: var(--faint); will-change: transform }
-.lt-labels .phase { color: var(--muted); font-size: 11.5px }
-.lt-labels .flag {
-  padding: 5px 8px; border: 1px solid color-mix(in srgb, var(--amber) 60%, transparent); border-radius: var(--radius);
-  background: color-mix(in srgb, var(--amber-tint) 86%, transparent); color: var(--amber);
-  font: 600 11.5px/1 var(--font-mono); opacity: 0; transition: opacity var(--base) var(--ease)
+/* Day 01 opening scene. The picture fills the host and the desk stands on its lower edge. Nothing here shades
+   the picture: the scene knows where the words stand and lets its light fall off behind them. */
+.tr { position: absolute; inset: 0; overflow: hidden; container-type: inline-size; color: var(--fg) }
+.tr-desk {
+  position: absolute; z-index: 1; inset: auto 0 0; padding: 0 var(--gutter) 14px var(--inset, var(--gutter)); pointer-events: none;
+  display: grid; justify-items: start; gap: 14px;
 }
-.lt-labels .flag.on { opacity: 1 }
 
-.lt-read { position: absolute; left: 16px; top: 14px; display: flex; gap: 20px; margin: 0; pointer-events: none }
-.lt-read div { display: grid; gap: 4px }
-.lt-read dt { display: flex; align-items: center; gap: 6px; color: var(--muted); font: 500 11px/1 var(--font-mono) }
-.lt-read dt::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--c, var(--faint)) }
-.lt-read dd { margin: 0; min-width: 8.5ch; font: 500 15px/1.1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--fg) }
+.tr-read { display: flex; gap: clamp(16px, 3.2cqi, 52px); margin: 0 }
+.tr-read div { display: grid; gap: 2px; --c: var(--fg) }
+.tr-read .wheel, .tr-lines .wheel { --c: var(--yellow) }
+.tr-read .imu, .tr-lines .imu { --c: var(--blue) }
+.tr-read .v, .tr-lines .v { --c: var(--red) }
+.tr-read dt { font: 600 17px/1.2 var(--font-sans); color: var(--copy) }
+.tr-read dt::before { content: ''; display: inline-block; width: 18px; height: 5px; margin-right: 9px; vertical-align: 4px; background: var(--c) }
+.tr-read dd { margin: 0; font-size: clamp(26px, 3.3cqi, 50px); line-height: 1; color: var(--c); white-space: nowrap }
+.tr-read dd span { display: inline-block; min-width: 3.5ch }
+.tr-read abbr { margin-left: 6px; font-size: 15px; font-weight: 600; color: var(--muted); text-decoration: none }
 
-.lt-controls { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 26px 16px 12px; background: linear-gradient(to top, rgb(9 10 11 / 0.88) 35%, rgb(9 10 11 / 0)) }
-.lt-controls button {
-  flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
-  border: 1px solid var(--border-strong); border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 80%, transparent);
-  color: var(--fg); cursor: pointer; transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease)
+.tr-run { justify-self: stretch; display: flex; align-items: center; gap: 24px; pointer-events: auto }
+.tr-play {
+  flex: none; display: grid; place-items: center; width: 52px; height: 52px; background: var(--paint); color: var(--on-paint);
+  box-shadow: var(--lift); transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
 }
-.lt-controls button:hover { background: var(--hover); border-color: var(--muted) }
-.lt-controls button:focus-visible, .lt-controls input:focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
-.lt-controls svg { width: 14px; height: 14px; fill: currentColor }
-.lt-controls .pause, .lt-controls button.playing .play { display: none }
-.lt-controls button.playing .pause { display: block }
-.lt-controls input[type=range] { flex: 1; min-width: 0; margin: 0 }
-.lt-controls output { flex: none; min-width: 7ch; text-align: right; font: 500 12px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--muted) }
-.lt-note { position: absolute; right: 16px; top: 16px; margin: 0; font: 500 11px/1.3 var(--font-mono); color: var(--faint); text-align: right; pointer-events: none }
+.tr-play:hover { transform: translateY(-3px); box-shadow: var(--lift-high) }
+.tr-play:active { transform: translateY(5px); box-shadow: 0 0 0 var(--blue-light), 0 0 0 var(--yellow-light) }
+.tr-play svg { width: 22px; height: 22px; fill: currentColor }
+.tr-play .pause, .tr-play.playing .play { display: none }
+.tr-play.playing .pause { display: block }
+.tr-time { flex: none; min-width: 4.4ch; font-size: 19px; line-height: 1; text-align: right; color: var(--copy) }
+.tr-note { margin: -4px 0 0; font-size: 15px; line-height: 1.35; color: var(--muted) }
+.tr-note .unit { display: none }
 
-@container (max-width: 620px) {
-  .lt-read { left: 12px; top: 10px; gap: 16px }
-  .lt-read dd { font-size: 12px; min-width: 0 }
-  .lt-read dt { font-size: 10px }
-  .lt-read .wide, .lt-note, .lt-labels .minor { display: none }
-  .lt-labels span { font-size: 10px }
-  .lt-controls { padding: 20px 12px 8px; gap: 10px }
+/* The strip is the slot of the fader. Its ends line up with the middle of the cap. */
+.tr-strip { position: relative; flex: 1; min-width: 0; height: 96px }
+.tr-lines { position: absolute; inset: 24px 9px 4px }
+.tr-lines svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.tr-lines path { fill: none; stroke: var(--c, var(--fg)); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke }
+.tr-lines .ahead { opacity: 0.3 }
+.tr-lines .passed { clip-path: inset(-10px calc(100% - var(--at) * 100%) -10px -10px) }
+.tr-slip { position: absolute; bottom: calc(100% + 3px); border-bottom: 3px solid var(--border-strong); padding-bottom: 4px; font: 600 14px/1 var(--font-sans); color: var(--fg) }
+.tr-slip.on { border-color: var(--fg) }
+.tr-strip input { position: absolute; inset: 20px 0 0; height: auto; --slot: transparent }
+.tr-strip input::-webkit-slider-runnable-track { height: 100% }
+.tr-strip input::-moz-range-track { height: 100% }
+.tr-strip input::-webkit-slider-thumb { height: 100%; margin-top: 0; background: linear-gradient(90deg, transparent 7px, var(--cap) 7px 11px, transparent 11px) no-repeat 0 0 / 100% 100%, linear-gradient(var(--cap), var(--cap)) no-repeat 0 100% / 18px 22px }
+.tr-strip input::-moz-range-thumb { height: 100%; background: linear-gradient(90deg, transparent 7px, var(--cap) 7px 11px, transparent 11px) no-repeat 0 0 / 100% 100%, linear-gradient(var(--cap), var(--cap)) no-repeat 0 100% / 18px 22px }
+.tr-strip input:hover::-webkit-slider-thumb { transform: none }
+
+@container (max-width: 599px) {
+  .tr-desk { padding: 0 var(--gutter) 12px; gap: 10px }
+  .tr-read { justify-self: stretch; justify-content: space-between; gap: 8px }
+  .tr-read dt { font-size: 15px }
+  .tr-read dt::before { display: block; margin: 0 0 6px; width: 26px }
+  .tr-read dd { font-size: 25px }
+  .tr-read abbr { display: none }
+  .tr-run { gap: 14px }
+  .tr-play { width: 44px; height: 44px }
+  .tr-strip { height: 80px }
+  .tr-time { display: none }
+  .tr-note { margin: 0; font-size: 14px }
+  .tr-note .unit { display: inline }
 }
-@container (max-width: 380px) {
-  .lt-read { gap: 12px }
+@container (max-width: 359px) {
+  .tr-strip { height: 68px }
+  .tr-note .why { display: none }
 }

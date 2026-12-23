@@ -91,6 +91,7 @@ function chart() {
     parts.push(`<polyline class="${key}" points="${points}"/><circle class="${key}" r="3.5"/>`)
   }
   parts.push(`<line class="marker" y1="${top}" y2="${bottom}"/>`)
+  svg.setAttribute('viewBox',`0 0 ${width} ${height}`)
   svg.innerHTML=parts.join('')
   inspect()
 }
@@ -130,3 +131,6 @@ svg.onpointerdown=event=>{svg.setPointerCapture(event.pointerId);selectTime(even
 svg.onpointermove=event=>{if(svg.hasPointerCapture(event.pointerId)) selectTime(event)}
 reset()
 new ResizeObserver(chart).observe(svg)
+// Paper has its own width, and no observer runs while the browser prints.
+addEventListener('beforeprint',()=>{svg.style.width='700px';chart()})
+addEventListener('afterprint',()=>{svg.style.width='';chart()})

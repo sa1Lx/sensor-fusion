@@ -17,7 +17,7 @@ Write your own offline analysis scripts. We suggest **Python** with **pandas** f
 
 ## Meet the Ellipse-N
 
-**SBG Systems Ellipse-N · G4A3-B2**. Confirm whether the hardware revision is **3.3 or 3.4**. Read the installed firmware version separately. The hardware label cannot tell you which firmware guide to use.
+**SBG Systems Ellipse-N, G4A3-B2**. Confirm whether the hardware revision is **3.3 or 3.4**. Read the installed firmware version separately. The hardware label cannot tell you which firmware guide to use.
 
 The accelerometers sense specific force and the gyroscopes sense angular rate. The device can process these readings internally, including calibration and filtering. The exported inertial data may already reflect that processing.
 
@@ -34,7 +34,7 @@ The built-in GNSS receiver provides satellite-based measurements when conditions
 | Temperature | °C | Reported internal temperature | Check for warm-up trends |
 | Sensor timestamp | s after conversion | Measurement time on the sensor clock | Sampling intervals and integration |
 
-**Required** · Record sensor time, all six inertial axes and temperature. Include IMU status when available. For the axis test, also log roll, pitch and yaw where available. Navigation velocity is optional. Check the actual exported units before converting.
+**Required.** Record sensor time, all six inertial axes and temperature. Include IMU status when available. For the axis test, also log roll, pitch and yaw where available. Navigation velocity is optional. Check the actual exported units before converting.
 
 ## Data acquisition
 
@@ -60,15 +60,15 @@ The built-in GNSS receiver provides satellite-based measurements when conditions
 4. **Export.** In the v3.x workflow, open the saved project or use **File → Import log** for a binary recording. Choose **File → Export recording** and create a text preset with headers, a delimiter and enough timestamp precision. Select comma for CSV. Retain original sample timing and check the output period.
 5. **Validate.** Compare the export with the original timestamps and sample count. Flag any resampling. A fixed-period export can hide gaps. Repeat this workflow for each experiment and restore any temporary changes after the lab.
 
-<details class="answer references"><summary>Official setup guides · 4 essential references</summary>
+<details class="answer references"><summary>Official setup guides: 4 essential references</summary>
 
 {{stage:1}}
 
 </details>
 
-## 01 · Stationary IMU
+## 01 Stationary IMU
 
-**Objective** · Measure how much each channel fluctuates and where it settles without intentional motion.
+**Objective.** Measure how much each channel fluctuates and where it settles without intentional motion.
 
 1. Let the unit reach a stable operating condition. Watch temperature and the inertial traces for a settling trend.
 2. Place it on a rigid, approximately level surface away from vibration. Sketch the positive axes, note the mounting angle and keep the cable slack.
@@ -137,7 +137,7 @@ Use **ddof=1** for sample variance and standard deviation in NumPy. Its default 
 
 </div>
 
-<details class="answer references"><summary>IMU fundamentals and Python references · 6 readings</summary>
+<details class="answer references"><summary>IMU fundamentals and Python references: 6 readings</summary>
 
 {{stage:2}}
 
@@ -145,9 +145,9 @@ Use **ddof=1** for sample variance and standard deviation in NumPy. Its default 
 
 - [ ] Experiment 01 complete. I saved the stationary run and checked its timing, plots and statistics.
 
-## 02 · Integration drift
+## 02 Integration drift
 
-**Objective** · Find how fast a stationary sensor appears to move when you integrate its acceleration. Use the **stationary** recording from Experiment 01. The true velocity and displacement relative to the start should stay at zero throughout.
+**Objective.** Find how fast a stationary sensor appears to move when you integrate its acceleration. Use the **stationary** recording from Experiment 01. The true velocity and displacement relative to the start should stay at zero throughout.
 
 ### Integrate a horizontal channel
 
@@ -166,18 +166,18 @@ $$
 
 Plot velocity and displacement against elapsed time with a zero reference. Inspect when the traces first depart from rest.
 
-> **Common mistake** · Using the newly updated velocity in the position equation counts part of the acceleration twice. Keep the old velocity until both calculations are finished.
+> **Common mistake.** Using the newly updated velocity in the position equation counts part of the acceleration twice. Keep the old velocity until both calculations are finished.
 
 ### How Far Can a Stationary IMU Travel?
 
-**Hypothetical calculation** · These curves use an invented constant error, not measured Ellipse-N performance. An acceleration error $b$ adds $b\,\Delta t$ to velocity each interval. Starting at rest gives a straight line. The area under that line is a triangle, so displacement grows with time squared.
+**Hypothetical calculation.** These curves use an invented constant error, not measured Ellipse-N performance. An acceleration error $b$ adds $b\,\Delta t$ to velocity each interval. Starting at rest gives a straight line. The area under that line is a triangle, so displacement grows with time squared.
 
 $$
 e_v(t)=bt \qquad e_x(t)=\tfrac{1}{2}bt^2
 $$
 
 <div id="drift-demo" class="panel">
-  <div class="demo-head"><span>Constant bias · idealised</span><button type="button" id="drift-reset">Reset</button></div>
+  <div class="demo-head"><span>Constant bias, idealised</span><button type="button" id="drift-reset">Reset</button></div>
   <div class="controls">
     <label for="bias">Acceleration bias <output for="bias" id="bias-label"></output>
       <input id="bias" type="range" min="-0.05" max="0.05" step="0.001" value="0.01">
@@ -218,9 +218,9 @@ For a fixed hypothetical bias of **+0.01 m/s²**, compare these checkpoints with
 | Maximum absolute velocity error (m/s) | To be measured | To be measured |
 | Velocity RMSE (m/s) | To be measured | To be measured |
 
-**What to expect** · Removing a stable offset may flatten the velocity trend. Using the same samples to fit and test the offset can make the correction look better than it is. A different tilt, temperature change, residual noise or changing bias can leave significant drift or even worsen it.
+**What to expect.** Removing a stable offset may flatten the velocity trend. Using the same samples to fit and test the offset can make the correction look better than it is. A different tilt, temperature change, residual noise or changing bias can leave significant drift or even worsen it.
 
-<details class="answer references"><summary>Supporting reading · Error propagation</summary>
+<details class="answer references"><summary>Supporting reading: Error propagation</summary>
 
 {{stage:3}}
 
@@ -228,9 +228,9 @@ For a fixed hypothetical bias of **+0.01 m/s²**, compare these checkpoints with
 
 - [ ] Experiment 02 complete. I compared both integrations on the same held-out interval.
 
-## 03 · Coordinate frames
+## 03 Coordinate frames
 
-**Objective** · Map deliberate movements to the logged axes and signs. Keep the sensor and vehicle frames separate until you have verified the mapping.
+**Objective.** Map deliberate movements to the logged axes and signs. Keep the sensor and vehicle frames separate until you have verified the mapping.
 
 <figure class="frames">
   <img src="./media/sensor.svg" width="340" height="326" alt="A rotated sensor. X points towards the upper right, Y towards the lower right and Z into the page.">
@@ -252,9 +252,9 @@ The sensor sketch uses a right-handed, Z-down example. The vehicle follows the f
 | Rotate anticlockwise | Gz should reverse sign with the same mounting. |
 | Translate briefly along X | Ax during the start and stop. Keep the tilt fixed. |
 
-**Record** · Draw positive X, Y and Z. Mark positive roll, pitch and yaw, the units in the export, sensor orientation relative to the vehicle and any rotation or sign changes needed before fusion. If the installation is unknown, mark the vehicle mapping as pending.
+**Record.** Draw positive X, Y and Z. Mark positive roll, pitch and yaw, the units in the export, sensor orientation relative to the vehicle and any rotation or sign changes needed before fusion. If the installation is unknown, mark the vehicle mapping as pending.
 
-<details class="answer references"><summary>Supporting reading · SBG frame conventions</summary>
+<details class="answer references"><summary>Supporting reading: SBG frame conventions</summary>
 
 {{stage:4}}
 

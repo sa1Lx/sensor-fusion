@@ -1,65 +1,173 @@
-article{overflow-wrap:anywhere}
-.frames,.sheet{scroll-margin-top:calc(var(--bar) + 18px)}
-.lab-meta,.folders{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0 26px}
-.lab-meta span,.folders span{font:var(--mono);font-size:12px;color:var(--copy);padding:5px 9px;border-radius:3px;border:1px solid var(--border)}
-.lab-meta span:first-child{color:var(--red);background:var(--tint);border-color:transparent}
-article table:has(th:nth-child(4)) td:nth-child(2){min-width:76px}
-.sheet{overflow-x:auto;margin:20px 0;border:1px solid var(--border);border-radius:8px;background:var(--panel)}
-.sheet table{margin:0;min-width:680px;border:0}
-.sheet th,.sheet td{padding:11px 12px}
-.sheet td{border-right:1px solid var(--border)}
-.sheet td:last-child{border-right:0}
-.sheet :is(td,th):first-child{position:sticky;left:0;background:var(--panel)}
-article .references{border:1px solid var(--border);border-radius:8px;margin:26px 0}
-.references>summary{font-size:14.5px;padding:14px 16px;gap:8px}
-.references .stage{padding:0 16px 8px}
-.references h3{margin-top:10px}
-.references h3 span{display:none}
-.references .resource p{padding:0}
-.frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:26px 0}
-.frames img{width:100%;height:auto;border-radius:4px;border:1px solid var(--border)}
-.frames figcaption{grid-column:1/-1;margin-top:0}
+/* Day 03, the lab: the drift desk, the paper data sheet, the two frames, the references and the folders.
+   lesson.js draws the curves. The faders and keys are in tools.css. */
 
-#drift-demo{padding:22px;margin:24px 0;line-height:1.45}
-.demo-head,.controls label,#drift-demo figcaption{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
-.demo-head{font:var(--mono);font-size:13px;color:var(--muted)}
-#drift-demo button{min-height:38px;padding:0 14px;background:var(--bg);color:var(--fg);border:1px solid var(--border-strong);border-radius:4px;font:500 13.5px var(--font-sans)}
-#drift-demo button:hover{border-color:var(--red)}
-.controls,.curves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin:18px 0}
-.controls label{font-size:14.5px;font-weight:500;color:var(--fg)}
-.controls output{font:var(--mono);color:var(--red);font-size:13px}
-.curves{gap:14px;margin-bottom:12px}
-#drift-demo figure{margin:0;padding:14px;background:var(--bg);border:1px solid var(--border);border-radius:4px;color:var(--axis-z)}
-#drift-demo figure+figure{color:var(--red)}
-#drift-demo figcaption{margin:0;padding:0;border:none;font-size:13.5px;font-weight:500;color:inherit}
-#drift-demo figcaption output{font:var(--mono);font-size:16px}
-#drift-demo svg{display:block;width:100%;height:222px;margin-top:12px}
-#drift-demo text{font:var(--mono);font-size:11px;fill:var(--muted)}
-#drift-demo .grid{stroke:var(--border)}
-#drift-demo .trace{stroke:currentColor;fill:none;stroke-width:2.5}
-#drift-demo circle{fill:currentColor}
-#drift-demo small{color:var(--muted);font-size:13.5px}
-@media(max-width:740px){
-  .sheet::before{content:'Scroll across for all columns';display:block;font-size:12.5px;color:var(--muted);padding:10px 12px 0;position:sticky;left:0}
-  .controls,.curves{grid-template-columns:1fr;gap:14px}
-  #drift-demo{padding:14px}
-  #drift-demo figure{padding:10px}
-  .demo-head{font-size:11px}
-  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) :is(tbody,tr){display:block}
-  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))){display:block;border-bottom:0}
-  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) tr{padding-bottom:10px;border-bottom:1px solid var(--border-strong)}
-  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td{display:block;border:0;padding:3px 0}
-  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td:first-child{padding:12px 0 4px;font-weight:600}
-  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td:nth-child(2)::before{content:'Unit  ';color:var(--muted)}
-  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td:nth-child(4)::before{content:'Use  ';color:var(--muted)}
+.lab-meta { margin: 0 0 1.2rem; font-size: 1.25rem; font-weight: 700; line-height: 1.4; color: var(--fg) }
+.lab-meta span + span { text-transform: lowercase }
+.lab-meta span + span::before { content: ', ' }
+
+/* ---------- Drift ---------- */
+
+/* The same desk as in Day 01: a black stage with the two errors, and the faders that cause them below it. */
+#drift-demo {
+  --edge: 30px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 2.6rem 0 3.4rem; padding-bottom: 32px; font-size: 1.0625rem; line-height: 1.5;
 }
-@media(max-width:600px){
-  .frames{grid-template-columns:1fr}
-  .frames img{max-width:380px;justify-self:center}
+.demo-head { grid-area: 1 / 1 / 2 / -1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px var(--edge) }
+.demo-head span { font-weight: 700; font-size: 1.1875rem; line-height: 1.3; color: var(--fg) }
+
+/* What the IMU alone would report is wrong in two ways. Velocity is its own integral, so it is blue.
+   Displacement is the estimate, so it is red. Name, value and curve share their rows across both halves. */
+.curves { grid-area: 2 / 1 / 3 / -1; display: grid; grid-template: repeat(3, auto) / repeat(2, minmax(0, 1fr)); background: #000 }
+#drift-demo figure { grid-row: 1 / 4; display: grid; grid-template-rows: subgrid; row-gap: 20px; margin: 0; padding: 28px var(--edge) 24px; line-height: 1.3; color: #4c8dff }
+#drift-demo figure + figure { color: #ff3b30 }
+#drift-demo figcaption { display: contents; font-size: 1.0625rem; font-weight: 600; color: #d9dbdb }
+#drift-demo figcaption output { font: 700 clamp(2.4rem, 6.4cqi, 4.6rem)/0.8 Units, var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap }
+#drift-demo figure output { color: #6ea0ff }
+#drift-demo figure + figure output { color: #ff5a4c }
+#drift-demo svg { display: block; width: 100%; height: 222px; margin-top: 10px; overflow: visible }
+#drift-demo text { font: 500 14px var(--font-sans); font-variant-numeric: tabular-nums; fill: #a9afb4 }
+#drift-demo .grid { stroke: #ffffff24 }
+#drift-demo .trace { fill: none; stroke: currentColor; stroke-width: 6; stroke-linecap: round }
+#drift-demo circle { r: 9px; fill: currentColor; stroke: #000; stroke-width: 3 }
+
+.controls { display: contents }
+.controls label {
+  grid-row: 3; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 14px 12px;
+  padding: 34px var(--edge) 0; font-weight: 600; line-height: 1.3; color: var(--fg);
 }
-@media print{
-  #drift-demo button{display:none}
-  .sheet{overflow:visible}
-  .sheet table{min-width:0;font-size:11px}
+.controls output { font: 700 2rem/0.8 Units, var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap }
+.controls input { grid-column: 1 / -1; --level: var(--faint) }
+/* The bias can have either sign. The mark at zero runs down into the key that sets the bias to zero. */
+#bias { --level: #0000; background: linear-gradient(var(--blue-light) 0 0) center / 6px 100% no-repeat }
+#zero-bias { grid-area: 4 / 1; place-self: start center; position: relative; margin-top: 16px }
+#zero-bias::before { content: ''; position: absolute; bottom: 100%; left: calc(50% - 3px); width: 6px; height: 16px; background: var(--blue-light) }
+#drift-demo small { grid-area: 4 / 2; margin-top: 14px; padding: 0 var(--edge); font-size: 1.0625rem; line-height: 1.45; color: var(--muted) }
+
+/* ---------- Data sheet ---------- */
+
+/* A sheet of paper in both themes, ruled for a pen. */
+.sheet {
+  --paper: #f5f5f1; --ink: #101214;
+  display: grid; grid-template-columns: minmax(47rem, 1fr); overflow-x: auto; margin: 2.2rem 0 3rem; background: var(--paper); color: var(--ink); color-scheme: light; scrollbar-color: #5d656d #d3d6d5;
+}
+.sheet table { width: 100%; margin: 0; border-collapse: separate; border-spacing: 0; font-size: 1.0625rem }
+.sheet :is(th, td) { padding: 17px 18px 15px; border: solid var(--ink); border-width: 0 0 1px 1px; background: none; line-height: 1.3; color: var(--ink) }
+.sheet th { padding-top: 22px; border-width: 0 0 4px }
+.sheet tr:last-child td { border-bottom: 0 }
+.sheet :is(th, td):first-child { position: sticky; left: 0; padding-left: 26px; border-left: 0; background: var(--paper); font-weight: 700; color: var(--ink) }
+.sheet td:last-child { white-space: nowrap }
+.sheet:focus-visible { outline-offset: 5px }
+
+/* ---------- Coordinate frames ---------- */
+
+.frames { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.frames img { display: block; width: 100%; height: auto; background: #000 }
+.frames figcaption { grid-column: 1 / -1 }
+
+/* ---------- References beside a procedure ---------- */
+
+/* A reading list inside an answer: no pictures and no numbers, the title on the left and what to learn beside it. */
+.lesson-body > .references { max-width: var(--wide); margin-block: 1.6rem }
+.references .stage { padding: 34px 40px 40px; background: var(--panel) }
+.references .stage > h3 { display: block; margin: 0 0 2rem; font-size: 1.9rem }
+.references :is(.stage > h3 span, .sign) { display: none }
+.references .resource + .resource { margin-top: 2.8rem }
+.references .card-content { gap: 14px 40px }
+.references .resource h4 { font-size: 1.3125rem }
+.references .stage .takeaway { margin-top: 3rem; padding: 0; font-size: 1.125rem }
+
+/* ---------- Folders ---------- */
+
+.folders { display: grid; justify-content: start; margin: 1.8rem 0 3rem; font: 600 1.25rem/1 var(--font-mono); color: var(--fg) }
+.folders code { padding: 0 0 6px; background: none; font: 700 1.5rem/1.2 var(--font-mono) }
+.folders span { position: relative; padding: 13px 0 13px 46px }
+.folders span::before { content: ''; position: absolute; left: 10px; top: 0; width: 24px; height: calc(50% + 2px); border: solid var(--border-strong); border-width: 0 0 4px 4px }
+.folders span:not(:last-child)::after { content: ''; position: absolute; left: 10px; top: 50%; width: 4px; height: 50%; background: var(--border-strong) }
+
+@container page (min-width: 56rem) {
+  .references .resource:not(.playing) .card-content, .references .resource.optional:not(.playing) .card-content { grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) }
+  .references .stage .takeaway { grid-template-columns: 17rem minmax(0, 40rem); column-gap: 40px }
+}
+@container page (max-width: 56rem) {
+  #drift-demo { --edge: 24px }
+  .controls output { font-size: 1.6rem }
+  .sheet { grid-template-columns: minmax(min-content, 1fr) }
+  .sheet :is(th, td) { padding-inline: 11px }
+  .sheet :is(th, td):first-child { padding-left: 18px }
+}
+@container page (max-width: 36rem) {
+  /* The curves stay side by side, so that both answer in one window while a thumb moves a fader. */
+  #drift-demo { --edge: 18px; padding-bottom: 24px }
+  .demo-head { padding-block: 16px }
+  #drift-demo figure { row-gap: 14px; padding: 20px 8px 16px var(--edge) }
+  #drift-demo figure + figure { padding: 20px var(--edge) 16px 8px }
+  #drift-demo figcaption { font-size: 1rem }
+  #drift-demo figcaption output { font-size: 7.7cqi }
+  #drift-demo svg { width: calc(100% + 12px); margin: 4px 0 0 -12px }
+  #drift-demo .trace { stroke-width: 5 }
+  #drift-demo text:nth-of-type(8) { display: none }
+  .controls label { grid-column: 1 / -1; padding-top: 26px }
+  .controls label[for=duration] { grid-row: 5 }
+  #zero-bias { grid-column: 1 / -1 }
+  #drift-demo small { grid-area: 6 / 1 / 7 / -1; margin-top: 18px }
+
+  .sheet { grid-template-columns: minmax(41rem, 1fr) }
+  .sheet::before { content: 'Scroll across for all columns'; position: sticky; left: 0; justify-self: start; padding: 13px 18px 11px; font-size: 1rem; color: #4f575d }
+  .sheet table { border-top: 1px solid var(--ink) }
+  .sheet :is(th, td) { padding-inline: 18px }
+  .sheet :is(th, td):first-child { border-right: 4px solid var(--ink) }
+  .sheet :is(th, td):nth-child(2) { border-left: 0 }
+
+  .frames { grid-template-columns: minmax(0, 1fr) }
+  .references .stage { padding: 26px 20px 30px }
+
+  /* A table with four columns becomes a list: the signal, its unit, what it means and what it is for. */
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) { display: block }
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) :is(tbody, tr, td) { display: block }
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) tr { padding: 18px 0; border-bottom: 1px solid var(--border) }
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td { padding: 2px 0; border: 0 }
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td:first-child { padding-bottom: 4px; font-size: 1.1875rem; font-weight: 700 }
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td:nth-child(2)::before { content: 'Unit '; color: var(--muted) }
+  article table:has(th:nth-child(4)):not(:has(th:nth-child(5))) td:nth-child(4)::before { content: 'Use '; color: var(--muted) }
+}
+@container page (max-width: 22rem) {
+  /* The long column names of the correction table do not fit side by side on the smallest phones. */
+  #test-a-stationary-offset-correction ~ table:has(th:nth-child(3)) :is(tr, td) { display: block }
+  #test-a-stationary-offset-correction ~ table:has(th:nth-child(3)) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  #test-a-stationary-offset-correction ~ table:has(th:nth-child(3)) tr { padding: 16px 0; border-bottom: 1px solid var(--border) }
+  #test-a-stationary-offset-correction ~ table:has(th:nth-child(3)) td { padding: 2px 0; border: 0 }
+  #test-a-stationary-offset-correction ~ table:has(th:nth-child(3)) td:first-child { font-weight: 700 }
+  #test-a-stationary-offset-correction ~ table:has(th:nth-child(3)) td:nth-child(2)::before { content: 'Uncorrected '; color: var(--muted) }
+  #test-a-stationary-offset-correction ~ table:has(th:nth-child(3)) td:nth-child(3)::before { content: 'Offset-corrected '; color: var(--muted) }
+}
+
+
+/* ---------- Paper ---------- */
+
+@media print {
+  #drift-demo { --edge: 0px; margin: 2rem 0 2.6rem; padding: 0; column-gap: 40px; break-inside: avoid }
+  .demo-head { padding: 0 }
+  .curves { column-gap: 40px; background: none }
+  #drift-demo figure, #drift-demo figure output { color: var(--blue) }
+  #drift-demo figure + figure, #drift-demo figure + figure output { color: var(--red) }
+  #drift-demo figure, #drift-demo figure + figure { padding: 18px 0 0; row-gap: 12px }
+  #drift-demo figcaption { color: var(--copy) }
+  #drift-demo figcaption output { font-size: 2.6rem }
+  #drift-demo svg { height: 180px }
+  #drift-demo text { fill: var(--muted) }
+  #drift-demo .grid { stroke: #0000001f }
+  #drift-demo circle { stroke: #fff }
+  .controls label { padding-top: 18px }
+  .controls output { font-size: 1.5rem }
+
+  .references .stage { padding: 10px 0 0; break-inside: auto }
+  .references .resource, .folders { break-inside: avoid }
+  .references .stage > h3 { margin-bottom: 1.2rem }
+  .references .stage .takeaway { margin-top: 1.2rem }
+  .sheet { display: block; overflow: visible; border-block: 2px solid #000 }
+  .sheet::before { display: none }
+  .sheet table { font-size: 11px }
+  .sheet :is(th, td) { padding: 12px 8px 10px }
 }

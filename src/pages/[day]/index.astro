@@ -5,6 +5,7 @@ import AdSlot from '../../components/AdSlot.astro'
 import SiteFooter from '../../components/SiteFooter.astro'
 import 'katex/dist/katex.min.css'
 import '../../styles/prose.css'
+import '../../styles/tools.css'
 import '../../styles/resources.css'
 import '../../styles/figures.css'
 import { site, absolute } from '../../config/site.ts'
@@ -21,9 +22,14 @@ const { data } = entry
 const prev = lessons[index - 1]
 const next = lessons[index + 1]
 const fig = figure(data.figure)
-// A lesson whose figure has a 3D scene opens with a stage. The others keep the plain figure.
+// Every lesson opens on a black stage. It holds the 3D scene of the figure when there is one,
+// the plain figure when there is not, and the number of the day when the lesson has no figure.
 const staged = Boolean(fig) && hasLessonScene(data.figure)
 const path = `${data.id}/`
+// A figure and its unit belong on one line.
+const tied = (html: string) => html.replace(/(\d) (?=[a-z])/g, '$1&nbsp;')
+// The end of a lesson asks the question of the next one. It stands beside a link, so it is plain text.
+const question = next && tied(next.data.summaryHtml.replace(/<[^>]+>/g, ''))
 
 const structuredData = [
   {
@@ -59,68 +65,108 @@ const structuredData = [
   <div id="shade"></div>
   <aside id="sidebar" aria-label="Lessons">
     <nav aria-label="Guide">
-      <a class="home" href="../"><Icon name="house" /> Overview</a>
-      <div class="label">Learning path</div>
+      <a class="home" href="../">Overview</a>
       {lessons.map(lesson => (
-        <details open={lesson === entry}>
-          <summary><span>Day {lesson.data.number}</span><i class="done-mark" data-done={lesson.id}></i><Icon name="chevron-down" /></summary>
-          <a class:list={['nav-title', { current: lesson === entry }]} href={`../${lesson.id}/`} aria-current={lesson === entry ? 'page' : undefined}>{lesson.data.title}</a>
-          <div class="topics">
-            {lesson.data.topics.map(topic => <a href={`../${lesson.id}/#${topic.anchor}`}>{topic.label}</a>)}
-          </div>
-        </details>
+        <div class:list={['nav-day', { here: lesson === entry }]}>
+          <a class="nav-title" href={`../${lesson.id}/`} aria-current={lesson === entry ? 'page' : undefined}>
+            <span>Day {lesson.data.number}<i class="done-mark" data-done={lesson.id}></i></span>
+            {lesson.data.title}
+          </a>
+          <details open={lesson === entry}>
+            <summary aria-label={`Sections of Day ${lesson.data.number}`}><Icon name="chevron-down" /></summary>
+            <div class="topics">
+              {lesson.data.topics.map(topic => <a href={`../${lesson.id}/#${topic.anchor}`}>{topic.label}</a>)}
+            </div>
+          </details>
+        </div>
       ))}
     </nav>
-    <div class="progress"><div>Your progress <span id="count"></span></div><progress max={lessons.length} value="0" aria-label="Days completed"></progress></div>
+    <div class="progress" style={`--days:${lessons.length}`}>
+      <div>Your progress <span id="count"></span></div>
+      <progress max={lessons.length} value="0" aria-label="Days completed"></progress>
+    </div>
   </aside>
   <main id="main" class="lesson-main">
-    <div class="lesson-body">
     <article data-lesson={data.id}>
       <header class="lesson-head">
-        <div class="lesson-meta">
-          <span class="day">Day {data.number}</span>
-          <span class="rule" aria-hidden="true"></span>
-          {data.duration && <span>{data.duration}</span>}
+        <div class="lesson-title always-dark">
+          <h1>{data.title}</h1>
+          <div class="lead" set:html={tied(data.summaryHtml)} />
+          <p class="lesson-day">{data.duration ? `Day ${data.number}, ${data.duration}` : `Day ${data.number}`}</p>
         </div>
-        <h1>{data.title}</h1>
-        <div class="lead" set:html={data.summaryHtml} />
-        {fig && (
+        {fig ? (
           <figure class:list={['lesson-figure', { staged }]} data-scene={staged ? data.figure : undefined}>
-            <div class:list={['lesson-stage', { 'always-dark': staged }]}>
+            <div class="lesson-stage always-dark">
               <Fragment set:html={fig.full} />
               {staged && <div class="lesson-scene always-dark" hidden></div>}
             </div>
             <figcaption set:html={fig.caption} />
           </figure>
+        ) : (
+          <div class="lesson-stage always-dark"><span class="spots" aria-hidden="true"><i data-number={data.number}></i><i data-number={data.number}></i></span></div>
         )}
         <details class="toc-inline">
           <summary>On this page <Icon name="chevron-down" /></summary>
           <ol>{data.topics.map(topic => <li><a href={`#${topic.anchor}`}>{topic.label}</a></li>)}</ol>
         </details>
       </header>
-      <Fragment set:html={entry.rendered?.html} />
-      <AdSlot placement="lesson-end" />
-      <div class="lesson-end">
+      <div class="lesson-body">
+        <Fragment set:html={entry.rendered?.html} />
+        <AdSlot placement="lesson-end" />
+        <AdSlot placement="rail" />
+      </div>
+      <div class="lesson-end always-dark">
         <button id="complete" type="button" data-day={data.id} aria-pressed="false"><span class="box"><Icon name="check" /></span><span class="state">Mark day complete</span></button>
         <nav class="pages" aria-label="Adjacent lessons">
-          <a class="prev" href={prev ? `../${prev.id}/` : '../'}>
-            <span><Icon name="arrow-left" /> {prev ? `Day ${prev.data.number}` : 'Overview'}</span>
-            <strong>{prev ? prev.data.title : site.name}</strong>
+          <a class="prev" href={prev ? `../${prev.id}/` : '../'}>{prev ? `Previous: Day ${prev.data.number}` : 'Back to the overview'}</a>
+          <a class="next" href={next ? `../${next.id}/` : '../'}>
+            <span>{next ? `Next: Day ${next.data.number}` : 'This is the latest day'}</span>
+            <strong>{next ? next.data.title : 'Back to the\u00a0overview'}</strong>
+            <span class="spots" aria-hidden="true"><i data-number={next?.data.number}></i><i data-number={next?.data.number}></i></span>
           </a>
-          {next && (
-            <a class="next" href={`../${next.id}/`}>
-              <span>Day {next.data.number} <Icon name="arrow-right" /></span>
-              <strong>{next.data.title}</strong>
-            </a>
-          )}
+          {question && <p class="question" set:html={question} />}
         </nav>
       </div>
     </article>
-    <AdSlot placement="rail" />
-    </div>
     <SiteFooter root="../" lessons={lessons} />
   </main>
-  {staged && <script>import '../../scripts/lesson-scene.ts'</script>}
+  <script>
+    // The end of a lesson is a small stage of its own. All of this is extra: without it the lamps are simply on.
+    const end = document.querySelector<HTMLElement>('.lesson-end')!
+    const onward = end.querySelector<HTMLAnchorElement>('.next')!
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // The lamps come on once the reader is here, first the blue one and then the yellow one.
+      end.classList.add('dark')
+      new IntersectionObserver(([entry], observer) => {
+        if (!entry.isIntersecting) return
+        observer.disconnect()
+        end.classList.replace('dark', 'lit')
+      }, { threshold: 0.3 }).observe(end)
+      // Both follow the mouse. The yellow one is slower, so they part on the way and meet where it rests.
+      const aim = (x: number, y: number) => {
+        end.style.setProperty('--aim-x', x.toFixed(3))
+        end.style.setProperty('--aim-y', y.toFixed(3))
+      }
+      end.addEventListener('pointermove', event => {
+        if (event.pointerType !== 'mouse') return
+        const box = end.getBoundingClientRect()
+        aim((event.clientX - box.left) / box.width * 2 - 1, (event.clientY - box.top) / box.height * 2 - 1)
+      }, { passive: true })
+      end.addEventListener('pointerleave', () => aim(0, 0))
+    }
+    // The title of the next lesson is already on this stage. It keeps standing while the page around it
+    // changes, and only moves up to its new place. The styles are in prose.css.
+    addEventListener('pageswap', event => {
+      const next = event.activation?.entry.url === onward.href
+      document.body.classList.toggle('onward', next)
+      document.body.classList.toggle('elsewhere', !next)
+    })
+  </script>
+  {staged && <script>
+    // Building a scene keeps the browser busy. It starts once the change from another page is over,
+    // so the title moves without a stop. A page that took longer to load does not wait.
+    setTimeout(() => void import('../../scripts/lesson-scene.ts').catch(() => {}), Math.max(0, 750 - performance.now()))
+  </script>}
   {data.staged && <script>import '../../scripts/resources.ts'</script>}
   {data.js && <script type="module" src="./media/lesson.js" is:inline></script>}
 </Base>

@@ -1,4 +1,4 @@
-// Staged learning resources. Each stage holds cards with a prompt, a completion
+// Staged learning resources. Each stage holds rows with a question, a completion
 // checkbox and, for videos, a poster that loads the player on request.
 
 export interface ResourceItem {
@@ -28,64 +28,74 @@ export const essentialSeconds = (stages: ResourceStage[]) =>
   stages.flatMap(stage => stage.items).reduce((sum, item) => sum + ((item.essential && item.seconds) || 0), 0)
 
 const host = (url: string) => new URL(url).hostname.replace(/^www\./, '')
+/** The content files separate a publisher from a series with a middle dot. On the page it is a comma. */
+export const plain = (text: string) => text.replaceAll(' · ', ', ')
 
-export function resourcePath(id: string, stages: ResourceStage[], esc: Escape, icon: Icon, guide: string) {
+export function resourcePath(id: string, stages: ResourceStage[], esc: Escape, _icon: Icon, guide: string) {
   const items = stages.flatMap(stage => stage.items)
   const total = essentialSeconds(stages)
-  const opener = `<div class="study-plan panel">
-    <div class="study-head"><strong>${total ? clock(total) + ' essential viewing' : 'Lab references'}</strong><span id="study-count">0 of ${items.length} completed</span></div>
-    <progress id="study-progress" value="0" max="${items.length}" aria-label="Resources completed"></progress>
-    ${guide}
-    <small>Tick items to save your progress in this browser.${total ? ' Reading time is separate.' : ''}</small>
+  const [figure, label] = total ? [clock(total), 'essential viewing'] : [String(items.length), 'lab references']
+  const opener = `<div class="study-plan panel" style="--items:${items.length}">
+    <div class="study-head"><strong>${figure}</strong> <span>${label}</span></div>
+    <div class="study-guide">${guide}</div>
+    <div class="study-progress">
+      <progress id="study-progress" value="0" max="${items.length}" aria-label="Resources completed"></progress>
+      <span id="study-count">0 of ${items.length} completed</span>
+      <small>Tick items to save your progress in this browser.${total ? ' Reading time is separate.' : ''}</small>
+    </div>
   </div>`
 
-  function card(item: ResourceItem) {
-    const { title, source, url, seconds, level, essential, chapters, corrections, summary, question } = item
+  function row(item: ResourceItem) {
+    const { title, url, seconds, level, essential, chapters, corrections, summary, question } = item
     const video = seconds && new URL(url).searchParams.get('v')
     const link = `href="${esc(url)}" target="_blank" rel="noopener noreferrer"`
+    // An article has no picture, so the address it leads to stands there in letters.
+    const parts = host(url).split('.').map((part, i, all) => i < all.length - 1 ? part + '.' : part)
     const poster = video ? `<div class="player" data-video="${video}">
-      <button type="button" aria-label="Play ${esc(title)}">
+      <button type="button" aria-label="Play, ${clock(seconds!)}: ${esc(title)}">
         <img loading="lazy" width="640" height="360" src="./media/${video}.jpg" alt="">
-        <span>${icon('play')}</span><time>${clock(seconds!)}</time>
-      </button></div>` : ''
-    const jumps = chapters ? `<nav class="chapters" aria-label="Video chapters">${chapters.map(([start, label]) =>
-      `<a href="${esc(url)}&amp;t=${start}s" target="_blank" rel="noopener noreferrer" data-start="${start}"><b>${clock(start)}</b> ${esc(label)}</a>`).join('')}</nav>
-      <p class="corrections"><b>Creator’s corrections</b> ${esc(corrections ?? '')}</p>` : ''
-    const meta = [essential ? 'Essential' : 'Supplementary', item.type || 'Video', level, item.primary ? 'Main lesson' : '']
-      .filter(Boolean).map((text, i) => i ? `<span>${esc(text!)}</span>` : `<b>${esc(text!)}</b>`).join('')
+        <span></span><time>${clock(seconds!)}</time>
+      </button></div>` : `<a class="sign" ${link} tabindex="-1" aria-hidden="true" style="--letters:${Math.max(...parts.map(part => part.length))}"><span>${parts.map(esc).join('<wbr>')}</span></a>`
+    // Each chapter takes its share of the running time, so the list doubles as a map of the video.
+    const share = (i: number) => (chapters![i + 1]?.[0] ?? seconds!) - chapters![i][0]
+    const jumps = chapters ? `<nav class="chapters" aria-label="Video chapters">${chapters.map(([start, name], i) =>
+      `<a href="${esc(url)}&amp;t=${start}s" target="_blank" rel="noopener noreferrer" data-start="${start}" style="--share:${share(i)}"><b>${clock(start)}</b> ${esc(name)}</a>`).join('')}</nav>` : ''
+    const about = [item.type || 'Video', level && `${level.toLowerCase()} level`, item.primary && 'main lesson'].filter(Boolean).join(', ')
     return `<section class="resource panel${chapters || item.primary ? ' featured' : ''}${essential ? '' : ' optional'}">
-      <div class="card-content">${poster}
-        <div>
-          <div class="card-meta">${meta}</div>
-          <h4><a ${link}>${esc(title)} ${icon('arrow-up-right')}</a></h4>
-          <small>${esc(source)}</small>
-          <p>${esc(summary)}</p>
+      <div class="card-content">${poster}${jumps}
+        <div class="card-title">
+          <h4><a ${link}>${esc(title)}</a></h4>
+          <div class="card-meta"><b>${essential ? 'Essential' : 'Supplementary'}.</b> ${esc(about)}.</div>
+          <small>${esc(plain(item.source))}</small>
         </div>
-      </div>
-      ${jumps}
-      ${question ? `<p class="prompt">${esc(question)}</p>` : ''}
-      <div class="card-actions">
-        <label><input type="checkbox" data-question="${id}-resource-${esc(url)}" aria-label="Complete ${esc(title)}"> Done</label>
-        <a ${link}><span class="host">${esc(host(url))}</span><span>${video ? 'Watch on YouTube' : 'Read article'}</span> ${icon('arrow-up-right')}</a>
+        <div class="card-text">
+          <p>${esc(summary)}</p>
+          ${chapters ? `<p class="corrections"><b>Creator’s corrections</b> ${esc(corrections ?? '')}</p>` : ''}
+          ${question ? `<p class="prompt">${esc(question)}</p>` : ''}
+          <div class="card-actions">
+            <label><input type="checkbox" data-question="${id}-resource-${esc(url)}" aria-label="Complete ${esc(title)}"> Done</label>
+            <a ${link}>${video ? 'Watch on YouTube' : `Read article <span class="host">on ${esc(host(url))}</span>`}</a>
+          </div>
+        </div>
       </div>
     </section>`
   }
 
   const sections = stages.map(({ title, items, takeaway }, i) => `
     <section class="stage" id="stage-${i + 1}">
-      <h3><span>${String(i + 1).padStart(2, '0')}</span>${esc(title)}</h3>
-      ${items.map(card).join('')}
+      <h3><span>${i + 1}</span> ${esc(title)}</h3>
+      ${items.map(row).join('')}
       <p class="takeaway"><strong>Takeaway</strong> ${esc(takeaway)}</p>
     </section>`)
   return { opener, sections }
 }
 
 /** Unstaged resources grouped under plain headings. Kept for simple lessons. */
-export function resourceGroups(groups: Record<string, ResourceItem[]>, esc: Escape, icon: Icon) {
+export function resourceGroups(groups: Record<string, ResourceItem[]>, esc: Escape, _icon: Icon) {
   return Object.entries(groups).map(([group, items]) => `<h3>${esc(group)}</h3>` +
-    items.map(item => `<a class="resource panel linked" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
-      <span class="tile">${icon(item.duration ? 'circle-play' : 'file-text')}</span>
-      <span><span class="card-meta">${[item.source, item.level, item.duration].filter(Boolean).map(text => `<span>${esc(text!)}</span>`).join('')}</span>
-      <strong>${esc(item.title)}</strong>${esc(item.summary)}</span>${icon('arrow-up-right')}</a>`).join('')
+    items.map(item => `<a class="resource linked" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">
+      <strong>${esc(item.title)}</strong>
+      <span class="card-meta">${esc([plain(item.source), item.level && `${item.level.toLowerCase()} level`, item.duration].filter(Boolean).join(', '))}.</span>
+      <span>${esc(item.summary)}</span></a>`).join('')
   ).join('')
 }

@@ -7,33 +7,34 @@ interface SceneModule { mount(host: HTMLElement, options: { reducedMotion: boole
 
 const scenes = import.meta.glob<SceneModule>('../scenes/lessons/*.ts')
 
+/** Opens a drawing context to see whether there is one, and gives it back. */
 function webgl(): boolean {
-  try {
-    const canvas = document.createElement('canvas')
-    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'))
-  } catch {
-    return false
-  }
+  const context = document.createElement('canvas').getContext('webgl2')
+  context?.getExtension('WEBGL_lose_context')?.loseContext()
+  return Boolean(context)
 }
 
 const figure = document.querySelector<HTMLElement>('.lesson-figure[data-scene]')
 const host = figure?.querySelector<HTMLElement>('.lesson-scene')
 const load = figure ? scenes[`../scenes/lessons/${figure.dataset.scene}.ts`] : undefined
 
-if (figure && host && load && webgl()) {
+if (figure && host && load) {
   const start = async () => {
+    // The plain figure waits a moment for the scene. Without one it comes up at once.
+    if (!webgl()) return figure.classList.remove('staged')
     try {
       const { mount } = await load()
       host.hidden = false
       const scene = mount(host, { reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches })
       figure.classList.add('has-scene')
-      addEventListener('pagehide', () => scene.dispose(), { once: true })
+      // A page that the browser keeps for the Back button comes back as it was, so its scene has to stay.
+      addEventListener('pagehide', event => { if (!event.persisted) scene.dispose() })
     } catch (error) {
       // The plain figure is still there, so a failed scene costs the reader nothing.
       if (import.meta.env.DEV) console.error('Lesson scene failed to start:', error)
       host.hidden = true
       host.replaceChildren()
-      figure.classList.remove('has-scene')
+      figure.classList.remove('has-scene', 'staged')
     }
   }
   // The scene is fetched after the page has loaded, so the text is never kept waiting.

@@ -20,7 +20,7 @@ The **state** is the set of quantities we choose to describe the car at an insta
 
 ## Why do we need Sensor Fusion?
 
-**Educational simulation · Synthetic data.** A car accelerates from rest to 27 m/s, holds speed and brakes to a stop. This one-dimensional example illustrates a possible estimator. It uses no vehicle logs or measured specifications.
+**Educational simulation with synthetic data.** A car accelerates from rest to 27 m/s, holds speed and brakes to a stop. This one-dimensional example illustrates a possible estimator. It uses no vehicle logs or measured specifications.
 
 Start at **10 seconds**. Hide the wheel trace and compare the fused estimate with the dashed true velocity. Then select **Ideal sensors** to see how the traces overlap. Drag across the chart or move the time slider to inspect a sample.
 
@@ -47,6 +47,11 @@ A future design could estimate bias, increase R when slip is likely, or reject a
 ## Understanding our sensors
 
 The plan covers four sensor types. Their mounting points, calibration and sampling rates are still open, so the diagram shows one possible layout.
+
+<figure class="car-plan">
+  <img src="./media/sensors.svg" width="640" height="476" alt="Top view of the car with its nose to the left. The load cell sits in a link of the right front suspension. The IMU sits on the cockpit floor just behind the steering wheel. The wheel speed sensor sits at the hub of the left front wheel. A suspension potentiometer sits beside the left rear damper, below the rear wing.">
+  <figcaption>One possible layout, seen from above. The positions are illustrative and the installation details are still open. The rear spot shows what lies below the wing.</figcaption>
+</figure>
 
 ### IMU
 

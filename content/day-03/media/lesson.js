@@ -30,6 +30,8 @@ function plot(svg, seconds, end, power, unit) {
   const curve = power === 1 ? 'L' : `Q${x(0.5)} ${y(0)} `
   lines.push(`<path class="trace" d="M${left} ${y(0)}${curve}${right} ${y(end)}"/>
     <circle cx="${right}" cy="${y(end)}" r="4"/>`)
+  // On paper the drawing is narrower than on screen. The view box lets it shrink.
+  svg.setAttribute('viewBox',`0 0 ${width} 222`)
   svg.innerHTML = lines.join('')
   const name = power===1 ? 'Velocity error' : 'Displacement error'
   svg.setAttribute('aria-label',`${name} from 0 to ${number(end)} ${unit} in ${seconds} seconds, ${end===0?'flat':power===1?'linear':'quadratic'}`)

@@ -8,7 +8,7 @@ import MarkdownIt from 'markdown-it'
 import katex from 'katex'
 import hljs from 'highlight.js'
 import { icon } from './icons.ts'
-import { resourcePath, resourceGroups, essentialSeconds, type ResourceStage } from './resources.ts'
+import { plain, resourcePath, resourceGroups, essentialSeconds, type ResourceStage } from './resources.ts'
 import { adSlot } from '../config/ads.ts'
 
 export interface SearchEntry { label: string; anchor: string; body: string }
@@ -66,8 +66,17 @@ const weights = `<div class="weights panel">
   <label for="sigma">Standard deviation of reading B</label>
   <output id="sigmaValue" for="sigma">2.0 m/s</output>
   <input type="range" id="sigma" min="0.5" max="4" value="2" step="0.1">
-  <div class="scale"><span>A · 20 m/s</span><b id="estimate" aria-live="polite">20.80 m/s</b><span>B · 24 m/s</span></div>
-  <div id="shares">Weight of A 80% · Weight of B 20%</div></div>`
+  <div class="scale"><span>A: 20 m/s</span><b id="estimate" aria-live="polite">20.80 m/s</b><span>B: 24 m/s</span></div>
+  <div id="shares">Weight of A 80%, weight of B 20%</div></div>`
+
+/** The words of a line without its markup, for the search. A symbol gives the characters it shows. An equation
+    on a line of its own is left out, because its fractions would run together. */
+const spoken = (token: { children: { type: string; content: string }[] | null }) => (token.children ?? []).map(({ type, content }) => {
+  if (type === 'text' || type === 'code_inline') return content
+  if (type !== 'html_inline') return type.endsWith('break') ? ' ' : ''
+  const math = content.startsWith('<span class="katex-display"') ? '' : /<math[\s\S]*?<\/math>/.exec(content)?.[0] ?? ''
+  return md.utils.unescapeAll(math.replace(/<annotation[\s\S]*?<\/annotation>/g, '').replace(/<[^>]+>/g, ''))
+}).join('').replace(/^\[ \] |\{\{.*\}\}/g, '').replace(/\s+/g, ' ').trim()
 
 /** Optional `key: value` lines between `---` fences at the top of index.md. */
 function frontmatter(source: string) {
@@ -133,14 +142,14 @@ export function renderLesson(root: string, id: string): Lesson {
   let section: SearchEntry | undefined
   for (const [i, token] of tokens.entries()) {
     if (token.type === 'heading_open') {
-      const next: SearchEntry = { label: tokens[i + 1].content, anchor: String(token.attrGet('id') || ''), body: '' }
+      const next: SearchEntry = { label: spoken(tokens[i + 1]), anchor: String(token.attrGet('id') || ''), body: '' }
       section = next
       entries.push(next)
-    } else if (token.type === 'inline' && section) section.body += ' ' + token.content
+    } else if (token.type === 'inline' && section && tokens[i - 1].type !== 'heading_open') section.body = `${section.body} ${spoken(token)}`.trim()
   }
   for (const item of items) {
     const stage = stages?.findIndex(s => s.items.includes(item)) ?? -1
-    entries.push({ label: item.title, anchor: stages ? 'stage-' + (stage + 1) : 'resources', body: item.summary + ' ' + item.source })
+    entries.push({ label: item.title, anchor: stages ? 'stage-' + (stage + 1) : 'resources', body: `${item.summary} ${plain(item.source)}` })
   }
 
   const mediaDir = join(folder, 'media')

@@ -1,27 +1,101 @@
-/* The two shorter tables fit a phone. The five-column sensor list becomes
-   one labelled block per signal, keeping the same reading order. */
-article table:has(th:nth-child(5)) td:first-child{width:19%}
-article table:has(th:nth-child(5)) td:nth-child(3){white-space:nowrap}
-article table:has(th:nth-child(3)):not(:has(th:nth-child(4))) td:last-child{white-space:nowrap}
-article table:has(th:nth-child(2)):not(:has(th:nth-child(3))) td:first-child{white-space:nowrap;padding-right:28px}
-article .solution{border:1px solid var(--border);border-radius:8px;background:var(--panel);padding:0 18px;margin-top:24px}
-.solution ol{padding:0 8px 8px 24px;margin:0}
-@media(max-width:740px){
-  article table:has(th:nth-child(5)){display:block;border-bottom:0}
-  article table:has(th:nth-child(5)) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  article table:has(th:nth-child(5)) :is(tbody,tr){display:block}
-  article table:has(th:nth-child(5)) tr{padding:0 0 10px;border-bottom:1px solid var(--border-strong)}
-  article table:has(th:nth-child(5)) td{display:grid;grid-template-columns:38% 1fr;gap:10px;padding:5px 0;border:0;width:auto}
-  article table:has(th:nth-child(5)) td:first-child{display:block;width:auto;padding:12px 0 6px;font-weight:600}
-  article table:has(th:nth-child(5)) td::before{color:var(--muted)}
-  article table:has(th:nth-child(5)) td:nth-child(2)::before{content:"Quantity"}
-  article table:has(th:nth-child(5)) td:nth-child(3)::before{content:"Unit"}
-  article table:has(th:nth-child(5)) td:nth-child(4)::before{content:"Application"}
-  article table:has(th:nth-child(5)) td:nth-child(5)::before{content:"Limitation"}
+/* Day 02: the symbols, the worked example, the list of sensors and the solution of the exercise.
+   A solid tile says which lamp a row belongs to, as in the opening figure: a prediction comes from the IMU
+   and is blue, a wheel reading is yellow, the estimate is red and the truth is white. */
+
+article td:first-child { --lamp: var(--border-strong) }
+
+/* ---------- Symbols ---------- */
+
+/* The first column of this table is centred in the text, which marks it out from the others. */
+table:has(th[style]) td { padding-block: 9px; vertical-align: middle; text-wrap: pretty }
+table:has(th[style]) :is(th, td):first-child { width: 7rem; padding-left: 20px; text-align: left !important }
+table:has(th[style]) td:first-child .katex {
+  display: grid; place-content: center; width: 58px; height: 58px; background: var(--lamp); font-size: 2.25rem; line-height: 1; color: var(--ink, #fff);
+  print-color-adjust: exact;
 }
-@media(max-width:430px){
-  article table:has(th:nth-child(3)):not(:has(th:nth-child(4))) :is(td,th){padding:9px 6px 9px 0;font-size:12.5px}
-  article table:has(th:nth-child(3)):not(:has(th:nth-child(4))) .katex{font-size:1em}
-  article table:has(th:nth-child(2)):not(:has(th:nth-child(3))) td:first-child{white-space:normal;padding-right:10px}
-  article .katex-display>.katex{font-size:clamp(13px,3.6vw,16px)}
+table:has(th[style]) td:first-child .katex::after { content: none }
+table:has(th[style]) tr:first-child td:first-child { --lamp: #f5f5f1; --ink: #101214 }
+table:has(th[style]) tr:is(:nth-child(2), :nth-child(6)) td:first-child { --lamp: var(--blue-light) }
+table:has(th[style]) tr:is(:nth-child(3), :nth-child(7)) td:first-child { --lamp: var(--yellow-light); --ink: #101214 }
+table:has(th[style]) tr:is(:nth-child(4), :nth-child(5)) td:first-child { --lamp: var(--red-light) }
+/* The gain decides between the two, so it carries both. */
+table:has(th[style]) tr:nth-child(8) td:first-child { --lamp: linear-gradient(90deg, var(--blue-light) 50%, var(--yellow-light) 50%); --ink: #101214 }
+
+/* ---------- The other tables: a square in front of each row ---------- */
+
+table:not(:has(th[style])) { --at: 20px }
+table:not(:has(th[style])) :is(th, td):first-child { position: relative; padding-left: calc(var(--at) + 32px); font-weight: 700 }
+table:not(:has(th[style])) td:first-child::before {
+  content: ''; position: absolute; left: var(--at); top: calc(14px + 0.75em - 8px); width: 16px; height: 16px; background: var(--lamp);
+  print-color-adjust: exact;
 }
+
+/* Worked example */
+table:has(th:nth-child(3)):not(:has(th:nth-child(4))) :is(th, td) { vertical-align: baseline }
+table:has(th:nth-child(3)):not(:has(th:nth-child(4))) .katex { font-size: 1.16em }
+table:has(th:nth-child(3)):not(:has(th:nth-child(4))) td:last-child { font-weight: 700; font-size: 1.375rem; line-height: 1.2; white-space: nowrap; color: var(--fg) }
+table:has(th:nth-child(3)):not(:has(th:nth-child(4))) tr:nth-child(-n + 2) td:first-child { --lamp: var(--blue-light) }
+table:has(th:nth-child(3)):not(:has(th:nth-child(4))) tr:nth-child(3) td:first-child { --lamp: linear-gradient(90deg, var(--blue-light) 50%, var(--yellow-light) 50%) }
+table:has(th:nth-child(3)):not(:has(th:nth-child(4))) tr:nth-child(n + 4) td:first-child { --lamp: var(--red-light) }
+
+/* Sensors */
+table:has(th:nth-child(5)) td:is(:first-child, :nth-child(3)) { white-space: nowrap }
+table:has(th:nth-child(5)) tr:is(:first-child, :nth-child(3), :nth-child(4)) td:first-child { --lamp: var(--blue-light) }
+table:has(th:nth-child(5)) tr:nth-child(2) td:first-child { --lamp: var(--yellow-light) }
+
+/* Exercise */
+#try-one-braking-step ~ table td:first-child { white-space: nowrap }
+#try-one-braking-step ~ table :is(th, td) { vertical-align: baseline }
+#try-one-braking-step ~ table tr:not(:last-child) td:last-child { font-weight: 700; font-size: 1.25rem; line-height: 1.2; color: var(--fg) }
+#try-one-braking-step ~ table tr:first-child td:first-child { --lamp: var(--red-light) }
+#try-one-braking-step ~ table tr:nth-child(3) td:first-child { --lamp: var(--blue-light) }
+#try-one-braking-step ~ table tr:nth-child(4) td:first-child { --lamp: var(--yellow-light) }
+
+/* ---------- Solution ---------- */
+
+.solution > ol { margin: 0 0 22px calc(var(--sign) + var(--gap)); padding: 26px 28px 14px 3.4rem; background: var(--panel) }
+
+/* A formula stays in one piece where the narrowest phone does not need the break. */
+@container page (min-width: 23rem) { .solution .katex { white-space: nowrap } }
+@container page (max-width: 56rem) {
+  table:has(th:nth-child(5)) { --at: 10px; font-size: 1rem }
+  table:has(th:nth-child(5)) :is(th, td) { padding-inline: 10px }
+  table:has(th:nth-child(5)) :is(th, td):first-child { width: 21%; padding-left: calc(var(--at) + 28px); white-space: normal }
+}
+@container page (max-width: 47rem) {
+  .solution > ol { margin-left: 0; padding: 20px 20px 8px 2.6rem }
+  /* No unit alone on a line. */
+  .solution li { text-wrap: balance }
+}
+@container page (max-width: 36rem) {
+  table:has(th[style]) :is(th, td):first-child { width: 72px; padding: 12px }
+  table:has(th[style]) td:first-child { padding: 8px 0 }
+  table:has(th[style]) td:first-child .katex { width: 52px; height: 52px; font-size: 2rem }
+
+  /* Two tables become lists here. The worked example puts the result beside the step and the calculation below. */
+  table:has(th:nth-child(3)), table:has(th:nth-child(3)) tbody { display: block }
+  table:has(th:nth-child(3)) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  table:has(th:nth-child(3)) { --at: 0px; font-size: 1.0625rem }
+  table:has(th:nth-child(3)) tr { display: grid; padding: 16px 0; border-bottom: 1px solid var(--border) }
+  table:has(th:nth-child(3)) td { padding: 0 0 0 32px; border: 0 }
+  table:has(th:nth-child(3)) td:first-child { width: auto }
+  table:has(th:nth-child(3)) td:first-child::before { top: calc(0.75em - 8px) }
+  table:has(th:nth-child(3)):not(:has(th:nth-child(4))) tr { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 12px }
+  table:has(th:nth-child(3)):not(:has(th:nth-child(4))) td:nth-child(2) { grid-area: 2 / 1 / 3 / -1 }
+  table:has(th:nth-child(3)):not(:has(th:nth-child(4))) td:nth-child(3) { grid-area: 1 / 2; padding: 0 }
+
+  /* The list of sensors names each value in front of it. */
+  table:has(th:nth-child(5)) tr { gap: 4px }
+  table:has(th:nth-child(5)) td:not(:first-child) { display: grid; grid-template-columns: 6.6rem minmax(0, 1fr); gap: 12px; white-space: normal }
+  table:has(th:nth-child(5)) td:first-child { margin-bottom: 4px; font-size: 1.1875rem }
+  table:has(th:nth-child(5)) td:not(:first-child)::before { color: var(--muted) }
+  table:has(th:nth-child(5)) td:nth-child(2)::before { content: 'Quantity' }
+  table:has(th:nth-child(5)) td:nth-child(3)::before { content: 'Unit' }
+  table:has(th:nth-child(5)) td:nth-child(4)::before { content: 'Application' }
+  table:has(th:nth-child(5)) td:nth-child(5)::before { content: 'Limitation' }
+
+  #try-one-braking-step ~ table { --at: 0px }
+  #try-one-braking-step ~ table :is(th, td) { padding-right: 0 }
+  #try-one-braking-step ~ table td:first-child { white-space: normal }
+}
+@media print { .solution > ol { margin: 0; padding: 4px 0 0 2.2rem } }
