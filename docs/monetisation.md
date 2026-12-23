@@ -71,7 +71,7 @@ Then set `privacy: 'privacy/'` in `src/config/site.ts`. The footer of every page
    The loader waits for that event. Without it no advertising script is requested. Set `requireConsent` to `false` only after establishing that no consent step is needed for the site's visitors.
 5. In AdSense, create one display ad unit for each placement you want. Copy each unit id into `slot` under `units`, put the publisher id into `client` and set `enabled` to `true`. A placement with an empty `slot` stays empty.
 6. Add `{{ad}}` lines to lessons where the rules above allow it.
-7. Update the tests that assert advertising is off: `advertising stays off until it is configured` in `tests/unit.test.mjs` and the check for ad markup in `tests/site.test.mjs`. Replace them with checks for the placements you chose, then run `npm test`.
+7. Update the tests that assert advertising is off: `advertising stays off until it is configured` in `tests/unit.test.mjs` and the check for ad markup in `tests/browser/static.mjs`. Replace them with checks for the placements you chose, then run `npm test`.
 8. Preview at 390, 1440 and 1920 pixels. Check that no unit touches the completion control, the footer or a figure, and that the page does not jump when a unit loads.
 
 The loader was exercised once during development with placeholder ids and all outside requests blocked. It requested nothing before the consent event, requested the script once after it, filled each unit once, and stayed silent on the homepage and the 404 page.
