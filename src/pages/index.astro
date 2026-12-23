@@ -1,12 +1,16 @@
 ---
 import Base from '../layouts/Base.astro'
-import Story from '../components/home/Story.astro'
+import Apron from '../components/home/Apron.astro'
+import Sensor from '../components/home/Sensor.astro'
+import Silicon from '../components/home/Silicon.astro'
+import Signal from '../components/home/Signal.astro'
+import Ramp from '../components/home/Ramp.astro'
 import Drift from '../components/home/Drift.astro'
 import Diffusion from '../components/home/Diffusion.astro'
 import Path from '../components/home/Path.astro'
+import SensorMap from '../components/home/SensorMap.astro'
 import SiteFooter from '../components/SiteFooter.astro'
 import 'katex/dist/katex.min.css'
-import '../styles/figures.css'
 import '../styles/home.css'
 import { site, absolute } from '../config/site.ts'
 import { getLessons } from '../lessons/index.ts'
@@ -37,11 +41,17 @@ const structuredData = [
 ---
 <Base title={`${site.name} | Learn state estimation from imperfect sensors`} description={site.description} path="" kind="home"
   lessons={lessons} structuredData={structuredData}>
+  <section aria-label="Picture behind the text"><canvas id="stage" role="img" aria-label="Conceptual 3D picture for the text on screen"></canvas></section>
   <main id="main" class="home-main">
-    <Story lessons={lessons} />
+    <Apron lessons={lessons} />
+    <Sensor lessons={lessons} />
+    <Silicon lessons={lessons} />
+    <Signal lessons={lessons} />
+    <Ramp lessons={lessons} />
     <Drift lessons={lessons} />
     <Diffusion lessons={lessons} />
     <Path lessons={lessons} />
+    <SensorMap lessons={lessons} />
     <SiteFooter root="./" lessons={lessons} />
   </main>
   <script>import '../scripts/home/index.ts'</script>

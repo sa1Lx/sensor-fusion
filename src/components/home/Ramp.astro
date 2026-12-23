@@ -1,0 +1,75 @@
+---
+// The climax of the story. The car drives along its own velocity graph. The first words stand in the
+// dark sky beside the climb, the live readouts run along the foot of the window, and the scores take
+// their place when the run is over. There the two lamps of the opening can be switched off again, to
+// see what each source says alone. The numbers in the page are those of the finished run, so it reads
+// the same without the picture.
+import Still from './Still.astro'
+import { estimateRun, estimateSettings } from '../../sim/estimate.ts'
+import type { LessonEntry } from '../../lessons/index.ts'
+import '../../styles/home/ramp.css'
+
+interface Props { lessons: LessonEntry[] }
+const first = Astro.props.lessons[0]
+const { samples, rmse } = estimateRun()
+const end = samples[samples.length - 1]
+const peak = Math.max(...samples.map(sample => sample.truth))
+// The readouts are also the key to the picture: each one carries the mark of what it belongs to.
+const now = [
+  { key: 'truth', name: 'True velocity' },
+  { key: 'imu', name: 'IMU integral' },
+  { key: 'wheel', name: 'Wheel speed' },
+  { key: 'v', name: 'Fused estimate' }
+] as const
+const scores = [
+  { key: 'imu', name: 'IMU integral' },
+  { key: 'wheel', name: 'Wheel speed' },
+  { key: 'v', name: 'Fused estimate' }
+] as const
+---
+<section class="act ramp always-dark" data-set="ramp" aria-label="Two flawed sources, one estimate"
+  data-label={`Conceptual 3D picture. The true velocity of a synthetic ${end.t} second run stands on a dark apron as one block of concrete: a ramp up to ${peak} m/s, a plateau and a ramp down. A car drives along the top. Blue cones on its left hang higher and higher above the road. Yellow cones on its right jump above and below the edge. A red line between them stays with the road.`}>
+  <Still name="ramp" />
+  <div class="act-stick">
+    <dl class="readouts" id="ramp-now">
+      <div class="time"><dt>Time</dt><dd><span data-now="t">{end.t.toFixed(2)}</span><small> s</small></dd></div>
+      {now.map(({ key, name }) => (
+        <div class={key}>
+          <dt>
+            {key === 'imu' || key === 'wheel'
+              ? <svg class="cone" viewBox="0 0 20 25" aria-hidden="true"><path d="M8.2 0h3.6l4.4 21H20v4H0v-4h3.8z" /><path class="stripe" d="M6.7 7h6.6l1.4 7H5.3z" /></svg>
+              : <svg class="line" viewBox="0 0 24 25" aria-hidden="true"><path d="M0 18h24v5H0z" /></svg>}
+            {name}
+          </dt>
+          <dd><span data-now={key}>{end[key].toFixed(1)}</span><small> m/s</small></dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+  <article class="beat run" id="estimate" data-beat>
+    <div class="run-part">
+      <div class="run-pane">
+        <div class="words">
+          <h2 class="heading">Two flawed sources, one estimate</h2>
+          <p>Integrate the accelerometer and its offset becomes a velocity error that never stops growing. Trust wheel speed alone and every sample scatters. A Kalman filter weighs one against the other, sample by sample.</p>
+          <p class="aside">The road is the true velocity: time runs along it and height is speed. The cones and the red line hang where each source puts the road.</p>
+        </div>
+      </div>
+    </div>
+    <div class="run-part">
+      <div class="run-pane end">
+        <div class="words">
+          <dl class="scores">
+            {scores.map(({ key, name }) => <div class={key}><dt>{name}</dt><dd>{rmse[key].toFixed(2)}<small> m/s</small></dd></div>)}
+          </dl>
+          <p class="aside">Root mean square error against the true velocity over {end.t} s. This is a synthetic run of the <a href={`${first.id}/#why-do-we-need-sensor-fusion`}>Day 01 velocity playground</a> with an accelerometer offset of {estimateSettings.accelBias} m/s² and wheel noise σ of {estimateSettings.wheelNoise} m/s.</p>
+        </div>
+        <div class="lamps" role="group" aria-labelledby="ramp-lamps">
+          <p id="ramp-lamps">Switch a lamp off to see one source alone</p>
+          <button type="button" class="lamp blue" aria-pressed="true" data-light="blue"><i></i>IMU</button>
+          <button type="button" class="lamp yellow" aria-pressed="true" data-light="yellow"><i></i>Wheel speed</button>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>

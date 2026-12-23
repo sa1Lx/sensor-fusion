@@ -1,0 +1,120 @@
+/* The drift act, and the parts it shares with the diffusion act that follows:
+   the desk along the bottom of the window and the labels in the picture. */
+
+.strip, .cloud { --desk: 116px }
+.strip .beat, .cloud .beat {
+  padding-bottom: calc(var(--desk) + clamp(22px, 4.4vh, 48px));
+  /* An address with #drift or #diffusion lands on the finished picture. */
+  scroll-margin-top: calc(-20px - var(--bar));
+}
+/* Darkness behind the words. It travels with them. */
+:is(.strip, .cloud) .beat::before {
+  content: ''; position: absolute; inset: 0; --dark: calc(var(--gutter) + 26rem); --fade: 15rem;
+  background: linear-gradient(90deg, #000000d9 var(--dark), #0000 calc(var(--dark) + var(--fade)));
+}
+:is(.strip, .cloud) .words { position: relative }
+/* Each line of the title keeps to itself. */
+:is(.strip, .cloud) h2 { font-size: clamp(2.6rem, 4.9vw, 4.6rem) }
+:is(.strip, .cloud) h3 { font-size: clamp(2.3rem, 4.1vw, 3.9rem) }
+:is(.strip, .cloud) .heading span { display: block; white-space: nowrap }
+.law { display: flex; flex-wrap: wrap; gap: 6px 34px }
+.words .law { font-size: clamp(1.25rem, 1.7vw, 1.55rem); color: var(--fg) }
+
+/* The desk stays at the bottom of the window for the whole act. The words pass behind it. */
+.desk.long {
+  position: sticky; bottom: 0; z-index: 2; margin-top: calc(-1 * var(--desk));
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 14px clamp(24px, 2.8vw, 46px);
+  padding: 20px var(--gutter);
+  transition: opacity var(--slow) var(--ease);
+}
+/* It reaches up into the act before. Until its own act is on stage it is out of sight and out of the way of the pointer. */
+html:is(.live, .no-stage) .act:not(.on) > .desk.long { opacity: 0 }
+html:is(.live, .no-stage) .act:not(.on) > .desk.long, html:is(.live, .no-stage) .act:not(.on) > .desk.long * { pointer-events: none }
+.desk.long .readouts { flex-wrap: nowrap; gap: 0 clamp(18px, 2.2vw, 36px) }
+.desk.long .readouts > div { min-width: 0 }
+/* Room for the longest value, so that nothing beside it moves. The unit follows the last digit. */
+.desk.long .readouts output { min-width: calc(var(--digits) + 1ch); --digits: 3ch }
+.desk.long .readouts b { font-weight: 700 }
+.desk.long .readouts > div > span { white-space: nowrap }
+.desk.long #rig-v { --digits: 6ch }
+.desk.long #rig-x { --digits: 6.4ch }
+
+.transport { display: flex; align-items: center; gap: 22px }
+.transport .button:not(.quiet) { min-width: 8.4rem }
+.transport .lucide-pause, .transport .playing .lucide-play { display: none }
+.transport .playing .lucide-pause { display: block }
+
+.fader { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; font-weight: 600; white-space: nowrap }
+.fader > span { color: var(--copy) }
+.fader input { grid-column: 1 / -1; position: relative; height: 36px }
+/* The scale beside the slot. The cap covers it as it passes. */
+.fader i {
+  grid-column: 1 / -1; height: 7px; margin: -11px 8px 0; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--border-strong) 0 2px, #0000 2px calc((100% - 2px) / var(--parts)));
+}
+
+/* Labels that follow the picture. They pass over its lights, so each has its own dark ground. */
+.tags { position: fixed; inset: 0; z-index: 0; overflow: hidden; visibility: hidden }
+html.live .act.on > .tags { visibility: visible }
+.tag { position: absolute; left: 0; top: 0; padding: 0.08em 0.5em 0.12em; background: #000000d1; font-weight: 600; font-size: 1.08rem; line-height: 1.2; white-space: nowrap; color: var(--fg); opacity: 0; transition: opacity var(--base) var(--ease); will-change: transform }
+.tag.on { opacity: 1 }
+.tag.imu { color: var(--blue) }
+
+@media (max-width: 1339px) {
+  .strip, .cloud { --desk: 192px }
+  .desk.long { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding-block: 18px }
+  .desk.long .readouts { grid-area: 1 / 1 / auto / -1 }
+  .desk.long .transport { grid-area: 1 / 2; justify-self: end }
+}
+
+/* On an upright window the words stand under the picture, and so does the darkness. */
+@media (orientation: portrait) {
+  :is(.strip, .cloud) .words { width: 100%; max-width: none }
+  :is(.strip, .cloud) .words p { max-width: 36rem }
+  :is(.strip, .cloud) .beat::before { display: none }
+  :is(.strip, .cloud) .words::before {
+    content: ''; position: absolute; z-index: -1; inset: -60px calc(-1 * var(--gutter));
+    background: linear-gradient(#0000, #000000d9 60px calc(100% - 60px), #0000);
+  }
+}
+
+@media (max-width: 760px) {
+  .strip, .cloud { --desk: 212px }
+  .strip .beat, .cloud .beat { padding-bottom: calc(var(--desk) + 18px) }
+  :is(.strip, .cloud) h2 { font-size: clamp(2.3rem, 11vw, 3rem) }
+  :is(.strip, .cloud) h3 { font-size: clamp(2rem, 9vw, 2.6rem) }
+
+  .desk.long { grid-template-columns: auto minmax(0, 1fr); gap: 8px 18px; padding: 12px 20px calc(10px + env(safe-area-inset-bottom)) }
+  .desk.long .readouts { grid-area: 1 / 1 / auto / -1; justify-content: space-between; gap: 0 14px }
+  .desk.long .readouts > div > span { font-size: 0.88rem }
+  .desk.long .readouts output { font-size: clamp(1.2rem, 6vw, 1.5rem) }
+  .transport { display: contents }
+  .transport .button { grid-area: 3 / 1 }
+  .transport .button:not(.quiet) { grid-area: 2 / 1; min-width: 0; width: 52px; padding: 0 }
+  .transport .button:not(.quiet) span { position: absolute; opacity: 0 }
+  .fader { grid-area: 2 / 2 }
+  .fader ~ .fader { grid-area: 3 / 2 }
+  .fader input { height: 34px }
+  .tag { font-size: 0.98rem }
+}
+
+@media (max-width: 374px) {
+  .desk.long { column-gap: 12px; padding-inline: 16px }
+  .fader { font-size: 0.86rem }
+}
+
+/* On a phone the picture has the window to itself for a moment before the words arrive. */
+@media (max-width: 760px) and (orientation: portrait) {
+  .strip .beat, .cloud .beat { min-height: 124vh; min-height: 124svh; scroll-margin-top: calc(-24vh - 20px - var(--bar)); scroll-margin-top: calc(-24svh - 20px - var(--bar)) }
+  .strip .beat ~ .beat, .cloud .beat ~ .beat { min-height: 150vh; min-height: 150svh; scroll-margin-top: calc(-50vh - 20px - var(--bar)); scroll-margin-top: calc(-50svh - 20px - var(--bar)) }
+  :is(.strip, .cloud) .words::before { inset-inline: -20px }
+}
+/* Held sideways it is too low for a desk that stays. The desk follows the words there, and the words stand beside the picture. */
+@media (max-width: 760px) and (orientation: landscape), (max-height: 520px) and (orientation: landscape) {
+  :is(.strip, .cloud) .words { max-width: 56% }
+  :is(.strip, .cloud) .beat::before { --dark: 44%; --fade: 9rem }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .strip .beat, .cloud .beat { padding-bottom: 28px }
+  .desk.long { position: relative; margin-top: 0 }
+}

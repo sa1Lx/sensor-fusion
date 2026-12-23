@@ -1,0 +1,58 @@
+---
+// Noise as a skyline. The words come first. Then the reader averages the samples and
+// sees what is left. The numbers in the page are those of the first six seconds that
+// the picture shows, so it reads the same without the picture or without scripts.
+import Still from './Still.astro'
+import { averaged, outcome } from '../../scripts/home/signal.ts'
+import { errorModel, sampleRate } from '../../sim/signal.ts'
+import '../../styles/home/signal.css'
+
+const start = averaged(1)
+---
+<section class="act signal always-dark" data-set="signal" aria-labelledby="signal-title"
+  data-label="Conceptual 3D picture. A wall of thin concrete slabs runs away into the dark, one slab for each accelerometer reading and as tall as the reading, so its top is a jagged skyline. A straight white cord along the wall marks the true value, zero. A blue cord marks the average and hangs a little higher. Two lamps behind the wall throw a woven pattern of blue and yellow light on the ground. Averaging flattens the skyline and leaves a blue band between the two cords: the offset.">
+  <Still name="signal" />
+  <div class="gauge" aria-hidden="true">
+    <p data-reading="0.2">0.2 m/s²</p>
+    <p data-reading="0.1">0.1</p>
+    <p data-reading="average" class="imu">average</p>
+    <p data-reading="0">truth 0</p>
+    <p data-reading="-0.1">{'\u2212'}0.1</p>
+  </div>
+  <article class="beat" id="signal" data-beat>
+    <div class="wall-part">
+      <div class="wall-pane">
+        <div class="words">
+          <h2 class="heading" id="signal-title">The signal is never clean</h2>
+          <p>The sensor is sitting still. Zoom in on one accelerometer and one gyroscope and neither holds a steady value. Every sample scatters.</p>
+          <p>Here each slab is one accelerometer reading. The white cord marks the truth, zero. The blue cord marks the average, and it hangs a little too high. No amount of averaging removes that small offset.</p>
+        </div>
+      </div>
+    </div>
+    <div class="wall-part">
+      <div class="wall-pane">
+        <div class="words">
+          <p>Let each slab show the average of the samples before it. The skyline calms down to a flat wall, and the wall is still too high. The blue band that stays between the two cords is the offset.</p>
+          <div class="desk">
+            <fieldset class="caps">
+              <legend>Average over</legend>
+              {[1, 10, 50, 300].map(count => (
+                <label><input type="radio" name="signal-average" value={count} checked={count === 1} aria-label={count === 1 ? '1 sample' : `${count} samples`} /><b>{count}</b></label>
+              ))}
+              <span aria-hidden="true">samples</span>
+            </fieldset>
+            <dl class="readouts">
+              <div class="imu"><dt>Scatter, one sigma</dt><dd><span id="signal-scatter">{start.scatter.toFixed(3)}</span><small> m/s²</small></dd></div>
+              <div class="imu"><dt>Average</dt><dd><span id="signal-mean">{start.mean.toFixed(3)}</span><small> m/s²</small></dd></div>
+              <div><dt>True offset</dt><dd>{errorModel.accelBias.toFixed(3)}<small> m/s²</small></dd></div>
+            </dl>
+            <p class="visually-hidden" id="signal-result" aria-live="polite">{outcome(start)}</p>
+          </div>
+        </div>
+        <div class="words wall-note">
+          <p class="aside">Conceptual picture, simulated with seeded noise. The values are illustrative and not a sensor specification: σ of {errorModel.accelNoise} m/s² and an offset of {errorModel.accelBias} m/s² for the accelerometer, σ of {errorModel.gyroNoise} rad/s for the gyroscope. The wall shows every sample, {sampleRate} per second, slowed down 20 times. One metre of concrete is 0.1 m/s².</p>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>

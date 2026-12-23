@@ -1,0 +1,29 @@
+---
+// Inside the accelerometer: a mass on springs that the reader can push.
+import Still from './Still.astro'
+import '../../styles/home/silicon.css'
+---
+<section class="act silicon always-dark" data-set="silicon" aria-label="A mass on springs"
+  data-label="Conceptual 3D picture of the structure inside an accelerometer. A perforated slab of silicon hangs on folded springs above a dark wafer. Its fingers reach between fixed fingers that stand on the wafer.">
+  <Still name="silicon" />
+  <div class="act-stick"><div class="handle" aria-hidden="true"></div></div>
+  <article class="beat" id="silicon" data-beat>
+    <div class="mass">
+      <div class="words">
+        <h2 class="heading">A mass on springs</h2>
+        <p>An accelerometer is a small mass on springs. Push the housing and the mass stays behind. The gaps between the fingers change, and electronics turn that change into a number.</p>
+      </div>
+      <div class="desk push">
+        <label for="silicon-push">Push the housing</label>
+        <input type="range" id="silicon-push" min="-100" max="100" step="10" value="0" />
+        <dl class="readouts">
+          <div><dt>Mass shift, illustrative</dt><dd><b id="silicon-share">0</b><small>% of the gap</small></dd></div>
+        </dl>
+      </div>
+      <div class="words">
+        <p>At rest the springs still hold the mass up against gravity. That is why a sensor on a bench reads 9.81 m/s² while nothing moves.</p>
+        <p class="aside">Conceptual structure, not a drawing of any product. The movement comes from a model, slowed down and magnified.</p>
+      </div>
+    </div>
+  </article>
+</section>

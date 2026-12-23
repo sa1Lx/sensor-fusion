@@ -1,0 +1,87 @@
+---
+// The sensor act. A conceptual IMU the size of a matchbox stands on the apron like a building.
+// The reader turns it and watches its six numbers change. On a phone the numbers can come from the
+// real sensor inside that phone. Then the box opens. The numbers in the page are those of a level
+// sensor at rest, so it reads the same without the picture or without scripts.
+import Still from './Still.astro'
+import { G } from '../../sim/orientation.ts'
+import '../../styles/home/sensor.css'
+
+const g = G.toFixed(2)
+const axes = [{ axis: 'x', rest: '0.00' }, { axis: 'y', rest: '0.00' }, { axis: 'z', rest: g }]
+const angles = [{ id: 'yaw', name: 'Yaw', symbol: 'ψ' }, { id: 'pitch', name: 'Pitch', symbol: 'θ' }, { id: 'roll', name: 'Roll', symbol: 'φ' }]
+/** The names in the open view. Each one follows a point of the set. */
+const parts = [
+  { point: 'lid', name: 'Lid', note: 'Engraved sensor axes' },
+  { point: 'seal', name: 'Seal', note: '' },
+  { point: 'gyroscope', name: 'Gyroscopes', note: 'Conceptual MEMS' },
+  { point: 'accelerometer', name: 'Accelerometers', note: 'Conceptual MEMS' },
+  { point: 'base', name: 'Milled base', note: 'Mounting datum' },
+  { point: 'connector', name: 'Power and data', note: '' }
+]
+---
+<section class="act sensor always-dark" data-set="sensor" aria-label="Six numbers. Nothing else."
+  data-label="Conceptual 3D picture. An inertial measurement unit, a metal box about the size of a matchbox, stands on wet concrete at night like a building. Blue light falls on its left side and yellow light on its right. Painted rods on its lid show the axes x, y and z, and a white rod shows the specific force, which always points up. Further down the page the box opens: screws, lid, seal and circuit board hang above the milled base.">
+  <Still name="sensor" />
+  <div class="act-stick">
+    <div class="handle" id="imu" tabindex="0" role="application" data-cursor="drag"
+      aria-label="Interactive 3D model of a conceptual inertial measurement unit. Drag to rotate it. With the keyboard, use the arrow keys to turn it, Shift with left or right to roll it, and Home to reset."></div>
+  </div>
+
+  <div class="stage-labels" aria-hidden="true">
+    {axes.map(({ axis, rest }) => <p class="tip" data-tip={axis}><b>{axis}</b> <span id={`hud-f${axis}`}>{rest}</span></p>)}
+    <p class="tip" data-tip="f"><b>f</b> <span>{g} m/s²</span></p>
+    <svg class="leaders">{parts.map(() => <g><path /><circle r="3.5" /></g>)}</svg>
+    {parts.map(({ point, name, note }) => <p class="part" data-part={point}>{name}{note && <small>{note}</small>}</p>)}
+  </div>
+  <div class="pose" role="group" aria-label="Orientation of the sensor relative to the world frame">
+    <p>Orientation, not measured</p>
+    {angles.map(({ id, name, symbol }) => <div><span>{name} <i>{symbol}</i></span><output id={`hud-${id}`} aria-live="off">0.0°</output></div>)}
+    <div class="pull"><span>Force <i>f</i></span><output id="hud-f" aria-live="off">{g} m/s²</output></div>
+  </div>
+
+  <article class="beat" id="measurements" data-beat>
+    <div class="words">
+      <h2 class="heading"><span>Six numbers.</span> <span>Nothing else.</span></h2>
+      <table class="six">
+        <thead><tr><td></td><th scope="col">Specific force <small>m/s²</small></th><th scope="col">Angular rate <small>rad/s</small></th></tr></thead>
+        <tbody>
+          {axes.map(({ axis, rest }) => (
+            <tr>
+              <th scope="row">{axis}</th>
+              <td><output id={`m-f${axis}`} aria-live="off">{rest}</output></td>
+              <td><output id={`m-w${axis}`} aria-live="off">0.00</output></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p>Three accelerometers report specific force along the sensor axes. Three gyroscopes report angular rate about them. Position, velocity and heading are not measured. They have to be worked out.</p>
+      <p class="aside" id="imu-note">At rest the accelerometers still read {g} m/s². They sense the bench pushing up. Drag the sensor and gravity spreads across the axes, which is how a small tilt comes to look like acceleration.</p>
+      <p class="aside stage-static-note">Still image of the conceptual model. The interactive 3D view needs WebGL, which this browser has not made available.</p>
+    </div>
+  </article>
+
+  <article class="beat" id="inside" data-beat>
+    <div class="words">
+      <h2 class="heading"><span>A conceptual</span> <span>look inside</span></h2>
+      <p>Inside the sealed enclosure, micromachined structures flex under acceleration and rotation. Electronics turn that movement into numbers. Industrial units also calibrate those numbers for temperature and axis misalignment before they leave the connector.</p>
+      <p class="aside">Illustrative construction. This is not a teardown of any commercial sensor.</p>
+    </div>
+  </article>
+
+  <div class="hud" id="hud" role="group" aria-label="Sensor controls">
+    <button type="button" id="hud-phone" aria-pressed="false" hidden><i></i>Use this phone</button>
+    <button type="button" id="hud-axes" aria-pressed="true"><i></i>Axes</button>
+    <button type="button" id="hud-gravity" aria-pressed="true"><i></i>Force</button>
+    <button type="button" id="hud-reset">Reset</button>
+    <details class="conventions">
+      <summary><span>Conventions</span></summary>
+      <div>
+        <p><strong>Axes.</strong> Right-handed. The world frame has z up. The sensor frame has x forward, y left and z up through the lid, as engraved.</p>
+        <p><strong>Angles.</strong> Yaw ψ about z, then pitch θ about the new y, then roll φ about the new x. Positive pitch tips the x axis down.</p>
+        <p><strong>Readings.</strong> Orientation maps sensor axes to world axes. Specific force <i>f</i> is what a sensor at rest would sense: {g} m/s² upward, resolved along its own axes.</p>
+      </div>
+    </details>
+    <p class="visually-hidden" id="imu-say" aria-live="polite"></p>
+  </div>
+</section>

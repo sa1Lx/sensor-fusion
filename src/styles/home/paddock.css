@@ -1,0 +1,59 @@
+/* The learning path. Words on the left, the monument of the lesson on the right. */
+
+/* An address with #path or a lesson lands on the finished picture, with its button in the window. */
+.paddock .beat { scroll-margin-top: calc(-20px - var(--bar)) }
+
+#path .words { max-width: 27rem }
+.path-status { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 28px }
+.paddock .words > .path-status { margin-top: 30px }
+.path-status .data { color: var(--fg); font-size: 1.3rem; margin-right: 2px }
+
+.lessons { list-style: none; margin: 0; padding: 0 }
+
+/* The whole block of text is the link. */
+.lesson { display: block }
+.lesson .heading { font-size: clamp(2.6rem, 4.7vw, 4.5rem) }
+.lesson .facts { font-size: 1rem; color: var(--muted) }
+
+/* How far the reader has come, in the red of the strip on the ground. */
+.lesson .meter { display: block; height: 6px; background: #ffffff2e }
+.lesson .meter i { display: block; height: 100%; width: calc(var(--done, 0) * 100%); background: var(--red-light); transition: width var(--slow) var(--ease) }
+.lesson-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px }
+.lesson > .lesson-foot { margin-top: 26px }
+.lesson .state { color: var(--copy); font-weight: 600; font-variant-numeric: tabular-nums }
+
+.lesson:hover .go { transform: translateY(-3px); box-shadow: var(--lift-high) }
+.lesson:active .go { transform: translateY(5px); box-shadow: 0 0 0 var(--blue-light), 0 0 0 var(--yellow-light) }
+.lesson:focus-visible { outline-offset: 14px }
+
+@media (max-width: 760px) {
+  .lesson .heading { font-size: clamp(2rem, 9.9vw, 2.9rem) }
+  .paddock .words > .path-status, .lesson > .lesson-foot { margin-top: 20px }
+  .lesson-foot { gap: 12px 20px }
+  .lesson:focus-visible { outline-offset: 8px }
+}
+/* On a phone the monument keeps some room above a long text. Held sideways, it stands beside the words. */
+@media (max-width: 760px) and (orientation: portrait) { .paddock .beat { padding-top: calc(var(--bar) + 150px) } }
+@media (max-width: 760px) and (orientation: landscape) {
+  .paddock .words { max-width: 56% }
+  #path .words { max-width: 44% }
+}
+/* A low window, such as a phone held sideways: the title has to clear the header. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .paddock .beat { padding-top: calc(var(--bar) + 10px); padding-bottom: 18px }
+  .paddock .heading { font-size: 1.9rem }
+  .paddock .words > * + * { margin-top: 10px }
+  .paddock .words p { font-size: 1rem; line-height: 1.45 }
+  .paddock .words > .path-status, .lesson > .lesson-foot { margin-top: 14px }
+}
+
+/* A dark ground behind the words that fades out around them. The opening needs some of it, because the blue
+   light falls close to its words. So do pictures that do not make room for the words: a still stays the same
+   for the whole act, and in a tall window with reduced motion the lamps do not step back. */
+.paddock .words { --ground: transparent; position: relative; isolation: isolate }
+.paddock .words::before { content: ''; position: absolute; inset: -28px -18px; z-index: -1; background: var(--ground); filter: blur(22px) }
+.paddock :where(#path) .words { --ground: #000000b8 }
+.paddock .still { object-position: left }
+.no-stage .paddock.has-still .words { --ground: #000000d4 }
+@media (scripting: none) { .paddock .words { --ground: #000000d4 } }
+@media (prefers-reduced-motion: reduce) and (orientation: portrait) { .paddock .words { --ground: #000000d4 } }

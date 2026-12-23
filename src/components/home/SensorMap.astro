@@ -1,0 +1,86 @@
+---
+// The last act: the car in the dark with a light on each planned sensor, and the list that
+// steers the picture. Without the 3D stage a top view drawing takes the place of the car.
+import { slug } from '../../lessons/render.ts'
+import vehicle from '../../assets/vehicle.svg?url'
+import type { LessonEntry } from '../../lessons/index.ts'
+import '../../styles/home/map.css'
+
+interface Props { lessons: LessonEntry[] }
+const first = Astro.props.lessons[0]
+
+interface Sensor {
+  label: string
+  /** Name on the flag over the car. */
+  short: string
+  /** Blue belongs to the IMU and yellow to wheel speed. The other two are white. */
+  colour: 'yellow' | 'white' | 'blue'
+  /** Taken from Day 01. */
+  note: string
+  /** Illustrative place on the top view drawing, the same as on the 3D car, and the side its name stands on. The nose points left, so the left side of the car is at the bottom. */
+  at: [number, number]
+  side: 'above' | 'below'
+}
+const sensors: Sensor[] = [
+  { label: 'Wheel speed sensor', short: 'Wheel speed', colour: 'yellow', at: [148, 244], side: 'below', note: 'A pickup counts passing features to measure rotational speed.' },
+  { label: 'Load cell', short: 'Load cell', colour: 'white', at: [147, 83], side: 'above', note: 'A load cell converts force into an electrical signal.' },
+  { label: 'IMU', short: 'IMU', colour: 'blue', at: [267, 150], side: 'above', note: 'An inertial measurement unit typically measures three axes of specific force with accelerometers and three axes of angular rate with gyroscopes.' },
+  { label: 'Suspension potentiometers', short: 'Suspension', colour: 'white', at: [541, 193], side: 'below', note: 'A suspension potentiometer converts displacement into a voltage.' }
+]
+const day = `Day ${first.data.number}`
+const target = (label: string) => `${first.id}/#${slug(label)}`
+---
+<section class="act sensor-map always-dark" data-set="map" aria-labelledby="planned-sensors-title"
+  data-label="Conceptual 3D picture. A black Formula Student car stands in the dark on wet concrete. A trace of blue light runs along one side and a trace of yellow along the other. Four narrow spots from above pick out the places of the four planned sensors.">
+  <figure class="beat" id="planned-sensors" data-beat>
+    <div class="words">
+      <h2 class="heading" id="planned-sensors-title">Four planned sensors</h2>
+      <ul class="sensors">
+        {sensors.map(({ label, colour, note }) => (
+          <li class={colour}>
+            <a href={target(label)} data-sensor={slug(label)}><i></i>{label}</a>
+            <p>{note}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="car-say">
+        <p class="car-lead">Choose one to see where it could sit on the car and what it measures.</p>
+        <div class="car-panel" aria-live="polite" hidden>
+          <p></p>
+          <a href={`${first.id}/`}>Read about it in {day}</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawing">
+      <div class="drawing-car" aria-hidden="true"></div>
+      <img src={vehicle} width="640" height="300" loading="lazy" alt="Illustrative top view of a Formula Student car with its nose to the left">
+      <svg viewBox="0 -50 640 400" aria-label="The four planned sensors on the car">
+        {sensors.map(({ label, colour, at: [x, y], side }) => (
+          <a href={target(label)} class={colour} aria-label={label}>
+            <path d={`M${x} ${y}V${side === 'above' ? -40 : 340}`} />
+            <rect x={x - 8} y={y - 8} width="16" height="16" />
+            <text x={x + (x < 400 ? 9 : -9)} y={side === 'above' ? -27 : 339} text-anchor={x < 400 ? 'start' : 'end'}>{label}</text>
+          </a>
+        ))}
+      </svg>
+    </div>
+
+    <div class="handle" tabindex="0" role="application" data-cursor="drag"
+      aria-label="Conceptual car model with the four planned sensor types marked. Drag to turn it. With the keyboard, use the arrow keys to turn it and Home to reset the view."></div>
+    <div class="car-labels" role="group" aria-label="Sensors on the car">
+      {sensors.map(({ label, short, colour }) => (
+        <button type="button" class={`car-spot ${colour}`} data-spot={slug(label)} aria-pressed="false" aria-label={`Show the ${label === 'IMU' ? label : label.toLowerCase()} on the car`}><i></i><span>{short}</span></button>
+      ))}
+    </div>
+
+    <div class="car-tools">
+      <button type="button" class="car-xray" aria-pressed="false"><i></i>X-ray</button>
+      <button type="button" class="car-reset">Reset view</button>
+    </div>
+    <figcaption>Conceptual model with the four planned sensor types, each linked to its section in {day}. Positions are illustrative. Installation details are still open.</figcaption>
+  </figure>
+
+  <!-- An empty screen. The words have left, both lamps come up and the page ends on the picture. -->
+  <div class="beat car-end" data-beat aria-hidden="true"></div>
+</section>

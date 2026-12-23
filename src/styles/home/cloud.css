@@ -1,0 +1,25 @@
+/* The diffusion act. The desk and the words come from strip.css. */
+
+.cloud .desk.long { grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1fr) auto }
+.cloud .desk.long .readouts output:not(#cloud-t) { --digits: 4ch }
+.leader { position: absolute; left: 0; top: -1px; width: 1px; height: 2px; background: var(--fg); transform-origin: 0 50% }
+
+.switch { display: flex; align-items: center; gap: 12px; font-weight: 600; max-width: 10.5rem; line-height: 1.25 }
+.switch input { --check: var(--blue-light) }
+.switch input:checked::after { border-color: #fff }
+
+@media (max-width: 1799px) {
+  .cloud { --desk: 192px }
+  .cloud .desk.long { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; padding-block: 18px }
+  .cloud .desk.long .readouts { grid-area: 1 / 1 / auto / -1 }
+  .cloud .desk.long .transport { grid-area: 1 / 2 / auto / -1; justify-self: end }
+}
+
+@media (max-width: 760px) {
+  .cloud { --desk: 262px }
+  .cloud .desk.long { grid-template-columns: auto minmax(0, 1fr) }
+  .cloud .desk.long .readouts { display: grid; grid-template-columns: repeat(4, auto) }
+  .cloud .desk.long .readouts > div > span { white-space: normal; line-height: 1.15 }
+  .cloud .desk.long .readouts > div { display: flex; flex-direction: column; justify-content: flex-end }
+  .switch { grid-area: 4 / 1 / auto / -1; max-width: none; min-height: 40px }
+}

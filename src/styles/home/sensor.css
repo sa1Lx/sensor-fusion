@@ -1,0 +1,185 @@
+/* The sensor act: one object, the six numbers it gives and the names of its parts.
+   src/scripts/home/sensor.ts measures these places and tells the picture which part of the window is free. */
+
+/* The picture plays first: the engraving from close by, then the whole sensor. The words follow it in.
+   An address with #measurements or #inside lands where words and picture are complete. */
+#measurements { min-height: 210vh; min-height: 210svh; scroll-margin-top: calc(-110vh - var(--bar) - 20px); scroll-margin-top: calc(-110svh - var(--bar) - 20px) }
+#inside { min-height: 140vh; min-height: 140svh; align-items: flex-start; scroll-margin-top: calc(-20vh - var(--bar) - 20px); scroll-margin-top: calc(-20svh - var(--bar) - 20px) }
+/* The words wait at the top while the parts hang in the light. */
+#inside .words { position: sticky; top: calc(var(--bar) + 12vh) }
+.sensor .heading span { display: block; white-space: nowrap }
+
+/* Darkness behind the words. It travels with them and leaves the rest of the floor to the light. In a narrow window it is cut off at the edge. */
+.act.sensor { overflow-x: clip }
+.sensor .words { position: relative; max-width: min(31rem, 46vw) }
+.sensor .words::before {
+  --fade: min(11rem, 12vw);
+  content: ''; position: absolute; z-index: -1; inset: -150px calc(-1 * var(--fade)) -150px calc(-1 * var(--gutter));
+  background: linear-gradient(90deg, #000000cc calc(100% - 1.4 * var(--fade)), #0000);
+  mask: linear-gradient(#0000, #000 150px calc(100% - 150px), #0000);
+}
+
+/* Six numbers, one line for each axis. A minus sign hangs to the left, so that no digit moves when one appears. */
+.six { border-collapse: collapse; font-variant-numeric: tabular-nums }
+.words > .six { margin-top: 24px }
+.six :is(th, td) { padding: 0; text-align: left; font-weight: 600 }
+.six thead th { padding: 0 44px 6px 0; font-size: 1.02rem; color: var(--copy); white-space: nowrap }
+.six small { font-size: 1em; font-weight: 400; color: var(--muted) }
+.six tbody th { width: 56px; font-size: 1.35rem; line-height: 1 }
+.six output { display: flex; justify-content: flex-end; width: 3.35ch; font-weight: 700; font-size: clamp(1.9rem, 2.75vw, 2.65rem); line-height: 1.14; color: var(--blue) }
+
+/* What the sensor cannot say. White, because the picture knows it. */
+.pose { position: fixed; z-index: 0; top: calc(var(--bar) + 58px); right: var(--gutter); width: 11.4rem }
+.pose p { margin-bottom: 8px; font-size: 0.98rem; line-height: 1.3; color: var(--muted); white-space: nowrap }
+.pose div { display: flex; justify-content: space-between; align-items: baseline }
+.pose span { color: var(--copy) }
+.pose i { font-style: normal; color: var(--muted) }
+.pose output { font-weight: 700; font-size: 1.5rem; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--fg) }
+.pose .pull { display: none }
+
+/* The desk: two lamp switches, a key and the small print. */
+.hud { position: fixed; z-index: 2; right: var(--gutter); bottom: clamp(24px, 4.4vh, 44px); display: flex; gap: 10px }
+.hud :is(button, summary) {
+  display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; padding: 0 20px;
+  background: var(--panel); color: var(--fg); font-weight: 600; white-space: nowrap; list-style: none;
+}
+.hud :is(button, summary):hover { background: var(--raised) }
+.hud button i { width: 26px; height: 26px; margin-left: -6px; background: #000; box-shadow: inset 0 0 0 2px var(--border-strong) }
+.hud button[aria-pressed=true] i { background: var(--paint); box-shadow: none }
+/* The sensor in the reader's phone is an IMU too, so its lamp is blue. */
+#hud-phone[aria-pressed=true] i { background: var(--blue-light) }
+.hud summary::-webkit-details-marker { display: none }
+.conventions[open] summary { background: var(--paint); color: var(--on-paint) }
+.conventions > div { position: absolute; right: 0; bottom: calc(100% + 18px); width: min(27rem, 100vw - 40px); padding: 24px 26px 26px; background: var(--panel); box-shadow: var(--lift) }
+.conventions p { font-size: 1.02rem; line-height: 1.5; color: var(--copy) }
+.conventions p + p { margin-top: 12px }
+
+/* Desk and angles belong to the whole sensor. They come when it stands there and go before it opens. */
+.pose, .hud { opacity: 0; visibility: hidden; transition: opacity var(--base) var(--ease), visibility var(--base) }
+html.live .sensor.near.on > :is(.pose, .hud) { opacity: 1; visibility: visible }
+/* The reader takes hold of the sensor anywhere in its part of the window. */
+.sensor .handle { display: none; inset: var(--bar) 0 0 calc(var(--gutter) + min(33rem, 46vw + 28px)) }
+html.live .sensor .handle { display: block }
+.sensor:not(.near) .handle { pointer-events: none }
+.sensor.own .handle { cursor: default }
+.act.sensor :is(.pose, .stage-labels) { pointer-events: none }
+.act.sensor .conventions > div { pointer-events: auto }
+
+/* Names in the picture. */
+.stage-labels { position: fixed; inset: 0; z-index: 0; overflow: clip; visibility: hidden }
+html.live .sensor.on > .stage-labels { visibility: visible }
+.stage-labels p { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; will-change: transform }
+.tip b { position: absolute; left: 0; top: 0; translate: -50% -52%; padding: 0 6px 2px; background: #000000b0; font: 850 1.9rem/1 var(--font-display) }
+.tip span { position: absolute; left: 15px; top: 0; translate: 0 -50%; padding: 1px 7px 2px; background: #000000b0; font-weight: 650; font-size: 1.05rem; line-height: 1.25; font-variant-numeric: tabular-nums; color: var(--blue) }
+.tip.left span { left: auto; right: 14px }
+.tip[data-tip=f] span { color: var(--fg) }
+/* The floor behind these names can be lit, so each one stands on a dark plate. */
+.part { padding: 0.08em 0.5em 0.12em; background: #000000d1; font-weight: 650; font-size: 1.08rem; line-height: 1.2; translate: 0 -0.68em }
+/* The connectors look away from the other names. Theirs hangs below them, to the left of its line. */
+.part[data-part=connector] { translate: calc(-100% + 18px) -0.68em }
+.part small { display: block; margin-top: 1px; font-weight: 400; font-size: 0.95rem; color: var(--copy) }
+.leaders { position: absolute; inset: 0; width: 100%; height: 100% }
+.leaders g { opacity: 0 }
+.leaders path { fill: none; stroke: var(--paint); stroke-width: 1.5 }
+.leaders circle { fill: var(--paint) }
+
+.stage-static-note { display: none }
+html.no-stage .stage-static-note { display: block }
+
+/* Smaller windows: the names of the rods without their values. The length of a real force stands below the angles.
+   Its line is kept free on every phone, so that the sensor does not move when it appears. */
+@media (max-width: 1180px) {
+  .tip span { display: none }
+  .sensor:has(#hud-phone:not([hidden])) .pull { display: flex }
+  .sensor:not(.own) .pull { visibility: hidden }
+}
+
+/* Where its caps would cover the words, the desk is a bar along the bottom: in a small window, and on a tablet, which has one cap more. */
+@media (max-aspect-ratio: 1/1), (max-width: 1080px), (max-width: 1180px) and (max-height: 520px), (max-width: 1320px) and (pointer: coarse) {
+  .hud { left: 0; right: 0; bottom: 0; flex-wrap: wrap; padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom)); background: var(--panel) }
+  .hud :is(button, summary) { background: var(--raised) }
+  .hud > * { flex: 1 1 auto }
+  .conventions > div { right: var(--gutter) }
+  #measurements { padding-bottom: 116px }
+  #imu-note { scroll-margin-bottom: 116px }
+}
+
+/* An upright window. The sensor has the upper half and the words come up below it, on black that travels with them.
+   While they come the sensor steps back, so that it can still be turned beside its numbers. */
+@media (max-aspect-ratio: 1/1) {
+  .sensor .beat { align-items: flex-end }
+  #inside { min-height: 100vh; min-height: 100svh; align-items: flex-end; scroll-margin-top: calc(-20px - var(--bar)) }
+  #inside .words { position: relative; top: 0 }
+  .sensor .handle { inset: var(--bar) 0 46% }
+  .sensor .words { max-width: 36rem }
+  .sensor .words::before { inset-block: -56px -90px; right: auto; width: 100vw; background: linear-gradient(#0000, #000000d8 44px, #000 72px calc(100% - 90px), #0000); mask: none }
+  .part[data-part=connector] { translate: 0 -0.68em }
+  .part small { display: none }
+  /* With reduced motion the act before can still be in sight when this picture appears. Its last words go first. */
+  html.live .sensor.early.on > :is(.pose, .stage-labels) { opacity: 0; visibility: hidden }
+}
+/* A phone offers its own sensor in a row above the other caps. */
+@media (max-aspect-ratio: 1/1) and (max-width: 760px) {
+  #hud-phone { flex-basis: 100% }
+  .sensor:has(#hud-phone:not([hidden])) #measurements { padding-bottom: 176px }
+  #imu-note { scroll-margin-bottom: 176px }
+}
+@media (max-width: 760px) {
+  .sensor .words::before { left: -20px }
+  .hud { gap: 8px; padding-inline: 20px }
+  .hud :is(button, summary) { min-height: 48px; padding: 0 10px; gap: 9px }
+  .hud button i { width: 22px; height: 22px; margin-left: -2px }
+  .conventions { flex: 0 0 48px }
+  /* The full word does not fit beside three caps. It stays as the name of the key for screen readers. */
+  .conventions summary::before { content: '?' / ''; font: 850 1.5rem/1 var(--font-display) }
+  .conventions summary span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .conventions > div { right: 20px; padding: 18px 20px 20px }
+  .six thead th { padding-right: 24px }
+  .six tbody th { width: 38px }
+  .pose { right: 20px }
+}
+/* Phones: small angles, and names without notes. */
+@media (max-width: 760px), (max-width: 1180px) and (max-height: 520px) {
+  .pose { top: calc(var(--bar) + 16px); width: 8rem; white-space: nowrap }
+  .pose p { display: none }
+  .pose :is(span, output) { font-size: 0.98rem }
+  .tip b { font-size: 1.6rem }
+  .part { font-size: 0.95rem }
+  .part small { display: none }
+}
+@media (max-width: 379px) {
+  .hud { gap: 7px }
+  .hud :is(button, summary) { gap: 6px; padding: 0 6px; font-size: 1rem }
+  .hud button i { width: 18px; height: 18px }
+  .conventions { flex-basis: 44px }
+}
+/* A narrow table has the units on a line of their own. */
+@media (max-width: 379px), (max-width: 760px) and (min-aspect-ratio: 1/1) { .six small { display: block } }
+/* A phone on its side. */
+@media (max-width: 1180px) and (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .hud { gap: 8px; padding-block: 8px calc(8px + env(safe-area-inset-bottom)) }
+  .hud :is(button, summary) { min-height: 44px; padding: 0 12px; gap: 8px }
+  .hud button i { width: 20px; height: 20px; margin-left: -2px }
+  .conventions > div { width: min(44rem, 100vw - 40px); max-height: calc(100svh - var(--bar) - 90px); overflow: auto }
+  .pose { top: calc(var(--bar) + 8px) }
+  #measurements { padding-bottom: 84px }
+  #inside .words { position: relative; top: 0 }
+  .part[data-part=connector] { width: 5.4rem; white-space: normal; text-align: right }
+}
+@media (max-width: 620px) and (min-aspect-ratio: 1/1) { .part[data-part=connector], .leaders g:last-child { display: none } }
+
+/* One composed picture: with reduced motion, without WebGL and without scripts the beats have their normal height.
+   In an upright window the words then begin below the sensor. */
+@media (prefers-reduced-motion: reduce) {
+  #measurements, #inside { min-height: 100vh; min-height: 100svh; scroll-margin-top: calc(-20px - var(--bar)) }
+}
+@media (scripting: none) {
+  #measurements, #inside { min-height: 100vh; min-height: 100svh; scroll-margin-top: calc(-20px - var(--bar)) }
+}
+html.no-stage :is(#measurements, #inside) { min-height: 100vh; min-height: 100svh; scroll-margin-top: calc(-20px - var(--bar)) }
+@media (max-aspect-ratio: 1/1) and (prefers-reduced-motion: reduce) { #measurements { padding-top: calc(var(--bar) + 66px + 28svh) } #inside { padding-top: calc(var(--bar) + 66px + 34svh) } }
+@media (max-aspect-ratio: 1/1) and (scripting: none) { #measurements { padding-top: calc(var(--bar) + 66px + 28svh) } }
+@media (max-aspect-ratio: 1/1) { html.no-stage #measurements { padding-top: calc(var(--bar) + 66px + 28svh) } }
+/* Nothing to operate, so no room for the desk. */
+html.no-stage #measurements { padding-bottom: 40px }
+@media (scripting: none) { #measurements { padding-bottom: 40px } }

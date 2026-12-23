@@ -1,21 +1,26 @@
-// Homepage entry point. The page is complete without any of this: the copy,
-// the lessons and the final drift figures are in the HTML. Each part below
-// enhances one section, and the 3D engine is fetched only when it can be used.
+// Homepage entry point. The page is complete without any of this: the copy, the
+// lessons and the final figures are in the HTML. Each part below adds to one act,
+// and the 3D engine is fetched after the page has loaded.
 
-import { initPath } from './path.ts'
-import { initDrift } from './drift.ts'
-import { initCar } from './car.ts'
+import { direct } from './director.ts'
+import { init as apron } from './apron.ts'
+import { init as sensor } from './sensor.ts'
+import { init as silicon } from './silicon.ts'
+import { init as signal } from './signal.ts'
+import { init as ramp } from './ramp.ts'
+import { init as drift } from './drift.ts'
+import { init as diffusion } from './diffusion.ts'
+import { init as path } from './path.ts'
+import { init as map } from './map.ts'
 
-initPath()
-initDrift()
-initCar()
-
-// GSAP and the story controller load after the first paint. Three.js loads later still, inside the story.
-const story = () => import('./story.ts').then(({ initStory }) => initStory(() => import('../../scenes/imu/scene.ts')))
-if (document.readyState === 'complete') story()
-else addEventListener('load', story, { once: true })
-
-// The diffusion exhibit is optional and loads after the page.
-const diffusion = () => import('./diffusion.ts').then(({ initDiffusion }) => initDiffusion()).catch(() => {})
-if (document.readyState === 'complete') void diffusion()
-else addEventListener('load', () => void diffusion(), { once: true })
+direct({
+  apron: async () => (await import('../../scenes/home/apron.ts')).create,
+  sensor: async () => (await import('../../scenes/home/sensor.ts')).create,
+  silicon: async () => (await import('../../scenes/home/silicon.ts')).create,
+  signal: async () => (await import('../../scenes/home/signal.ts')).create,
+  ramp: async () => (await import('../../scenes/home/ramp.ts')).create,
+  strip: async () => (await import('../../scenes/home/strip.ts')).create,
+  cloud: async () => (await import('../../scenes/home/cloud.ts')).create,
+  paddock: async () => (await import('../../scenes/home/paddock.ts')).create,
+  map: async () => (await import('../../scenes/home/map.ts')).create
+}, [apron, sensor, silicon, signal, ramp, drift, diffusion, path, map])

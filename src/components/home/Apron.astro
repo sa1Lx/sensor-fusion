@@ -1,0 +1,50 @@
+---
+// The opening act: the car between two lamps, then one lamp at a time.
+import Still from './Still.astro'
+import { site } from '../../config/site.ts'
+import type { LessonEntry } from '../../lessons/index.ts'
+import '../../styles/home/apron.css'
+
+interface Props { lessons: LessonEntry[] }
+const first = Astro.props.lessons[0]
+---
+<section class="act apron always-dark" data-set="apron" aria-label="Two lights"
+  data-label="Conceptual 3D picture. A Formula Student car stands on a dark concrete apron between a blue lamp and a yellow lamp. Under one lamp the shapes on its bodywork look blue, under the other red. Where both lamps reach it, the light is white and the shapes are magenta.">
+  <Still name="apron" />
+  <div class="beat hero" id="top" data-beat>
+    <h1 class="hero-title"><span>Sensor</span> <span>Fusion</span></h1>
+    <div class="words">
+      <p class="hero-lede">{site.tagline}</p>
+      <div class="hero-actions">
+        <a class="button" id="resume" href={`${first.id}/`}><span>Start Day {first.data.number}</span></a>
+        <a class="button quiet" href="#path">See all lessons</a>
+      </div>
+    </div>
+    <div class="lamps" role="group" aria-label="Lamps">
+      <button type="button" class="lamp blue" aria-pressed="true" data-lamp="blue"><i></i>IMU</button>
+      <button type="button" class="lamp yellow" aria-pressed="true" data-lamp="yellow"><i></i>Wheel speed</button>
+    </div>
+  </div>
+
+  <article class="beat right" id="lights" data-beat>
+    <div class="words">
+      <h2 class="heading">The IMU is a blue lamp</h2>
+      <p>It feels every push and every turn. It never sees the road, so its small errors add up. Look at the car under this light alone and you would swear its stripes are blue.</p>
+    </div>
+  </article>
+
+  <article class="beat right" id="second-light" data-beat>
+    <div class="words">
+      <h2 class="heading">Wheel speed is a yellow lamp</h2>
+      <p>It counts the road passing under the tyre. Lock the wheel and it reads zero while the car keeps moving. Under this light the same stripes look red.</p>
+    </div>
+  </article>
+
+  <article class="beat right" id="both-lights" data-beat>
+    <div class="words">
+      <h2 class="heading">Together they make white</h2>
+      <p>The stripes were magenta all along. Each lamp gave a believable wrong answer, and each one fills the shadow the other leaves. Combining sources that fail in different ways is sensor fusion.</p>
+      <p class="aside">The car is a conceptual model. On a Formula Student driverless track, <a href="https://www.formulastudent.de/fileadmin/user_upload/all/2026/rules/FS_Driverless_Specification_2026_v1.1.pdf" rel="noopener">blue cones mark the left border and yellow cones the right</a>.</p>
+    </div>
+  </article>
+</section>

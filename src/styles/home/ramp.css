@@ -1,0 +1,140 @@
+/* A long beat in two parts. The words of a part stay in the window while the car drives: the first
+   in the dark sky beside the climb, the scores on the dark floor beside the finished graph. */
+.beat.run { display: block; min-height: 0; padding: 0 }
+.run-part { height: 200vh; height: 200svh }
+.run-part + .run-part { height: 140vh; height: 140svh; margin-top: 20vh; margin-top: 20svh }
+.run-pane {
+  position: sticky; top: 0; min-height: 100vh; min-height: 100svh; overflow-x: clip;
+  display: flex; align-items: flex-end;
+  --foot: clamp(40px, 8vh, 92px); padding: calc(var(--bar) + 28px) var(--gutter) var(--foot);
+}
+.run-part:first-child .run-pane { align-items: flex-start }
+.run .words { max-width: 40rem }
+.run .words p { max-width: 31rem }
+/* The scores on the left and the two lamps on the right, where they are in the opening too. */
+.run-pane.end { justify-content: space-between; gap: 24px 40px }
+.run-pane.end .words { flex: 1 1 0; min-width: 0 }
+.ramp .lamps { flex: none; display: grid; grid-template-columns: auto 1fr; gap: 0; background: var(--panel) }
+.ramp .lamps p { grid-column: 1 / -1; padding: 14px 20px 6px 14px; font-size: 0.98rem; line-height: 1.3; color: var(--copy) }
+html:not(.live) .ramp .lamps { display: none }
+
+/* The live numbers along the foot of the window. The picture gets darker behind them. The script
+   sets both values from the scroll and leaves them at zero when there is no picture. */
+.ramp .act-stick::before {
+  content: ''; position: absolute; inset: auto 0 0; height: 40%; opacity: var(--shade, 0);
+  background: linear-gradient(to top, rgb(0 0 0 / 0.9), rgb(0 0 0 / 0.78) 32%, rgb(0 0 0 / 0.36) 66%, rgb(0 0 0 / 0));
+}
+.ramp .readouts {
+  position: absolute; left: var(--gutter); right: var(--gutter); bottom: clamp(28px, 5vh, 56px); opacity: var(--live, 0);
+  display: grid; grid-template-columns: repeat(5, auto); justify-content: start; align-items: end;
+}
+.ramp .readouts > div { min-width: 0 }
+.ramp .readouts dt { display: flex; align-items: flex-end; gap: 9px; line-height: 1.2; color: var(--copy) }
+.ramp .readouts svg { flex: none; height: 23px; fill: var(--mark, var(--paint)) }
+.ramp .readouts dd { min-width: 6.6ch }
+.ramp .imu { --mark: var(--blue-light) }
+.ramp .wheel { --mark: var(--yellow-light) }
+.ramp .v { --mark: var(--red-light) }
+.ramp .readouts .stripe { fill: #fff }
+.ramp .readouts .wheel .stripe { fill: #000 }
+
+/* The error of each source over the whole run. */
+.scores { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; align-items: end; gap: 14px clamp(20px, 3vw, 44px); margin: 0 }
+.scores dt { font-size: 0.98rem; line-height: 1.2; color: var(--copy) }
+.scores dd { margin: 4px 0 0; font-weight: 700; font-size: clamp(1.5rem, 3.3vw, 3.2rem); line-height: 1.05; font-variant-numeric: tabular-nums; white-space: nowrap }
+.scores small { font-size: 0.5em; font-weight: 600; color: var(--muted) }
+.scores .imu dd { color: var(--blue) }
+.scores .wheel dd { color: var(--yellow) }
+.scores .v dd { color: var(--red) }
+
+/* Low windows keep the first words clear of the road. */
+@media (min-width: 761px) and (max-height: 800px) {
+  .run .words .heading { font-size: clamp(2.4rem, min(5.4vw, 8.6vh), 5rem) }
+  .run .words > * + * { margin-top: 14px }
+  .run .words p { font-size: 1.03rem; max-width: 29rem }
+  .run .words .aside { font-size: 0.95rem }
+}
+
+/* The scores stand on the reflections of the wet floor and pass the bright wall on their way out,
+   so they carry a soft dark with them. It ends with the act, where the dark of the next one begins. */
+@media (min-width: 761px) {
+  .run-part + .run-part .words { position: relative }
+  .run-part + .run-part .words::before {
+    content: ''; position: absolute; z-index: -1; inset: -70px -140px calc(-1 * var(--foot)) calc(-1 * var(--gutter)); background: rgb(0 0 0 / 0.74);
+    mask: linear-gradient(to left, transparent, #000 180px), linear-gradient(to bottom, transparent, #000 70px); mask-composite: intersect;
+  }
+}
+@media (min-width: 1181px) {
+  .run-part + .run-part .words::before { right: auto; width: calc(var(--gutter) + 46rem) }
+}
+
+/* A phone on its side: the words take more than half of the window, so they bring their own dark. */
+@media (min-width: 761px) and (max-height: 520px) {
+  .run-pane { --foot: 20px }
+  .ramp .act-stick::before { height: 58% }
+  .run .words { position: relative }
+  .run .words::before {
+    content: ''; position: absolute; z-index: -1; inset: calc(-8px - var(--bar)) -140px -70px calc(-1 * var(--gutter)); background: rgb(0 0 0 / 0.84);
+    mask: linear-gradient(to left, transparent, #000 180px), linear-gradient(to top, transparent, #000 70px); mask-composite: intersect;
+  }
+  .run-part + .run-part .words::before { inset-block: -70px calc(-1 * var(--foot)); mask-image: linear-gradient(to left, transparent, #000 180px), linear-gradient(to bottom, transparent, #000 70px) }
+}
+
+@media (max-width: 760px) {
+  .run-pane { padding: calc(var(--bar) + clamp(20px, 5vh, 42px)) 20px 28px }
+  .run .words .heading { font-size: min(2.6rem, 10.6vw) }
+  /* The picture falls dark behind the words, and the dark leaves the window with them. */
+  .run .words { position: relative }
+  .run .words::before {
+    content: ''; position: absolute; z-index: -1; inset: calc(-20px - var(--bar)) -20px -90px;
+    background: linear-gradient(to top, rgb(0 0 0 / 0), rgb(0 0 0 / 0.88) 90px);
+  }
+  .run-part + .run-part .words::before { inset: -90px -20px -28px; background: linear-gradient(to bottom, rgb(0 0 0 / 0), rgb(0 0 0 / 0.88) 90px) }
+
+  /* Time and truth above, the three sources below. */
+  .ramp .act-stick::before { height: 250px }
+  .ramp .readouts { left: 20px; right: 20px; bottom: 26px; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 14px 12px }
+  .ramp .readouts .truth { grid-column: 2 / -1 }
+  .ramp .readouts dt { gap: 5px; font-size: 0.88rem; white-space: nowrap }
+  .ramp .readouts svg { height: 17px }
+  .ramp .readouts dd { min-width: 0; font-size: 1.6rem }
+  .scores { justify-content: space-between; gap: 14px 12px }
+  .scores dt { font-size: 0.92rem }
+  .run-pane.end { flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 18px }
+  .run-pane.end .words { flex: none }
+}
+/* On narrow phones the marks go, so that every label keeps to one line. The colours still match the cones. */
+@media (max-width: 389px) {
+  .ramp .readouts svg { display: none }
+  .ramp .readouts dt, .scores dt { font-size: 0.86rem }
+  .ramp .readouts dd { font-size: 1.45rem }
+}
+
+/* One composed picture: with reduced motion, without WebGL and without scripts the beat has its normal height. */
+@media (prefers-reduced-motion: reduce) {
+  .run-part, .run-part + .run-part { height: auto; margin-top: 0 }
+  .run-pane { position: relative }
+  .ramp .act-stick { position: absolute; inset: 0 0 auto; margin: 0 }
+  /* The readouts scroll with the page here, so the dark behind them ends softly on both sides. */
+  .ramp .act-stick::before { inset: auto 0 -90px; height: calc(34% + 90px); background: linear-gradient(to top, rgb(0 0 0 / 0), rgb(0 0 0 / 0.84) 120px, rgb(0 0 0 / 0.66) 55%, rgb(0 0 0 / 0)) }
+}
+/* The still does not move with the page, so the first words pass over the bright wall on their way out. */
+@media (prefers-reduced-motion: reduce) and (min-width: 761px) {
+  .run .words { position: relative }
+  .run-part:first-child .words::before {
+    content: ''; position: absolute; z-index: -1; inset: calc(-28px - var(--bar)) -140px -70px calc(-1 * var(--gutter)); background: rgb(0 0 0 / 0.72);
+    mask: linear-gradient(to left, transparent, #000 180px), linear-gradient(to top, transparent, #000 70px); mask-composite: intersect;
+  }
+}
+/* On a phone the graph stands in the lower half of the still, so both groups of words go above it. */
+@media (prefers-reduced-motion: reduce) and (max-width: 760px) {
+  .run-pane.end { justify-content: flex-start }
+}
+@media (scripting: none) {
+  .run-part, .run-part + .run-part { height: auto; margin-top: 0 }
+  .run-pane { position: relative }
+  .run-pane.end { padding-bottom: 240px }
+}
+html.no-stage .run-part { height: auto; margin-top: 0 }
+html.no-stage .run-pane { position: relative }
+html.no-stage .ramp .act-stick { display: none }

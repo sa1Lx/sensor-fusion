@@ -1,0 +1,13 @@
+---
+// A still of one set, for browsers without WebGL or without scripts. It is not fetched otherwise.
+// `npm run assets` makes the files from the live sets.
+interface Props { name: string }
+const { name } = Astro.props
+const files = import.meta.glob<{ default: string }>('../../assets/stills/*.webp', { eager: true, query: '?url' })
+const find = (suffix: string) => files[`../../assets/stills/${name}${suffix}.webp`]?.default
+const wide = find(''), tall = find('-tall') ?? wide
+---
+{wide && (
+  <img class="still" data-wide={wide} data-tall={tall} alt="" hidden />
+  <noscript><picture><source media="(max-width: 760px), (max-aspect-ratio: 1/1)" srcset={tall} /><img class="still" src={wide} alt="" loading="lazy" /></picture></noscript>
+)}

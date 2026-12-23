@@ -1,0 +1,95 @@
+/* The noise act: words first, then the experiment. Each part stays at the foot of
+   the window for a while, so that the picture beside it can be read. */
+
+.signal .beat { display: block; min-height: 0; padding: 0; scroll-margin-top: calc(-20px - var(--bar)) }
+.wall-part { height: 125vh; height: 125svh }
+.wall-part + .wall-part { height: 150vh; height: 150svh }
+.wall-pane {
+  position: sticky; top: 0; min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 20px;
+  padding: calc(var(--bar) + 28px) var(--gutter) clamp(40px, 8vh, 92px);
+}
+.signal .words { position: relative; width: 31rem }
+
+/* Four flat caps side by side. One of them is down. */
+.caps { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0 }
+.caps legend { padding: 0; margin-bottom: 10px; font-size: 1.12rem; font-weight: 700; color: var(--fg) }
+.caps label { position: relative; flex: 1; max-width: 5.4rem }
+.caps input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer }
+.caps b { display: grid; place-items: center; height: 52px; background: var(--raised); color: var(--fg); font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums }
+.caps label:hover b { background: var(--border) }
+.caps input:checked + b { background: var(--paint); color: var(--on-paint) }
+.caps input:focus-visible + b { outline: 3px solid var(--yellow); outline-offset: 3px }
+.caps > span { margin-left: 6px; color: var(--copy); font-weight: 600 }
+.signal .readouts { margin-top: 22px; flex-wrap: nowrap; justify-content: space-between; gap: 0 16px }
+.signal .readouts > div { min-width: 0 }
+.signal .readouts dd { font-size: 1.75rem }
+.signal .readouts dt { white-space: nowrap }
+/* The experiment answers without the picture, but not without scripts. */
+@media (scripting: none) {
+  .caps { display: none }
+  .signal .readouts { margin-top: 0 }
+}
+
+/* Readings beside the staff. They follow the picture. */
+.gauge { position: fixed; inset: 0; z-index: 0; overflow: hidden; visibility: hidden }
+html.live .act.on > .gauge { visibility: visible }
+.gauge p {
+  position: absolute; left: 0; top: 0; padding: 1px 8px 2px; background: #000000d1;
+  font-weight: 600; font-size: 1rem; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--fg);
+  opacity: 0; transition: opacity var(--base) var(--ease); will-change: transform;
+}
+.gauge .on { opacity: 1 }
+.gauge .imu { color: var(--blue) }
+
+/* A still cannot move its wall out of the way of the words, so they bring their own dark ground. */
+@media (min-aspect-ratio: 1001/1000) {
+  html:not(.live) .signal .words::before {
+    content: ''; position: absolute; z-index: -1; inset: -60px calc(-1 * var(--gutter)) -60px -90px;
+    background: linear-gradient(90deg, #0000, #000d 90px); mask-image: linear-gradient(#0000, #000 60px calc(100% - 60px), #0000);
+  }
+}
+
+/* Upright windows. The picture has the upper half to itself first. Then the words come up to
+   the foot of the window and stay there, on a dark ground that travels with them. */
+@media (max-aspect-ratio: 1/1) {
+  .wall-part, .wall-part + .wall-part { height: auto; min-height: 175vh; min-height: 175svh; padding: 55vh var(--gutter) 0; padding-top: 55svh; display: flex; flex-direction: column }
+  .wall-pane { display: contents }
+  .signal .words { width: 100%; max-width: none; margin-top: auto; position: sticky; bottom: clamp(24px, 6vh, 72px) }
+  .signal .words > * { max-width: 31rem }
+  .signal .words::before {
+    content: ''; position: absolute; z-index: -1; inset: -90px calc(-1 * var(--gutter)) -130px; max-width: none;
+    background: linear-gradient(#0000, #000c 90px calc(100% - 110px), #0000);
+  }
+  .signal .wall-note { position: relative; bottom: 0; margin-top: 20px; padding-bottom: 32px }
+  .signal .wall-note::before { inset-block: -20px -60px; background: linear-gradient(#0000, #000c 50px calc(100% - 60px), #0000) }
+}
+@media (max-width: 760px) {
+  .signal .desk { padding: 14px 16px 16px }
+  .caps b { height: 48px }
+  .caps legend { font-size: 1.05rem; margin-bottom: 8px }
+  .signal .readouts { margin-top: 16px }
+  .signal .readouts dd { font-size: 1.35rem }
+  .signal .readouts dt { font-size: 0.92rem }
+  .gauge p { font-size: 0.92rem; padding-inline: 5px }
+}
+/* A very small window cannot hold the words, the desk and the picture at once. The words go first. */
+@media (max-aspect-ratio: 1/1) and (max-height: 600px) {
+  .signal .desk { margin-top: 48vh; margin-top: 48svh }
+  .signal .words:has(.desk)::before { display: none }
+  .signal .words:has(.desk) > p { position: relative }
+  .signal .words:has(.desk) > p::before {
+    content: ''; position: absolute; z-index: -1; inset: -70px calc(-1 * var(--gutter));
+    background: linear-gradient(#0000, #000c 60px calc(100% - 60px), #0000);
+  }
+  .signal .wall-note::before { inset-block: -80px -60px; background: linear-gradient(#0000, #000c 60px calc(100% - 60px), #0000) }
+}
+@media (max-width: 380px) {
+  /* No room for the unit beside the caps. */
+  .caps > span { display: none }
+  .caps legend { font-size: 1rem }
+  .caps legend::after { content: ' this many samples' }
+  .signal .readouts { flex-direction: column; gap: 4px }
+  .signal .readouts > div { display: flex; justify-content: space-between; align-items: baseline }
+  .signal .readouts dd { margin: 0; font-size: 1.2rem }
+}

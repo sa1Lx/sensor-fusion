@@ -1,0 +1,118 @@
+/* The last act: the list of planned sensors beside the car, and the flags that follow the car.
+   A filled square is a lit spot, here and on the car. */
+
+.sensor-map .beat { margin: 0 }
+.sensor-map figure.beat {
+  display: grid; align-items: end; gap: 26px clamp(24px, 4vw, 64px);
+  grid-template: 1fr auto / minmax(0, 29rem) minmax(0, 1fr);
+}
+.sensor-map .words { grid-area: 1 / 1; position: relative; z-index: 2; max-width: none }
+.sensor-map figcaption { grid-area: 2 / 1; position: relative; z-index: 2; max-width: 27rem; font-size: 0.98rem; line-height: 1.5; color: var(--muted) }
+/* The camera in src/scenes/home/map.ts counts on this height. */
+.sensor-map .car-end { min-height: 150vh; min-height: 150svh }
+
+/* The squares of the list, of the flags and of the X-ray switch. */
+.sensor-map { --spot: var(--paint) }
+.sensor-map .yellow { --spot: var(--yellow-light) }
+.sensor-map .blue { --spot: var(--blue-light) }
+.sensor-map i { display: block; flex: none; width: 22px; height: 22px; background: var(--spot); transition: background-color var(--base) var(--ease), box-shadow var(--base) var(--ease) }
+
+.sensors { list-style: none; margin: 0; padding: 0 }
+.sensor-map .sensors a[data-sensor] {
+  display: flex; align-items: center; gap: 18px; width: fit-content; min-height: 50px;
+  font: 600 clamp(1.5rem, 2.15vw, 2.05rem)/1.12 var(--font-sans); text-decoration: none;
+  transition: color var(--base) var(--ease);
+}
+.sensor-map .sensors p { margin: 0 0 14px 40px; font-size: 1.05rem }
+.sensor-map.chosen .sensors li:not(.on) a[data-sensor]:not(:hover) { color: var(--faint) }
+.sensor-map.chosen li:not(.on) i { background: #000; box-shadow: inset 0 0 0 2px var(--border-strong) }
+.sensors a:focus-visible { outline-offset: 2px }
+
+/* One place for words under the list, high enough for the longest sentence, so nothing moves. */
+.car-say { min-height: 8.6rem }
+.car-panel a { display: inline-block; margin-top: 10px; font-weight: 600 }
+
+/* Up close the light can reach the words. It is held back from their side of the picture. */
+.sensor-map figure.beat::before {
+  content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity var(--slow) var(--ease);
+  background: linear-gradient(90deg, #000 calc(var(--gutter) + 20rem), #0000 calc(var(--gutter) + 38rem));
+}
+.sensor-map.chosen.on figure.beat::before { opacity: 0.86 }
+
+/* A flag on a stem over each sensor. src/scripts/home/map.ts moves them and sets the length of the stem.
+   Clipped and not just hidden: a layer that can scroll would jump when a flag outside the window gets the focus. */
+.car-labels { position: fixed; inset: 0; z-index: 1; overflow: clip }
+.sensor-map:not(.on.ready) .car-labels { visibility: hidden }
+.act .car-labels, .act .car-labels:hover { pointer-events: none }
+.car-spot { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; will-change: transform }
+.car-spot i { position: absolute; left: 14px; top: 14px; width: 16px; height: 16px; transition: transform var(--base) var(--ease) }
+.car-spot:hover i { transform: scale(1.25) }
+.car-spot::before { content: ''; position: absolute; left: 21px; top: 30px; width: 2px; height: max(0px, calc(var(--stem, 38px) - 8px)); background: var(--spot) }
+/* The dark plate keeps the name legible over bright metal. */
+.car-spot span { position: absolute; left: 30px; top: 10px; padding: 0 8px; background: #000c; color: var(--fg); font: 600 1rem/24px var(--font-sans); white-space: nowrap }
+
+.car-tools { grid-area: 2 / 2; justify-self: end; position: relative; z-index: 2; display: flex; gap: 10px }
+.car-tools button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 20px; background: var(--panel); color: var(--fg); font-weight: 600 }
+.car-tools button:hover { background: var(--raised) }
+.car-tools i { width: 26px; height: 26px; margin-left: -6px; background: #000; box-shadow: inset 0 0 0 2px var(--border-strong) }
+.car-tools [aria-pressed=true] i { background: var(--paint); box-shadow: none }
+
+/* Without the stage the sentences stand in the list, and a drawing of the car stands beside it:
+   dark, with its four places lit. */
+html.live .sensors p, html.live .drawing { display: none }
+html:not(.live) .sensor-map :is(.car-say, .car-tools, .car-labels, .handle, .car-end) { display: none }
+
+.drawing { grid-area: 1 / 2; align-self: center; position: relative; min-width: 0; aspect-ratio: 640 / 400 }
+.drawing img, .drawing-car { position: absolute; left: 0; top: 12.5%; width: 100%; height: 75%; filter: grayscale(1) brightness(0.42) contrast(1.15) }
+.drawing-car {
+  background: url('../../assets/vehicle.svg') 0 0 / 100% 100%; filter: grayscale(1) brightness(1.8); z-index: 1;
+  mask:
+    radial-gradient(ellipse 13% 28% at 23.1% 81.3%, #000 45%, #0000),
+    radial-gradient(ellipse 13% 28% at 23% 27.7%, #000 45%, #0000),
+    radial-gradient(ellipse 13% 28% at 41.7% 50%, #000 45%, #0000),
+    radial-gradient(ellipse 13% 28% at 84.5% 64.3%, #000 45%, #0000);
+}
+.drawing svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2 }
+.drawing a { pointer-events: auto }
+.drawing path { fill: none; stroke: var(--spot); stroke-width: 1.5 }
+.drawing rect { fill: var(--spot); stroke: #000; stroke-width: 5; paint-order: stroke }
+.drawing text { fill: var(--fg); font: 600 16px/1 var(--font-sans) }
+.drawing a:hover text { text-decoration: underline }
+
+/* A narrow or upright window: one column. The car has the upper half of the window and the words the
+   lower. Without the stage the list, the drawing and the caption follow each other. */
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .sensor-map figure.beat { grid-template: auto auto auto / minmax(0, 1fr); align-content: end; gap: 18px }
+  .sensor-map .words { grid-area: 1 / 1 }
+  .drawing { grid-area: 2 / 1; width: 100%; margin-block: 14px }
+  .sensor-map figcaption { grid-area: 3 / 1 }
+
+  html.live .sensor-map figure.beat { grid-template-rows: minmax(45vh, 1fr) auto auto; grid-template-rows: minmax(45svh, 1fr) auto auto; padding-top: 0 }
+  html.live .sensor-map .words { grid-area: 2 / 1 }
+  .car-tools { grid-area: 1 / 1; align-self: end }
+  /* Before the ending the words and the caption rise over the car, on a dark ground of their own. */
+  html.live .sensor-map .words::before {
+    content: ''; position: absolute; z-index: -1; inset: -40px calc(-1 * var(--gutter)) -160px;
+    background: linear-gradient(#0000, #000000c8 40px calc(100% - 50px), #0000);
+  }
+  .sensor-map figure.beat::before { background: linear-gradient(#0000 34%, #000 47%) }
+  .sensor-map.chosen.on figure.beat::before { opacity: 1 }
+}
+@media (max-width: 760px) {
+  html.live .sensor-map .words::before { inset-inline: -20px }
+  .sensor-map .heading { font-size: 2.5rem }
+  .sensor-map .sensors a[data-sensor] { min-height: 44px; gap: 14px; font-size: 1.32rem }
+  .sensor-map .sensors i { width: 18px; height: 18px }
+  .sensor-map .sensors p { margin-left: 32px }
+  .car-say { min-height: 9.4rem }
+  .car-tools { gap: 8px }
+  .car-tools button { min-height: 44px; padding: 0 14px; gap: 10px }
+  .car-tools i { width: 20px; height: 20px; margin-left: -2px }
+  .car-spot span { display: none }
+  /* The names are in the list. Here the car has the whole width and only the marks stay. */
+  .drawing { aspect-ratio: 640 / 300; overflow: hidden }
+  .drawing img, .drawing-car { top: 0; height: 100% }
+  .drawing svg { inset: -16.667% 0 auto; height: 133.333% }
+  .drawing rect { transform: scale(1.8); transform-box: fill-box; transform-origin: center }
+  .drawing :is(path, text) { display: none }
+}

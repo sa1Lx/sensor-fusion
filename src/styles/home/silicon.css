@@ -1,0 +1,52 @@
+/* The first window of the act belongs to the picture, for the flight along the comb. The words have the second,
+   and a link to the act lands on them. */
+.silicon .beat { min-height: 200vh; min-height: 200svh; padding-top: 100vh; padding-top: 100svh; scroll-margin-top: calc(-100vh - 20px - var(--bar)); scroll-margin-top: calc(-100svh - 20px - var(--bar)) }
+/* Without the flight there is one window for both. Where the words fill it, the picture keeps the top third to itself. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .silicon .beat { min-height: 100vh; min-height: 100svh; padding-top: 36vh; padding-top: 36svh; scroll-margin-top: calc(-20px - var(--bar)) }
+}
+html.no-stage .silicon .beat { min-height: 100vh; min-height: 100svh; padding-top: 36vh; padding-top: 36svh; scroll-margin-top: calc(-20px - var(--bar)) }
+
+/* Words on the left and the desk on the right, with the picture between and above them.
+   The heading fits on one line, so that it stays below the springs. */
+.mass { position: relative; flex: 1; display: grid; grid-template-columns: minmax(0, 36rem) 21rem; justify-content: space-between; gap: 20px clamp(32px, 6vw, 96px) }
+.mass .words { max-width: none; grid-column: 1 }
+.push { grid-area: 1 / 2 / 3 / 3; align-self: end }
+.push label { display: block; font-size: 1.12rem; font-weight: 700 }
+.push input { margin: 6px 0 14px }
+.push b { font-weight: inherit }
+.push :is(dt, small) { color: var(--copy) !important }
+/* Nothing to push without the picture. */
+html:not(.live) .push { visibility: hidden }
+
+/* The words bring their own dark ground. It moves with them, so the picture steps back wherever they pass
+   over it, and they read as well halfway through the scroll as at rest. */
+.mass::before {
+  --foot: 90px;
+  content: ''; position: absolute; z-index: -1; inset: -90px auto calc(-1 * var(--foot)) calc(-1 * var(--gutter)); width: calc(36rem + var(--gutter) + 110px);
+  background: linear-gradient(#0000, #0002 20px, #0008 52px, #000000d9 88px calc(100% - var(--foot)), #0000);
+  mask-image: linear-gradient(90deg, #000 calc(100% - 100px), #0000);
+}
+
+/* One column, with the ground across the whole window. */
+@media (max-width: 960px) {
+  .mass { grid-template-columns: minmax(0, 36rem) }
+  .push { grid-area: auto }
+  .mass::before {
+    --foot: 200px;
+    top: -72px; right: calc(-1 * var(--gutter)); width: auto; mask-image: none;
+    background: linear-gradient(#0000, #0002 16px, #0007 36px, #000c 54px, #000000ed 70px calc(100% - var(--foot)), #0000);
+  }
+}
+@media (max-width: 760px) {
+  .mass { gap: 16px }
+  .mass::before { inset-inline: -20px }
+  .push { padding: 12px 16px }
+  .push label { font-size: 1.05rem; line-height: 1.3 }
+  .push input { height: 36px; margin: 2px 0 }
+  .push .readouts > div { flex: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px }
+  .push dd { margin: 0; font-size: 1.3rem }
+  /* Room for two digits, so that the label beside it never wraps differently. */
+  .push b { display: inline-block; min-width: 2.1ch; text-align: right }
+  .push dd small { font-size: 0.98rem }
+}
