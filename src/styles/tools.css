@@ -1,0 +1,151 @@
+/* Lesson tools: checklists, answers and the small experiments inside the text.
+   A tool is one solid tone. Its picture is black in both themes, because that is where the lamps are. */
+
+/* A script writes a value and its unit as one string. This face covers only small letters and signs and
+   draws them at a little over half size, so the figure stays large and the unit steps back. */
+@font-face {
+  font-family: 'Units';
+  src: url('@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800; font-display: swap; size-adjust: 58%;
+  unicode-range: U+20, U+25, U+28-29, U+2F, U+61-7A, U+B2;
+}
+
+/* ---------- Checklists ---------- */
+
+.lesson-body > ul:has(> .check) { max-width: 46rem }
+article ul:has(> .check) { display: grid; gap: 3px; margin: 1.6rem 0 2.6rem; padding: 0; list-style: none }
+article li.check { margin: 0; padding: 0; list-style: none }
+.check label {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 20px;
+  min-height: 68px; padding: 16px 22px 16px 18px; background: var(--panel);
+  font-size: 1.125rem; font-weight: 600; line-height: 1.35; color: var(--fg);
+}
+.check label:hover { background: var(--hover) }
+.check input { width: 34px; height: 34px }
+.check input::after { width: 18px; height: 10px; margin-top: -6px; border-width: 0 0 4px 4px }
+/* A finished line goes back into the floor. */
+.check label:has(:checked) { background: none; font-weight: 400; color: var(--muted) }
+.check label:has(:checked):hover { background: var(--panel) }
+
+/* ---------- Answers ---------- */
+
+.answer { --sign: 22px; --gap: 20px }
+.lesson-body > .answer { max-width: 46rem }
+.answer > summary {
+  display: grid; grid-template-columns: var(--sign) minmax(0, 1fr); gap: var(--gap);
+  padding: 17px 0; list-style: none; font-weight: 700; font-size: 1.375rem; line-height: 1.32; color: var(--fg); text-wrap: pretty;
+}
+.answer > summary::-webkit-details-marker { display: none }
+/* Two bars make a plus. The upright one goes away when the answer is open. */
+.answer > summary::before {
+  content: ''; width: var(--sign); height: var(--sign); margin-top: 0.2em;
+  background: linear-gradient(currentColor 0 0) center / 100% 5px no-repeat, linear-gradient(currentColor 0 0) center / 5px 100% no-repeat;
+  transition: background-size var(--base) var(--ease);
+}
+.answer[open] > summary::before { background-size: 100% 5px, 5px 0% }
+.answer > summary:hover { text-decoration: underline 3px; text-underline-offset: 6px; text-decoration-color: var(--border-strong) }
+.answer > p { margin: 0 0 22px calc(var(--sign) + var(--gap)); padding: 22px 26px 24px; background: var(--panel); font-size: 1.125rem; line-height: 1.6; color: var(--copy) }
+
+/* ---------- Faders and keys of a desk ---------- */
+
+/* A deep slot, a wide cap and the level behind the cap in the colour of its lamp. The cap and the level
+   are one painted strip on the thumb, cut to shape, because only Firefox has an element for the level. */
+:is(.weights, .param, .time, .controls) input {
+  --cap: var(--paint); --line: var(--on-paint); --slot: #000; --level: #0000;
+  --reach: 100vw; height: 44px; overflow: hidden;
+}
+:root.light :is(.weights, .param, .controls) input { --slot: var(--border-strong) }
+:is(.weights, .param, .time, .controls) input::-webkit-slider-runnable-track { height: 40px; background: linear-gradient(var(--slot) 0 0) center / 100% 8px no-repeat }
+:is(.weights, .param, .time, .controls) input::-webkit-slider-thumb {
+  width: 22px; height: 40px; margin: 0; background: none;
+  border: 0 solid; border-image: linear-gradient(to left, var(--cap) 9px, var(--line) 9px 13px, var(--cap) 13px 22.5px, var(--level) 22.5px) 0 fill / 0 / 0 0 0 var(--reach);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 calc(50% + 4px), calc(-1 * var(--reach)) calc(50% + 4px), calc(-1 * var(--reach)) calc(50% - 4px), 0 calc(50% - 4px));
+}
+:is(.weights, .param, .time, .controls) input:hover::-webkit-slider-thumb { transform: none }
+:is(.weights, .param, .time, .controls) input::-moz-range-track { height: 8px; background: var(--slot) }
+:is(.weights, .param, .time, .controls) input::-moz-range-progress { height: 8px; background: var(--level) }
+:is(.weights, .param, .time, .controls) input::-moz-range-thumb { width: 22px; height: 40px; background: linear-gradient(90deg, var(--cap) 9px, var(--line) 9px 13px, var(--cap) 13px) }
+/* The cap is cut to shape, which would cut its outline as well. The whole fader gets it instead. */
+:is(.weights, .param, .time, .controls) input:focus-visible { outline: 3px solid var(--yellow); outline-offset: 4px }
+:is(.weights, .param, .time, .controls) input:focus-visible::-webkit-slider-thumb { outline: none }
+:is(.weights, .param, .time, .controls) input:focus-visible::-moz-range-thumb { outline: none }
+
+.scenario button, #drift-demo button {
+  min-height: 52px; padding: 0 26px; background: var(--raised); color: var(--fg); font-weight: 700; font-size: 1.0625rem;
+}
+:is(.scenario, #drift-demo) button:hover { background: var(--hover) }
+:is(.scenario, #drift-demo) button:active { background: var(--paint); color: var(--on-paint) }
+
+/* ---------- Two readings, one estimate ---------- */
+
+@property --position { syntax: '<percentage>'; inherits: true; initial-value: 20% }
+
+.weights { display: grid; grid-template-columns: 1fr auto; align-items: baseline; margin: 2.4rem 0 3rem; padding-top: 28px }
+.weights :is(label, output, input, #shares) { margin-inline: 30px }
+.weights label { font-weight: 700; font-size: 1.1875rem; color: var(--fg) }
+.weights output { font: 700 2rem/0.8 Units, var(--font-sans); font-variant-numeric: tabular-nums; color: var(--fg) }
+.weights input { grid-column: 1 / -1; width: calc(100% - 60px); margin-block: 12px 24px; --level: var(--yellow-light) }
+
+/* The bar is a mixture. At the end of A it is all blue, at the end of B all yellow. The estimate cuts
+   through it where the two colours stand in the ratio of the weights. */
+.weights .scale {
+  --bar: 136px;
+  grid-column: 1 / -1; position: relative; display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+  padding-top: calc(var(--bar) + 20px); border: solid #000; border-width: 128px 40px 30px; background: #000;
+  font-weight: 700; font-size: 1.1875rem; line-height: 1.3; font-variant-numeric: tabular-nums;
+  transition: --position 180ms var(--ease);
+}
+.weights .scale::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: var(--bar);
+  background: linear-gradient(to top right, var(--blue-light) calc(50% - 0.6px), var(--yellow-light) calc(50% + 0.6px));
+}
+.weights .scale::after {
+  content: ''; position: absolute; top: -32px; left: var(--position); translate: -50% 0;
+  width: 8px; height: calc(var(--bar) + 46px); background: #e3131b; box-shadow: 0 0 0 4px #000;
+}
+.weights .scale span { color: #7fabff }
+.weights .scale span:last-child { color: var(--yellow-light) }
+#estimate {
+  position: absolute; z-index: 1; bottom: calc(100% + 28px); left: var(--position); transform: translateX(calc(var(--position) * -1));
+  padding: 19px 20px 18px; background: #e3131b; color: #fff; white-space: nowrap;
+  font: 800 2.6rem/0.8 Units, var(--font-sans); font-variant-numeric: tabular-nums;
+}
+#shares { grid-column: 1 / -1; padding: 22px 0 26px; font-weight: 600; font-size: 1.1875rem; line-height: 1.3; font-variant-numeric: tabular-nums; color: var(--fg) }
+
+@container page (max-width: 47rem) {
+  .answer { --gap: 16px }
+  .answer > summary { font-size: 1.25rem }
+  .answer > p { margin-left: 0; padding: 18px 20px 20px }
+  .check label { gap: 16px; padding: 14px 16px 14px 14px }
+
+  .weights { grid-template-columns: 1fr; gap: 14px; padding-top: 22px }
+  .weights :is(label, output, input, #shares) { margin-inline: 18px }
+  .weights input { width: calc(100% - 36px); margin-block: 0 8px }
+  .weights .scale { --bar: 104px; border-width: 112px 18px 22px; font-size: 1.0625rem }
+  #estimate { padding: 16px 15px 15px; font-size: 2.1rem }
+  #shares { padding: 8px 0 22px; font-size: 1.0625rem }
+}
+
+/* ---------- Paper ---------- */
+
+/* Nobody can move a fader, press a key or open an answer on paper. The values stay, in ink. */
+@media print {
+  :is(.weights, .param, .time, .controls) input, :is(.scenario, #drift-demo) button { display: none }
+
+  .check label { min-height: 0; padding: 5px 0; gap: 14px }
+  .check input { width: 20px; height: 20px }
+
+  .answer { margin-block: 0 1.5rem }
+  .answer:not(.references) { break-inside: avoid }
+  .answer > summary { display: block; padding: 0 0 3px; font-size: 1.1875rem; break-after: avoid }
+  .answer > summary::before { content: none }
+  .answer > p { margin: 0; padding: 0 }
+
+  .weights { margin: 1.6rem 0 2rem; padding: 0; break-inside: avoid }
+  .weights :is(label, output, #shares) { margin-inline: 0 }
+  .weights .scale { --bar: 84px; border-width: 92px 0 8px; border-color: #fff; background: none; print-color-adjust: exact }
+  .weights .scale::after { box-shadow: 0 0 0 4px #fff }
+  .weights .scale span { color: var(--blue) }
+  .weights .scale span:last-child { color: var(--yellow) }
+  #shares { padding-bottom: 0 }
+}

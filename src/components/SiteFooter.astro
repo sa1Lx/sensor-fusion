@@ -4,8 +4,10 @@ import { site } from '../config/site.ts'
 import type { LessonEntry } from '../lessons/index.ts'
 interface Props { root: string; lessons: LessonEntry[] }
 const { root, lessons } = Astro.props
+// Only the homepage links to itself with "./". Its footer stays on the black of the stage in both themes.
+const home = root === './'
 ---
-<footer class="site-footer">
+<footer class:list={['site-footer', { 'always-dark': home }]}>
   <a class="foot-brand" href={root}><BrandMark />{site.name}</a>
   <nav aria-label="Footer">
     <a href={root}>Overview</a>

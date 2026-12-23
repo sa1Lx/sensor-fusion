@@ -8,6 +8,7 @@ import { getLessons } from '../lessons/index.ts'
 const lessons = await getLessons()
 ---
 <Page title="Page not found" description="Nothing is published at this address." path="404.html" root={href()} noindex>
+  <div class="lost" aria-hidden="true">404</div>
   <div class="lead"><p>Nothing is published at this address. The link may be out of date, or the address may have a typing error.</p></div>
   <p class="page-hint">Search the notes from the top bar, or start from one of these.</p>
   <nav class="pages" aria-label="Lessons">
@@ -17,3 +18,21 @@ const lessons = await getLessons()
     ))}
   </nav>
 </Page>
+<style>
+  /* The number stands beside a narrow column and runs off the right edge. In a small window it comes first. */
+  .lost {
+    margin: 6px 0 44px -0.02em; order: -1; max-width: none;
+    font: 900 min(58cqi, 44svh)/0.74 var(--font-display); color: var(--paint); white-space: nowrap;
+    text-shadow: -0.035em 0.035em 0 var(--blue-light), 0.035em 0.035em 0 var(--yellow-light);
+  }
+  @media (min-width: 961px) {
+    :global(.page:has(> .lost)) { position: relative }
+    :global(.page:has(> .lost) > *) { max-width: 28rem }
+    :global(.page:has(> .lost) > h1) { max-width: 4.2em }
+    :global(.page) > .lost {
+      --edge: max(var(--gutter), (100cqi - var(--wide)) / 2);
+      position: absolute; z-index: -1; right: -0.25em; top: 50%; translate: 0 -50%; margin: 0; max-width: none;
+      font-size: min(62svh, (100cqi - var(--edge) - 30.5rem) / 1.25);
+    }
+  }
+</style>

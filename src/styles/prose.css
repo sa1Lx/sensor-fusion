@@ -1,263 +1,261 @@
-/* Lesson pages. A quiet reading column: one measure, one rhythm, no motion. */
+/* Lesson pages and plain pages. A lesson opens and ends on a black stage. Between the two everything hangs
+   from one left edge: a narrow column for text, and room to its right for tables, figures and tools. */
 
-.lesson-main {
-  margin-left: var(--sidebar);
-  padding: calc(var(--bar) + clamp(36px, 6vh, 72px)) var(--gutter) 0;
-  transition: margin-left var(--base) var(--ease);
-}
-.lesson-body { position: relative; max-width: var(--measure); margin: 0 auto }
-article {
-  max-width: var(--measure); margin: 0 auto;
-  font-size: 17px; line-height: 1.72; color: var(--copy);
-  overflow-wrap: break-word;
-}
+.lesson-main, .page-main { --measure: 37.5rem; container: page / inline-size }
+/* The height of both stages. In a big window they grow with its width, up to 84% of the screen. */
+.lesson-main { --stage: clamp(min(34rem, max(28rem, 100svh - var(--bar))), 84svh, max(820px, 54cqi)); margin-left: var(--sidebar); padding-top: var(--bar) }
 
-/* Opening: a dimension line carries the day and its length, then title, lead and figure. */
-.lesson-meta {
-  display: flex; align-items: center; gap: 14px; margin-bottom: 26px;
-  font: 500 13px/1 var(--font-mono); color: var(--muted);
-}
-.lesson-meta .day { color: var(--red) }
-.lesson-meta .rule { flex: 1; height: 9px; border: solid var(--border-strong); border-width: 0 1px; background: linear-gradient(var(--border-strong), var(--border-strong)) center / 100% 1px no-repeat }
-article h1 {
-  font-family: var(--font-display); font-stretch: 114%; font-weight: 600;
-  font-size: clamp(2.2rem, 1.3rem + 3.4vw, 3.55rem); line-height: 1.02; letter-spacing: -0.03em;
-  margin: 0 0 22px;
-}
-article .lead p {
-  font-size: clamp(1.14rem, 1.05rem + 0.4vw, 1.32rem); line-height: 1.5; color: var(--fg);
-  max-width: 36em; margin: 0;
-}
-.lesson-figure { margin: 40px 0 8px }
-.lesson-figure svg { display: block; width: 100%; height: auto }
+article { font-size: 1.1875rem; line-height: 1.65; color: var(--copy); overflow-wrap: break-word }
+article h1, .next strong { font: 850 clamp(3rem, min(7.7cqi, 11.5svh), 6.6rem)/0.88 var(--font-display); text-wrap: pretty }
+/* Lines this close can touch: the tail of a g lands on the letters below. On a plain ground every line
+   carries a rim in the colour of the ground and cuts itself free from the line above. */
+article h2, .page :is(h1, strong) { -webkit-text-stroke: 0.09em var(--ground, var(--bg)); paint-order: stroke fill }
 
-/* A lesson whose figure has a 3D scene opens with a stage. The box is fixed from
-   the first paint, so nothing moves when the scene arrives. It holds the plain
-   figure until then, and for good in a browser without WebGL. */
-.lesson-figure.staged .lesson-stage {
-  position: relative; display: grid; place-items: center; overflow: hidden;
-  aspect-ratio: 16 / 10; background: var(--bg);
-  border: 1px solid var(--border); border-radius: var(--radius-lg);
-}
-.lesson-figure.staged .lesson-stage > .fig {
-  box-sizing: border-box; width: 100%; height: 100%; padding: 4% 5%;
-  transition: opacity 0.5s var(--ease), visibility 0s linear 0.5s;
-}
-.lesson-figure.has-scene .lesson-stage > .fig { opacity: 0; visibility: hidden }
-.lesson-scene { position: absolute; inset: 0 }
-.lesson-scene[hidden] { display: none }
-@media (min-width: 1180px) {
-  /* The stage is wider than the reading column and stays centred on it. */
-  .lesson-figure.staged {
-    --stage: min(1080px, 100vw - var(--sidebar) - 2 * var(--gutter));
-    width: var(--stage); margin-inline: calc((100% - var(--stage)) / 2);
-  }
-  .lesson-figure.staged figcaption { max-width: var(--measure); margin-inline: auto }
-}
-@media (max-width: 640px) {
-  .lesson-figure.staged .lesson-stage { aspect-ratio: 1 / 1 }
-}
-@media print {
-  .lesson-scene { display: none }
-  .lesson-figure.has-scene .lesson-stage > .fig { opacity: 1; visibility: visible }
-}
-/* One entrance for the opening of a lesson. The reading content below it never animates. */
-@media (prefers-reduced-motion: no-preference) {
-  .lesson-head > .lesson-meta { animation: lesson-rise 0.7s var(--ease) both }
-  .lesson-head > h1 { animation: lesson-rise 0.8s var(--ease) 0.05s both }
-  .lesson-head > .lead { animation: lesson-rise 0.8s var(--ease) 0.12s both }
-  .lesson-head > .lesson-figure { animation: lesson-rise 0.9s var(--ease) 0.2s both }
-}
-@keyframes lesson-rise {
-  from { opacity: 0; transform: translateY(16px) }
-  to { opacity: 1; transform: none }
-}
-figcaption, .caption {
-  margin-top: 12px; padding-left: 14px; border-left: 1px solid var(--border-strong);
-  font-size: 13.5px; line-height: 1.5; color: var(--muted);
-}
+/* ---------- Opening ---------- */
 
-.toc-inline { display: none; margin: 30px 0 0; border: 1px solid var(--border); border-radius: var(--radius-lg) }
-.toc-inline summary { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; list-style: none; font-size: 14.5px; font-weight: 600; color: var(--fg) }
+/* The title stands in the first row and the stage spans both, so a long title makes the stage taller
+   instead of running out of it. The row below the title is free for the picture. In a low window it gives
+   way to a scene, so that the controls at the foot of the scene stay in view. The stage has its final
+   size from the first paint. Nothing moves when the scene arrives. */
+.lesson-head { display: grid; grid-template: auto minmax(15rem, 1fr) / minmax(0, 1fr) }
+.lesson-head:has(.staged) { grid-template-rows: auto minmax(min(15rem, 22svh), 1fr) }
+/* The stage shares the rows of this grid and so cannot set their height itself. */
+.lesson-head::before { content: ''; grid-area: 1 / 1 / 3; min-height: var(--stage) }
+.lesson-figure { display: contents }
+.lesson-title { grid-area: 1 / 1; position: relative; z-index: 1; margin-left: var(--inset); padding: 32px 0; pointer-events: none }
+.lesson-title a { pointer-events: auto; text-decoration: underline 2px; text-underline-offset: 4px }
+/* The title and the question of a lesson stand here and, before that, at the end of the lesson before it.
+   They have the same width in both places, to the last pixel: only then can the browser move them smoothly
+   from one page to the next. The limit of the title is in letters, so its lines break at the same words. */
+.lesson-title h1, .next strong { width: min(56cqi, 8.4em) }
+.lesson-title .lead, .question { width: min(56cqi, 34rem); margin: 18px 0 0; font-size: 1.25rem; line-height: 1.4; font-weight: 500; color: var(--fg) }
+.lesson-day { margin-top: 16px; font-size: 1.05rem; color: var(--copy) }
+
+.lesson-stage { grid-area: 1 / 1 / 3; display: grid; grid-template-rows: subgrid; position: relative; overflow: hidden; background: #000 }
+/* The plain figure stands on the stage until the scene runs, and for good in a browser without WebGL. */
+.lesson-stage > .fig { grid-row: 2; position: absolute; top: 0; left: 34%; width: calc(66% - var(--gutter)); height: calc(100% - 40px) }
+.lesson-figure.has-scene .fig { visibility: hidden }
+/* A scene usually follows within a second or two. The figure waits that long, so it does not flash up before it. */
+.staged .fig { animation: lights-up 600ms var(--ease) 1900ms backwards }
+.lesson-scene { position: absolute; inset: 0; overflow-wrap: normal }
+
+.lesson-figure figcaption { padding: 18px var(--gutter) 0 var(--inset) }
+
+.toc-inline { display: none; margin: 32px var(--gutter) 0 var(--inset); background: var(--panel) }
+.toc-inline summary { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding: 0 18px; list-style: none; font-weight: 700; color: var(--fg) }
 .toc-inline summary::-webkit-details-marker { display: none }
-.toc-inline summary .lucide { width: 16px; height: 16px; color: var(--muted); transition: transform var(--base) var(--ease) }
+.toc-inline summary:hover { background: var(--hover) }
+.toc-inline summary .lucide { transition: transform var(--base) var(--ease) }
 .toc-inline[open] summary .lucide { transform: rotate(180deg) }
-.toc-inline ol { margin: 0; padding: 0 16px 12px; list-style: none; counter-reset: toc }
-.toc-inline li { counter-increment: toc; margin: 0 }
-.toc-inline a { display: flex; gap: 12px; padding: 8px 0; font-size: 15px; color: var(--copy); border-top: 1px solid var(--border) }
-.toc-inline a::before { content: counter(toc, decimal-leading-zero); font: var(--mono); color: var(--faint); padding-top: 3px }
+.toc-inline ol { margin: 0; padding: 0 18px 14px; list-style: none }
+.toc-inline li { margin: 0; padding: 0 }
+.toc-inline li a { display: flex; align-items: center; min-height: 44px; text-decoration: none }
 
-/* Body rhythm */
-article h2 {
-  font-family: var(--font-display); font-stretch: 110%; font-weight: 600;
-  font-size: clamp(1.6rem, 1.35rem + 1vw, 2.05rem); line-height: 1.12; letter-spacing: -0.024em;
-  margin: 88px 0 22px; padding-top: 30px; border-top: 1px solid var(--border);
-}
-article h3 { font: 600 1.24rem/1.3 var(--font-sans); letter-spacing: -0.012em; margin: 44px 0 12px }
-article h4 { font: 600 1.05rem/1.35 var(--font-sans) }
-article p { margin: 0 0 20px }
-article :is(ul, ol) { margin: 0 0 22px; padding-left: 24px }
-article li { margin-bottom: 10px; padding-left: 4px }
-article li::marker { color: var(--faint) }
-article ol > li::marker { font: var(--mono); font-size: 13px; color: var(--red) }
+/* ---------- Reading ---------- */
+
+.lesson-body { position: relative; padding: clamp(48px, 9vh, 88px) var(--gutter) 0 var(--inset) }
+.lesson-body > * { max-width: var(--measure) }
+.lesson-body > :is(h2, h3, table, figure, pre, .panel, .stage, .sheet) { max-width: var(--wide) }
+.lesson-body > p:has(> .katex-display) { max-width: var(--wide) }
+.lesson-body > :first-child { margin-top: 0 }
+
+article :is(h2, h3) { font-family: var(--font-display); text-wrap: balance }
+article h2 { margin: 7rem 0 1.6rem; font-size: clamp(2.5rem, 4.8cqi, 3.2rem); font-weight: 850; line-height: 0.96 }
+article h3 { margin: 3.6rem 0 0.9rem; font-size: 1.75rem; font-weight: 800; line-height: 1.08 }
+article h4 { margin: 2.2rem 0 0.5rem; font-size: 1.125rem; line-height: 1.35 }
+article p { margin: 0 0 1.25em }
+article :is(ul, ol) { margin: 0 0 1.4em; padding-left: 1.35em }
+article li { margin-bottom: 0.6em; padding-left: 0.25em }
+article ul > li { list-style: square }
+article ul > li::marker { color: var(--faint) }
+article ol > li::marker { font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums }
+/* The page already keeps the height of the header free above a target, see scroll-padding-top in base.css.
+   A second full offset would leave the heading so low that the sidebar marks the section before it. */
+article [id] { scroll-margin-top: 16px }
+article hr { height: 4px; margin: 4rem 0; border: 0; background: var(--border) }
+article img { height: auto }
+article figure { margin: 2.4rem 0 }
+figcaption, .caption { margin-top: 14px; font-size: 1rem; line-height: 1.5; color: var(--muted) }
+
 article :is(p, li, td, blockquote, figcaption, small) a {
-  color: var(--fg); text-decoration: underline; text-decoration-color: var(--red);
-  text-decoration-thickness: 1.5px; text-underline-offset: 3px;
+  color: var(--fg); text-decoration: underline 2px; text-decoration-color: var(--faint); text-underline-offset: 4px;
 }
-article :is(p, li, td, blockquote, figcaption, small) a:hover { color: var(--red) }
-article img { max-width: 100%; height: auto }
-article hr { border: 0; border-top: 1px solid var(--border); margin: 48px 0 }
+article :is(p, li, td, blockquote, figcaption, small) a:hover { text-decoration-color: currentColor }
+article :is(p, li, td, blockquote, figcaption, small) a:active { background: var(--fg); box-shadow: 0 0 0 0.12em var(--fg); color: var(--bg); text-decoration-color: #0000 }
 
-article code {
-  font: 0.86em/1.4 var(--font-mono); color: var(--fg);
-  padding: 2px 6px; border-radius: 3px; background: var(--raised); overflow-wrap: anywhere;
-}
-article pre {
-  overflow: auto; margin: 24px 0; padding: 18px 20px;
-  border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--panel);
-  font: 14px/1.6 var(--font-mono); tab-size: 2;
-}
-article pre code { padding: 0; background: none; font-size: inherit; overflow-wrap: normal }
-.hljs-comment, .hljs-quote { color: var(--faint); font-style: italic }
-.hljs-keyword, .hljs-selector-tag, .hljs-built_in, .hljs-type { color: var(--red) }
-.hljs-string, .hljs-attr, .hljs-symbol, .hljs-regexp { color: var(--axis-y) }
-.hljs-number, .hljs-literal { color: var(--amber) }
-.hljs-title, .hljs-function, .hljs-name, .hljs-variable { color: var(--axis-z) }
+article code { padding: 0.12em 0.36em; background: var(--panel); color: var(--fg); font: 0.92em/1.4 var(--font-mono); overflow-wrap: anywhere }
+article pre { overflow: auto; margin: 2.2rem 0; padding: 24px 28px; background: var(--panel); color: var(--copy); font: 1rem/1.6 var(--font-mono); tab-size: 2 }
+article pre code { padding: 0; background: none; color: inherit; font-size: inherit; overflow-wrap: normal }
 
-/* Equations sit open on the page like a textbook, with room to breathe. */
+/* Code uses weight first. Blue and yellow mean the two sensors on this site, so here they are only a tint. */
+.hljs-comment, .hljs-quote, .hljs-meta { color: var(--muted) }
+.hljs-keyword, .hljs-built_in, .hljs-type, .hljs-literal, .hljs-name, .hljs-selector-tag { color: var(--fg); font-weight: 750 }
+.hljs-title, .hljs-section, .hljs-variable { color: var(--fg) }
+.hljs-string, .hljs-regexp, .hljs-symbol, .hljs-attr { color: color-mix(in oklab, var(--blue) 50%, var(--fg)) }
+.hljs-number { color: color-mix(in oklab, var(--yellow) 55%, var(--fg)) }
+
 article .katex { font-size: 1.08em }
-article .katex-display {
-  margin: 28px 0; padding: 6px 2px; overflow-x: auto; overflow-y: hidden;
-  color: var(--fg); scrollbar-width: thin;
-}
-article .katex-display > .katex { font-size: 1.22em }
+/* A word joiner keeps the comma or full stop after a formula on the same line. */
+article :not(.katex-display) > .katex::after { content: '\2060' }
+@container page (min-width: 760px) { article .katex { white-space: nowrap } }
+article .katex-display { margin: 2.1rem 0; padding: 4px 0; overflow: auto hidden; color: var(--fg); text-align: left; scrollbar-width: thin }
+/* The longest equation is about 16 of its own letters wide, so this size fits the narrowest phone. */
+.lesson-body .katex-display > .katex { font-size: min((100cqi - 2 * var(--gutter)) / 16.2, 1.36em); text-align: left }
 
-/* Cautions and notes use the amber of instrument warnings. */
-article blockquote {
-  margin: 28px 0; padding: 16px 20px; font-size: 16px; line-height: 1.62;
-  border-left: 2px solid var(--amber); background: var(--amber-tint); border-radius: 0 var(--radius) var(--radius) 0;
-}
+article blockquote { margin: 3rem 0 3.4rem; padding: 1.5rem 1.8rem 1.6rem; background: var(--raised); box-shadow: var(--lift); font-size: 1.22em; line-height: 1.45; color: var(--fg) }
 article blockquote p:last-child { margin: 0 }
 
-/* Tables: rules, not boxes. */
-article table {
-  width: 100%; margin: 24px 0 30px; border-collapse: separate; border-spacing: 0;
-  font-size: 15px; line-height: 1.5; font-variant-numeric: tabular-nums;
-  border-top: 1px solid var(--border-strong); border-bottom: 1px solid var(--border-strong);
+article table { min-width: min(100%, var(--measure)); margin: 2.2rem 0 2.8rem; border-collapse: collapse; font-size: 1.0625rem; line-height: 1.5; font-variant-numeric: tabular-nums }
+article :is(th, td) { padding: 14px 20px; text-align: left; vertical-align: top }
+article th { background: var(--panel); font-weight: 700; color: var(--fg) }
+article td { border-bottom: 1px solid var(--border) }
+article td:first-child { color: var(--fg) }
+
+/* ---------- End of the lesson ---------- */
+
+/* The next lesson begins here: its title and its question stand on a black stage, in the type and on the
+   edge they have on the next page. The whole stage is the link to it. */
+.lesson-end {
+  position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; gap: 40px;
+  min-height: var(--stage); margin-top: 7rem; padding: 44px var(--gutter) 52px var(--inset); background: #000;
 }
-article th, article td { padding: 12px 14px 12px 0; text-align: left; vertical-align: top }
-article :is(th, td):last-child { padding-right: 0 }
-article th { font-size: 13px; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--border-strong); white-space: nowrap }
-article td { border-top: 1px solid var(--border) }
-article tbody tr:first-child td { border-top: 0 }
-article td:first-child { color: var(--fg); font-weight: 500 }
-article td .katex { font-size: 1.04em }
-
-/* Figures inside lessons */
-article figure { margin: 30px 0 }
-
-/* Checklists */
-article ul:has(> .check) { padding: 0; margin: 20px 0 28px; list-style: none }
-article .check { margin: 0; padding: 0; border-top: 1px solid var(--border) }
-article .check:last-child { border-bottom: 1px solid var(--border) }
-.check label { display: flex; align-items: flex-start; gap: 14px; padding: 13px 4px; font-size: 16px; line-height: 1.5 }
-.check input { margin-top: 3px }
-.check label:hover { color: var(--fg) }
-.check label:has(:checked) { color: var(--muted) }
-
-/* Expandable answers */
-.answer { border-top: 1px solid var(--border) }
-.answer:last-of-type { border-bottom: 1px solid var(--border) }
-.answer + :not(.answer) { margin-top: 24px }
-.answer > summary {
-  display: flex; align-items: flex-start; justify-content: space-between; gap: 18px;
-  padding: 16px 4px; list-style: none; font-weight: 500; color: var(--fg); line-height: 1.45;
+.lesson-end .pages { flex: 1; display: flex; flex-direction: column; justify-content: flex-end }
+.prev {
+  position: absolute; z-index: 2; top: 44px; left: calc(var(--inset) + 18.75rem); display: flex; align-items: center; min-height: 64px;
+  font-weight: 600; color: var(--copy); text-decoration: underline 2px; text-underline-offset: 6px; text-decoration-color: var(--faint);
 }
-.answer > summary::-webkit-details-marker { display: none }
-.answer > summary:hover { color: var(--red) }
-.answer > summary::after {
-  content: ''; flex: none; width: 11px; height: 11px; margin-top: 7px;
-  background: linear-gradient(currentColor, currentColor) center / 100% 1.5px no-repeat, linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat;
-  color: var(--red); transition: transform var(--base) var(--ease);
+.prev:hover { color: var(--fg); text-decoration-color: currentColor }
+/* In a narrower column the lamps would shine on the link, so it moves under the button. */
+@container page (max-width: 1000px) {
+  .lesson-end { gap: 8px }
+  .prev { position: static; align-self: flex-start; min-height: 48px; margin-bottom: auto }
+  .next { margin-top: 26px }
 }
-.answer[open] > summary::after { transform: rotate(45deg) }
-.answer > p { margin: 0; padding: 0 28px 20px 4px }
+.next::after { content: ''; position: absolute; inset: 0; z-index: 1 }
+.next:focus-visible { outline-offset: 12px }
+.next > :first-child { display: block; margin-bottom: 14px; font-size: 1.25rem; line-height: 1.4; font-weight: 600; color: var(--copy) }
+.next strong { display: block }
 
-/* Completion and paging */
-.lesson-end { margin-top: 72px; padding-top: 30px; border-top: 1px solid var(--border-strong) }
 #complete {
-  display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 20px 0 14px;
-  font: 600 15px/1 var(--font-sans); color: var(--fg);
-  border-radius: var(--radius); box-shadow: inset 0 0 0 1px var(--border-strong);
+  position: relative; z-index: 2; align-self: flex-start; display: inline-flex; align-items: center; gap: 16px; min-height: 64px; padding: 0 28px 0 20px;
+  background: var(--panel); color: var(--fg); font-weight: 700; font-size: 1.1875rem;
 }
-#complete .box {
-  display: grid; place-content: center; width: 22px; height: 22px;
-  border-radius: 3px; box-shadow: inset 0 0 0 1.5px var(--muted);
-  transition: background-color var(--base) var(--ease), box-shadow var(--base) var(--ease);
-}
-#complete .lucide { width: 15px; height: 15px; stroke-width: 2.6; color: var(--on-red); transform: scale(0); transition: transform var(--base) var(--ease) }
-#complete:hover { background: var(--hover); box-shadow: inset 0 0 0 1px var(--muted) }
-#complete[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--red); color: var(--fg) }
-#complete[aria-pressed=true] .box { background: var(--red); box-shadow: none }
-#complete[aria-pressed=true] .lucide { transform: scale(1) }
+#complete .box { display: grid; place-content: center; width: 28px; height: 28px; border: 2px solid var(--faint) }
+#complete .lucide { stroke-width: 3; visibility: hidden }
+#complete:hover { background: var(--hover) }
+#complete[aria-pressed=true] { background: var(--red-light); color: #fff }
+#complete[aria-pressed=true] .box { border-color: currentColor }
+#complete[aria-pressed=true] .lucide { visibility: visible }
+#complete:active { background: var(--paint); color: var(--on-paint) }
 
-.pages { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 30px }
-.pages a {
-  display: flex; flex-direction: column; gap: 6px; padding: 18px 20px; min-height: 86px;
-  border: 1px solid var(--border); border-radius: var(--radius-lg); line-height: 1.3;
+/* Two lamps on a dark wall with a number in front of it. Each layer holds what one lamp shows: its circle
+   of light, the number in the same colour and the shadow behind it. The browser adds the two layers up,
+   as light adds up. So the wall is white where both arrive, and a shadow has the colour of the other lamp.
+   Apart, each lamp shows half of the number. They meet when the reader reaches for the next lesson, and
+   for good once the day is marked complete. Their size and place keep them clear of a title of any length
+   up to the limit above, in windows of any shape. */
+.spots {
+  --r: min(20cqi, 0.3 * var(--stage)); --x: calc(100cqi - 0.93 * var(--r)); --y: calc(0.25 * var(--stage));
+  --apart: 0.38; --open: 1; --cast: 0.05; --size: 1.7;
+  position: absolute; inset: 0; z-index: -1; isolation: isolate; pointer-events: none;
 }
-.pages a:hover { border-color: var(--border-strong); background: var(--panel) }
-.pages a > span { display: flex; align-items: center; gap: 8px; font: var(--mono); color: var(--muted) }
-.pages a > span .lucide { width: 14px; height: 14px; transition: transform var(--base) var(--ease) }
-.pages a strong { font-size: 16px; font-weight: 600 }
-.pages a.next { text-align: right; grid-column: 2 }
-.pages a.next > span { justify-content: flex-end }
-.pages a.next:hover .lucide { transform: translateX(3px) }
-.pages a.prev:hover .lucide { transform: translateX(-3px) }
-
-/* Day 01 inverse variance widget */
-.weights { padding: 22px 24px 20px; margin: 26px 0; font-size: 14.5px }
-.weights label { color: var(--fg); font-weight: 500 }
-.weights output { float: right; font: var(--mono); font-size: 13px; color: var(--red) }
-.weights input { margin: 14px 0 18px }
-.weights .scale { position: relative; display: flex; justify-content: space-between; padding-top: 12px; border-top: 1px solid var(--border-strong); font: var(--mono); color: var(--muted) }
-.weights .scale::before { content: ''; position: absolute; top: -5px; left: calc(var(--position, 20%) - 4.5px); width: 9px; height: 9px; border-radius: 50%; background: var(--red) }
-#estimate { position: absolute; top: 34px; left: clamp(40px, var(--position, 20%), 100% - 40px); transform: translateX(-50%); color: var(--red); white-space: nowrap }
-#shares { margin-top: 42px; text-align: center; color: var(--muted) }
-
-/* Plain pages: the 404 page, and a privacy page once there is one. Same reading column, no sidebar. */
-.page-main {
-  display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh;
-  padding: calc(var(--bar) + clamp(48px, 11vh, 128px)) var(--gutter) 0;
+.spots i {
+  position: absolute; inset: 0; background: var(--light); color: var(--light); mix-blend-mode: plus-lighter;
+  clip-path: circle(calc(var(--open) * var(--r)) at
+    calc(var(--x) + (var(--side) * var(--apart) + 0.12 * var(--aim-x, 0)) * var(--r)) calc(var(--y) + 0.1 * var(--aim-y, 0) * var(--r)));
+  transition: clip-path 520ms var(--ease);
 }
-.page-main article { flex: 1 0 auto; width: 100% }
-.page-hint { margin: 30px 0 0; color: var(--muted) }
-.page-main .pages { margin-top: 18px }
-
-@media (min-width: 961px) {
-  .nav-collapsed .lesson-main { margin-left: 0 }
+.spots i:first-child { --side: -1; --light: var(--blue-light); --dot: #000 }
+.spots i:last-child { --side: 1; --light: var(--yellow-light); --dot: var(--red-light); transition-duration: 900ms }
+.spots i::before {
+  content: attr(data-number); position: absolute; left: var(--x); top: var(--y); translate: -50% -50%;
+  font: 900 calc(var(--size) * var(--r))/0.74 var(--font-display); transition: text-shadow var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+  text-shadow: calc(-1em * var(--side) * var(--cast)) calc(1em * var(--cast)) 0 #000;
 }
+/* After the latest lesson there is no number yet. The lamps find the estimate, as in the mark of the site. */
+.spots i:not([data-number])::before {
+  content: ''; width: 0.33em; height: 0.33em; border-radius: 50%; background: var(--dot);
+  box-shadow: calc(-1em * var(--side) * var(--cast)) calc(1em * var(--cast)) 0 #000;
+}
+.next:is(:hover, :focus-visible) .spots, #complete[aria-pressed=true] + .pages .spots, .lesson-stage .spots { --apart: 0; --open: 1.2 }
+/* In an opening the words stand at the top, so the lamps shine at the bottom. They lie on the black of the stage. */
+.lesson-stage .spots { z-index: 0; --y: calc(100% - 0.25 * var(--stage)) }
+/* Pressed, the number sits closer to the wall. */
+.next:active .spots { --cast: 0.02 }
+.dark .spots { visibility: hidden }
+.lit .spots i { animation: iris 760ms var(--ease) backwards }
+.lit .spots i:last-child { animation-delay: 240ms }
+@keyframes iris { from { clip-path: circle(0 at var(--x) var(--y)) } }
+
+/* On the way to the next lesson its title and its question stay in view while the page changes around them.
+   On any other way they go dark with the rest. The script of the lesson page tells the two apart. */
+.lesson-title h1, .onward .next:has(+ .question) strong { view-transition-name: lesson-title }
+.lesson-title .lead, .onward .question { view-transition-name: lesson-question }
+.lesson-day { view-transition-name: lesson-day }
+:is(.onward, .elsewhere) .lesson-title > * { view-transition-name: none }
+::view-transition-group(lesson-title), ::view-transition-group(lesson-question) { animation-duration: 560ms; animation-timing-function: var(--ease-in-out) }
+/* The line below them waits until the question has passed. */
+::view-transition-new(lesson-day) { animation: lights-up 300ms 400ms var(--ease) both }
+
+/* ---------- Plain pages: the 404 page, and a privacy page once there is one ---------- */
+
+.page-main { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; padding-top: var(--bar); overflow-x: clip }
+.page { flex: 1 0 auto; display: flex; flex-direction: column; padding: clamp(40px, 9vh, 104px) var(--gutter) 0 var(--inset) }
+.page > * { max-width: var(--measure) }
+.page > h1 { max-width: 6.4em }
+.page > .lead { margin-top: 26px; font-size: 1.25rem; line-height: 1.45; font-weight: 500; color: var(--fg) }
+.page-hint { color: var(--muted) }
+.page .pages { margin: 12px 0 0 -14px }
+.page .pages a { --ground: var(--bg); display: grid; grid-template-columns: 5.6rem 1fr; align-items: baseline; padding: 12px 14px; background: var(--ground) }
+.page .pages span { font-size: 1.0625rem; font-weight: 600; color: var(--muted) }
+.page .pages strong { font: 850 1.6rem/1.05 var(--font-display); text-wrap: pretty }
+.page .pages a:hover { --ground: var(--paint) }
+.page .pages a:hover :is(span, strong) { color: var(--on-paint) }
+
+@media (min-width: 961px) { .nav-collapsed .lesson-main { margin-left: 0 } }
 @media (max-width: 960px) {
   .lesson-main { margin-left: 0 }
   .toc-inline { display: block }
 }
-@media (max-width: 740px) {
-  article { font-size: 16px; line-height: 1.68 }
-  article h2 { margin-top: 64px; padding-top: 24px }
-  article h3 { margin-top: 36px }
-  article .katex-display > .katex { font-size: 1.05em }
-  article blockquote { padding: 14px 16px; font-size: 15px }
-  article table { font-size: 14px }
-  article th, article td { padding: 10px 10px 10px 0 }
-  .lesson-figure { margin-top: 30px }
-  .weights { padding: 16px }
-  .weights output { float: none; display: block; margin-top: 4px }
-  .pages { grid-template-columns: 1fr }
-  .pages a.next { grid-column: 1 }
+@media (max-width: 760px) {
+  .lesson-head { --stage: 62svh }
+  .lesson-head::before { content: none }
+  .lesson-title { margin: 0; padding: 28px var(--gutter) 18px; background: #000 }
+  .lesson-title :is(h1, .lead), .next strong, .question { width: auto }
+  .lesson-stage { grid-row: 2; display: block; min-height: var(--stage) }
+  .lesson-stage > .fig { inset: 0; width: calc(100% - 2 * var(--gutter)); height: auto; margin: auto }
+  article { font-size: 1.125rem; line-height: 1.6 }
+  article h1, .next strong { font-size: clamp(2.3rem, 11.6cqi, 4.75rem) }
+  article h2 { margin-top: 5rem }
+  article h3 { margin-top: 3rem }
+  /* Three columns of long words fit a narrow phone when the cells give up some of their sides. */
+  article :is(th, td) { padding: 12px clamp(4px, (100cqi - 336px) / 4.5, 12px) }
+  article pre { padding: 18px }
+  /* The picture stands under the words, and the thumb reaches it first. */
+  .lesson-end { min-height: 0; margin-top: 5rem; padding: 32px var(--gutter) 90cqi }
+  .spots { --r: 33cqi; --x: 50cqi; --y: calc(100% - 44cqi); --size: 1.86 }
+  .lesson-stage .spots { --r: min(36cqi, 0.4 * var(--stage)); --y: calc(0.5 * var(--stage)) }
 }
 @media print {
   .lesson-main { margin: 0; padding: 0 }
-  .lesson-end, .toc-inline { display: none }
-  article { max-width: none; color: #000 }
-  table, figure { break-inside: avoid }
+  .lesson-head { display: block }
+  .lesson-title { margin: 0; padding: 0; background: none }
+  .lesson-title :is(h1, .lead) { width: auto }
+  .staged .fig { animation: none }
+  .lesson-stage { min-height: 0; margin-top: 2.4rem; overflow: visible; background: none }
+  .lesson-stage > .fig, .lesson-figure.has-scene .fig { position: static; width: calc(100% - 2rem); height: auto; margin: 0; visibility: visible }
+  .lesson-scene, .spots, .toc-inline, .lesson-end { display: none }
+  .lesson-body { padding-top: 3rem }
+  .lesson-body > * { max-width: none }
+  article h1 { font-size: 4.6rem; line-height: 0.96; text-wrap: balance }
+  /* A browser darkens the white outline of a heading to grey on paper. */
+  article h2 { margin-top: 3.6rem; -webkit-text-stroke: 0 }
+  article h3 { margin-top: 2.4rem }
+  article :is(h2, h3, h4) { break-after: avoid }
+  article :is(figure, table, tr, pre, blockquote, img, .katex-display) { break-inside: avoid }
+  article th { border-bottom: 2px solid var(--fg) }
+  article :is(pre, blockquote) { padding: 0 0 0 1.4rem }
+  article .katex-display { overflow: visible }
+  /* Nobody can open an answer on paper, so print them all. */
+  details::details-content { content-visibility: visible; block-size: auto }
 }

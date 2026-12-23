@@ -4,13 +4,21 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-padding-top: calc(var(--bar) + 20px);
+  background: var(--bg);
 }
+/* Between pages the lights go down and come up again. Browsers without it change pages as usual.
+   Base.astro switches this on in the head, because browsers look for that rule before the style sheets are in. */
+::view-transition-old(root) { animation: lights-down 160ms var(--ease) both }
+::view-transition-new(root) { animation: lights-up 420ms var(--ease) both }
+@keyframes lights-down { to { opacity: 0 } }
+@keyframes lights-up { from { opacity: 0 } }
+::view-transition { background: #000 }
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 400 16px/1.6 var(--font-sans);
-  font-optical-sizing: auto;
+  font: 400 17px/1.6 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -21,135 +29,120 @@ button { border: 0; padding: 0; background: none }
 button, summary, select, input[type=range], input[type=checkbox], label:has(input[type=checkbox]) { cursor: pointer }
 img, svg { max-width: 100% }
 h1, h2, h3, h4 { margin: 0; color: var(--fg); text-wrap: balance }
-p { margin: 0 }
-strong { color: var(--fg); font-weight: 600 }
-[id] { scroll-margin-top: calc(var(--bar) + 20px) }
+p { margin: 0; text-wrap: pretty }
+strong { color: var(--fg); font-weight: 700 }
 [hidden] { display: none !important }
 
 a, button, summary, input, select {
   transition: color var(--fast) var(--ease), background-color var(--fast) var(--ease), border-color var(--fast) var(--ease), opacity var(--fast) var(--ease);
 }
-:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; border-radius: 2px }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px }
+::selection { background: var(--yellow-light); color: #101214 }
 
-.mark-ring { transform: rotate(-28deg); transform-origin: 16px 16px; transform-box: view-box }
-
-.lucide { width: 18px; height: 18px; stroke-width: 1.6; flex: none }
+.lucide { width: 20px; height: 20px; stroke-width: 1.9; flex: none }
 
 /* Type roles */
-.display {
+.display, .heading {
   font-family: var(--font-display);
-  font-stretch: 122%;
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 0.92;
+  font-optical-sizing: auto;
+  font-weight: 850;
+  letter-spacing: 0;
 }
-.heading {
-  font-family: var(--font-display);
-  font-stretch: 112%;
-  font-weight: 600;
-  letter-spacing: -0.022em;
-  line-height: 1.08;
-}
-.data {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'zero';
-}
+.display { font-size: clamp(3.6rem, 9.4vw, 9.5rem); line-height: 0.86 }
+.heading { font-size: clamp(2.6rem, 5.4vw, 5rem); line-height: 0.92 }
+/* Values that change. Every digit has the same width and the zero cannot be taken for an O. */
+.data { font-family: var(--font-sans); font-weight: 650; font-variant-numeric: tabular-nums }
 
-/* Shared pieces */
-.panel { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--panel) }
-
+/* A block of paint that throws two shadows when it can be pressed. */
 .button {
-  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-  min-height: 46px; padding: 0 20px;
-  font: 600 15px/1 var(--font-sans); letter-spacing: 0.005em; white-space: nowrap;
-  border-radius: var(--radius);
-  background: var(--red); color: var(--on-red);
-  transition: background-color var(--fast) var(--ease), transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 52px; padding: 0 26px;
+  font: 700 17px/1 var(--font-sans); white-space: nowrap;
+  background: var(--paint); color: var(--on-paint);
+  box-shadow: var(--lift);
+  transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease), background-color var(--fast) var(--ease);
 }
-.button:hover { background: var(--red-ink) }
-.button:active { transform: translateY(1px) }
-.button .lucide { transition: transform var(--base) var(--ease) }
-.button:hover .lucide { transform: translateX(3px) }
+.button:hover { transform: translateY(-3px); box-shadow: var(--lift-high) }
+.button:active { transform: translateY(5px); box-shadow: 0 0 0 var(--blue-light), 0 0 0 var(--yellow-light) }
 .button.quiet {
-  background: none; color: var(--fg);
-  box-shadow: inset 0 0 0 1px var(--border-strong);
+  background: none; color: var(--fg); padding: 0 4px; box-shadow: none;
+  text-decoration: underline 3px; text-underline-offset: 8px; text-decoration-color: var(--border-strong);
 }
-.button.quiet:hover { background: var(--hover); box-shadow: inset 0 0 0 1px var(--muted) }
+.button.quiet:hover { transform: none; text-decoration-color: var(--fg) }
+/* In a very narrow window a long label takes two lines. On one line it would push its column past the edge. */
+@media (max-width: 400px) {
+  .button { max-width: 100%; white-space: normal; line-height: 1.25 }
+  .button.quiet { justify-content: flex-start; line-height: 1.6; text-underline-offset: 5px }
+}
 
 .square {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 38px; height: 38px; flex: none;
-  color: var(--copy); border-radius: var(--radius);
+  width: 44px; height: 44px; flex: none; color: var(--copy);
 }
 .square:hover { color: var(--fg); background: var(--hover) }
 
+.panel { background: var(--panel) }
+
 .skip {
   position: fixed; top: -100px; left: 12px; z-index: 30;
-  padding: 10px 14px; background: var(--fg); color: var(--bg); border-radius: var(--radius); font-weight: 600;
+  padding: 12px 18px; background: var(--paint); color: var(--on-paint); font-weight: 700;
 }
 .skip:focus { top: 12px }
 
 progress {
-  appearance: none; display: block; width: 100%; height: 3px;
-  border: 0; border-radius: 2px; overflow: hidden; background: var(--border);
+  appearance: none; display: block; width: 100%; height: 6px;
+  border: 0; overflow: hidden; background: var(--border);
 }
 progress::-webkit-progress-bar { background: var(--border) }
 progress::-webkit-progress-value { background: var(--red); transition: width var(--base) var(--ease) }
 progress::-moz-progress-bar { background: var(--red) }
 
-/* Range inputs read as instrument sliders: a thin track with a machined thumb. */
+/* Every slider is a fader from a lighting desk: a slot and a flat cap with a line across it. */
 input[type=range] {
   appearance: none; -webkit-appearance: none;
-  width: 100%; height: 28px; margin: 0; background: none;
-  --thumb: var(--fg);
+  width: 100%; height: 40px; margin: 0; background: none;
+  --cap: var(--paint); --line: var(--on-paint); --slot: var(--border-strong);
 }
-input[type=range]::-webkit-slider-runnable-track { height: 2px; background: var(--border-strong); border-radius: 1px }
-input[type=range]::-moz-range-track { height: 2px; background: var(--border-strong); border-radius: 1px }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; background: var(--slot) }
+input[type=range]::-moz-range-track { height: 6px; background: var(--slot) }
 input[type=range]::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 14px; height: 22px; margin-top: -10px;
-  border-radius: 2px; background: var(--thumb); border: 0;
-  box-shadow: 0 0 0 4px var(--bg), inset 0 0 0 1px #0003;
-  transition: transform var(--fast) var(--ease), background-color var(--fast) var(--ease);
+  -webkit-appearance: none; width: 18px; height: 34px; margin-top: -14px; border: 0;
+  background: linear-gradient(90deg, var(--cap) 7px, var(--line) 7px 11px, var(--cap) 11px);
+  transition: transform var(--fast) var(--ease);
 }
 input[type=range]::-moz-range-thumb {
-  width: 14px; height: 22px; border-radius: 2px; background: var(--thumb); border: 0;
-  box-shadow: 0 0 0 4px var(--bg);
+  width: 18px; height: 34px; border: 0; border-radius: 0;
+  background: linear-gradient(90deg, var(--cap) 7px, var(--line) 7px 11px, var(--cap) 11px);
 }
-input[type=range]:hover { --thumb: var(--red) }
-input[type=range]:active::-webkit-slider-thumb { transform: scaleY(1.12) }
+input[type=range]:hover::-webkit-slider-thumb { transform: scaleY(1.12) }
 input[type=range]:focus-visible { outline: none }
-input[type=range]:focus-visible::-webkit-slider-thumb { outline: 2px solid var(--red); outline-offset: 5px }
-input[type=range]:focus-visible::-moz-range-thumb { outline: 2px solid var(--red); outline-offset: 5px }
+input[type=range]:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--yellow); outline-offset: 3px }
+input[type=range]:focus-visible::-moz-range-thumb { outline: 3px solid var(--yellow); outline-offset: 3px }
 
 input[type=checkbox] {
   appearance: none; -webkit-appearance: none;
-  width: 18px; height: 18px; margin: 0; flex: none;
-  border: 1.5px solid var(--border-strong); border-radius: 3px; background: var(--bg);
+  width: 24px; height: 24px; margin: 0; flex: none;
+  border: 2px solid var(--faint); background: transparent;
   display: inline-grid; place-content: center;
-  transition: background-color var(--fast) var(--ease), border-color var(--fast) var(--ease);
 }
 input[type=checkbox]::after {
-  content: ''; width: 10px; height: 6px; margin-top: -2px;
-  border: solid var(--on-red); border-width: 0 0 2px 2px;
+  content: ''; width: 13px; height: 7px; margin-top: -3px;
+  border: solid var(--on-paint); border-width: 0 0 3px 3px;
   transform: rotate(-45deg) scale(0); transition: transform var(--fast) var(--ease);
 }
-input[type=checkbox]:hover { border-color: var(--muted) }
-input[type=checkbox]:checked { background: var(--check, var(--red)); border-color: var(--check, var(--red)) }
+input[type=checkbox]:hover { border-color: var(--fg) }
+input[type=checkbox]:checked { background: var(--check, var(--paint)); border-color: var(--check, var(--paint)) }
 input[type=checkbox]:checked::after { transform: rotate(-45deg) scale(1) }
 
 select {
   appearance: none; -webkit-appearance: none;
-  padding: 9px 34px 9px 12px; min-height: 40px;
-  border: 1px solid var(--border-strong); border-radius: var(--radius);
-  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%239ca0a4' stroke-width='1.6'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center;
+  padding: 9px 42px 9px 14px; min-height: 46px;
+  border: 2px solid var(--border-strong); border-radius: 0;
+  background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%238a9197' stroke-width='2.4'%3E%3Cpath d='M1 1l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
 }
-select:hover { border-color: var(--muted) }
+select:hover { border-color: var(--fg) }
 
-kbd {
-  font: var(--mono); font-size: 11px; color: var(--muted);
-  padding: 1px 5px; border: 1px solid var(--border); border-radius: 3px;
-}
+kbd { font: 600 13px/1 var(--font-sans); color: var(--muted) }
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden;

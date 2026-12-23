@@ -1,5 +1,6 @@
 // Behaviour shared by every page: theme, navigation, search and progress.
 
+import { excerpt, match, pieces, words, type Entry } from './search.ts'
 import { get, save, finished } from './storage.ts'
 
 const $ = <T extends Element = HTMLElement>(selector: string) => document.querySelector<T>(selector)
@@ -9,7 +10,10 @@ const narrow = matchMedia('(max-width: 960px)')
 
 // Theme. The class is set before first paint by an inline script in the head.
 $('#theme')?.addEventListener('click', () => {
-  save('theme', document.documentElement.classList.toggle('light') ? 'light' : 'dark')
+  const theme = document.documentElement.classList.toggle('light') ? 'light' : 'dark'
+  const tint = $<HTMLMetaElement>('meta[name=theme-color]')
+  if (tint) tint.content = tint.dataset[theme]!
+  save('theme', theme)
 })
 
 // The homepage bar gains its surface once the page has scrolled.
@@ -24,6 +28,8 @@ if (bar.dataset.kind === 'home') {
 const menuButton = $('#menu')
 function drawer(open: boolean) {
   document.body.classList.toggle('open', open)
+  // The keyboard stays with the open menu and cannot wander off into the page behind it.
+  $('#main')?.toggleAttribute('inert', open && narrow.matches)
   syncMenu()
 }
 function syncMenu() {
@@ -70,29 +76,34 @@ $('.toc-inline')?.addEventListener('click', event => {
 })
 
 // Search. The index is fetched once, on first use.
-interface Entry { day: string; label: string; body: string; href: string }
 const finder = $<HTMLDialogElement>('#finder')!
 const query = $<HTMLInputElement>('#finder input')!
-const list = $('#results')!
+const list = $('#results')!, count = $('#found')!
 let entries: Promise<Entry[]> | undefined
 const load = () => entries ??= fetch(base + 'search.json').then(response => response.json() as Promise<Entry[]>)
   .catch(() => { entries = undefined; return [] })
 
 async function results() {
-  const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
-  const found = (await load()).filter(entry => {
-    const haystack = `${entry.day} ${entry.label} ${entry.body}`.toLowerCase()
-    return terms.every(term => haystack.includes(term))
-  })
+  const typed = query.value, terms = words(typed)
+  const found = match(await load(), terms)
+  // A slower answer to an earlier query must not replace a newer one.
+  if (query.value !== typed) return
   list.replaceChildren()
+  count.textContent = !terms.length ? '' : found.length === 1 ? '1 result' : `${found.length || 'No'} results`
   if (!terms.length) return
   for (const entry of found.slice(0, 40)) {
     const link = document.createElement('a')
-    const day = document.createElement('span')
+    const day = document.createElement('span'), title = document.createElement('strong'), passage = document.createElement('small')
     link.href = base + entry.href
-    link.setAttribute('role', 'option')
     day.textContent = entry.day
-    link.append(day, entry.label)
+    title.textContent = entry.label
+    passage.append(...pieces(excerpt(entry.body, terms), terms).map((piece, i) => {
+      if (i % 2 === 0) return piece
+      const mark = document.createElement('mark')
+      mark.textContent = piece
+      return mark
+    }))
+    link.append(day, title, passage)
     link.addEventListener('click', () => finder.close())
     list.append(link)
   }
@@ -131,18 +142,21 @@ function openSearch() {
 }
 $('#search')!.addEventListener('click', openSearch)
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') drawer(false)
+  if (event.key === 'Escape' && document.body.classList.contains('open')) {
+    drawer(false)
+    menuButton?.focus()
+  }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault()
     openSearch()
   }
 })
 
-// The pointer reticle is decoration. It loads after the page, for a mouse only, and never under reduced motion.
+// The two lights that follow the pointer are an extra. They load after the page, for a mouse only, and never with reduced motion.
 if (matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  const reticle = () => { import('./cursor.ts').then(({ initCursor }) => initCursor()).catch(() => {}) }
-  if (document.readyState === 'complete') reticle()
-  else addEventListener('load', reticle, { once: true })
+  const lights = () => { import('./cursor.ts').then(({ initCursor }) => initCursor()).catch(() => {}) }
+  if (document.readyState === 'complete') lights()
+  else addEventListener('load', lights, { once: true })
 }
 
 // Sound is off until the reader switches it on. The audio code is fetched only then.
@@ -205,19 +219,8 @@ if (sigma) {
     $<HTMLOutputElement>('#sigmaValue')!.value = Number(sigma.value).toFixed(1) + ' m/s'
     $('#estimate')!.textContent = (20 + 4 * weight).toFixed(2) + ' m/s'
     $('.weights .scale')!.style.setProperty('--position', weight * 100 + '%')
-    $('#shares')!.textContent = `Weight of A ${100 - Math.round(weight * 100)}% · Weight of B ${Math.round(weight * 100)}%`
+    $('#shares')!.textContent = `Weight of A ${100 - Math.round(weight * 100)}%, weight of B ${Math.round(weight * 100)}%`
   }
   sigma.addEventListener('input', update)
   update()
 }
-
-// Site-wide effects: the molecular field, the particle headings and the page
-// atmosphere. Each is optional. The page is complete without them, they load
-// after it, and a failure in one is ignored.
-const effects = () => {
-  import('./field.ts').then(module => module.init()).catch(() => {})
-  import('./particle-text.ts').then(module => module.init()).catch(() => {})
-  import('./atmosphere.ts').then(module => module.init()).catch(() => {})
-}
-if (document.readyState === 'complete') effects()
-else addEventListener('load', effects, { once: true })

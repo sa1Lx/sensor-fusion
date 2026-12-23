@@ -7,7 +7,8 @@ export const site = {
   author: 'Sailesh',
   language: 'en',
   locale: 'en_GB',
-  themeColor: '#090a0b',
+  /** What a phone paints around the page: black over the homepage picture, otherwise the tone of the header. */
+  themeColor: { home: '#000000', dark: '#191c1f', light: '#d5d8d7' },
   repository: 'https://github.com/sa1Lx/sensor-fusion',
   /** Site-relative path of a privacy page, for example 'privacy/'. The footer links to it once it is set. */
   privacy: ''

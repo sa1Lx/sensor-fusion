@@ -3,12 +3,10 @@ import '../styles/tokens.css'
 import '../styles/base.css'
 import '../styles/chrome.css'
 import '../styles/cursor.css'
-import '../styles/atmosphere.css'
-import archivo from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url'
-import plexSans from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url'
-import plexSansGreek from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-greek-wght-normal.woff2?url'
-import plexMono400 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url'
-import plexMono500 from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2?url'
+import shoulders from '@fontsource-variable/big-shoulders/files/big-shoulders-latin-standard-normal.woff2?url'
+import atkinson from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2?url'
+import atkinsonItalic from '@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-italic.woff2?url'
+import atkinsonMono from '@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2?url'
 import BrandMark from '../components/BrandMark.astro'
 import Icon from '../components/Icon.astro'
 import { site, href, absolute } from '../config/site.ts'
@@ -35,12 +33,15 @@ interface Props {
 const { title, description, path, kind, lessons, lesson, image = 'home', noindex = false, structuredData = [] } = Astro.props
 const root = Astro.props.root ?? (kind === 'home' ? './' : '../')
 const card = socialCard(image)
-const fonts = `
-@font-face{font-family:Archivo;src:url(${archivo}) format('woff2');font-weight:100 900;font-stretch:62% 125%;font-display:swap}
-@font-face{font-family:'IBM Plex Sans';src:url(${plexSans}) format('woff2');font-weight:100 700;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'IBM Plex Sans';src:url(${plexSansGreek}) format('woff2');font-weight:100 700;font-display:swap;unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
-@font-face{font-family:'IBM Plex Mono';src:url(${plexMono400}) format('woff2');font-weight:400;font-display:swap}
-@font-face{font-family:'IBM Plex Mono';src:url(${plexMono500}) format('woff2');font-weight:500;font-display:swap}`
+const { home, dark, light } = site.themeColor
+const tint = kind === 'home' ? { dark: home, light: home } : { dark, light }
+// In the head itself: the fonts, and the page change, which browsers look for before the style sheets are in.
+const early = `
+@font-face{font-family:'Big Shoulders';src:url(${shoulders}) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Atkinson Hyperlegible Next';src:url(${atkinson}) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:'Atkinson Hyperlegible Next';src:url(${atkinsonItalic}) format('woff2');font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:'Atkinson Hyperlegible Mono';src:url(${atkinsonMono}) format('woff2');font-weight:200 800;font-display:swap}
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}`
 const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
 ---
 <!doctype html>
@@ -51,7 +52,7 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
 <title>{title}</title>
 <meta name="description" content={description}>
 {noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={absolute(path)}>}
-<meta name="theme-color" content={site.themeColor}>
+<meta name="theme-color" content={tint.dark} data-dark={tint.dark} data-light={tint.light}>
 <meta name="color-scheme" content="dark light">
 <meta property="og:type" content={kind === 'lesson' ? 'article' : 'website'}>
 <meta property="og:site_name" content={site.name}>
@@ -68,11 +69,17 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
 <link rel="icon" href={href('favicon-32.png')} sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href={href('apple-touch-icon.png')}>
 <link rel="sitemap" href={href('sitemap.xml')}>
-<link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin>
-<link rel="preload" href={plexSans} as="font" type="font/woff2" crossorigin>
-<style set:html={fonts}></style>
+<link rel="preload" href={shoulders} as="font" type="font/woff2" crossorigin>
+<link rel="preload" href={atkinson} as="font" type="font/woff2" crossorigin>
+<style set:html={early}></style>
 <script is:inline>
-  try { document.documentElement.classList.toggle('light', localStorage.getItem('fusion:theme') === 'light') } catch {}
+  try {
+    if (localStorage.getItem('fusion:theme') === 'light') {
+      document.documentElement.classList.add('light')
+      const tint = document.querySelector('meta[name=theme-color]')
+      tint.content = tint.dataset.light
+    }
+  } catch {}
 </script>
 {structuredData.map(data => <script type="application/ld+json" set:html={json(data)}></script>)}
 {ads.verification && <meta name="google-adsense-account" content={ads.verification}>}
@@ -111,9 +118,9 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
 <header class="bar" data-kind={kind}>
   {kind === 'lesson' && <button class="square" id="menu" type="button" aria-label="Toggle navigation" aria-expanded="true" aria-controls="sidebar"><Icon name="panel-left" /></button>}
   <a class="brand" href={root} aria-label={`${site.name} home`}><BrandMark />{site.name}</a>
-  {lesson && <div class="crumb"><a href={root}>Overview</a><Icon name="chevron-right" /><span>Day {lesson.data.number}</span></div>}
-  {kind === 'home' && <nav class="bar-links" aria-label="Sections"><a href="#drift">Drift experiment</a><a href="#path">Lessons</a></nav>}
-  <button id="search" type="button" aria-label="Search notes" aria-haspopup="dialog"><Icon name="search" /><span>Search notes</span><kbd>Ctrl K</kbd></button>
+  {lesson && <span class="crumb">Day {lesson.data.number}</span>}
+  {kind === 'home' && <nav class="bar-links" aria-label="Sections"><a href="#lights">Two lights</a><a href="#estimate">The estimate</a><a href="#drift">Drift</a><a href="#path">Lessons</a></nav>}
+  <button id="search" type="button" aria-label="Search notes" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K"><Icon name="search" /><span>Search</span><kbd data-keys="Ctrl K"></kbd></button>
   <button class="square" id="sound" type="button" aria-label="Sound" aria-pressed="false"><Icon name="volume-2" /><Icon name="volume-x" /></button>
   <button class="square" id="theme" type="button" aria-label="Switch theme"><Icon name="sun" /><Icon name="moon" /></button>
   {kind === 'lesson' && <div id="reading" aria-hidden="true"></div>}
@@ -122,7 +129,8 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c')
 <dialog id="finder" aria-label="Search notes">
   <form method="dialog"><Icon name="search" /><input type="search" placeholder="Search lessons and resources" aria-label="Query" autocomplete="off" autofocus>
   <button type="button" class="square" aria-label="Close search"><Icon name="x" /></button></form>
-  <div id="results" role="listbox" aria-label="Results"></div>
+  <div id="results" role="group" aria-label="Results"></div>
+  <p class="visually-hidden" id="found" role="status"></p>
 </dialog>
 <script type="application/json" id="lessons" set:html={json(progressInfo(lessons))}></script>
 <script>import '../scripts/site.ts'</script>

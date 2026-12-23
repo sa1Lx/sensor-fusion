@@ -1,5 +1,10 @@
 ---
-// Three axes meet at one point inside an uncertainty ellipse:
-// several measurements, one estimate.
+// Two equal rings, one for each lamp, a little out of register. Where both arrive the light is
+// white, and the estimate sits in the middle.
+//
+// The rings have an outer radius of 12.4 and an inner radius of 7.2. Their centres are 3.2 to the
+// left and right of the middle. The white pieces are the exact area inside both rings, drawn as
+// arcs of the same circles, so the mark needs no blend mode. public/favicon.svg repeats them.
+// Under the pointer the rings slide into register: see .mark-one in src/styles/chrome.css.
 ---
-<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><ellipse class="mark-ring" cx="16" cy="16" rx="13.2" ry="7.4" stroke="var(--alu)" stroke-width="1.5"/><path d="M16 16V3.6M16 16 6.4 22.3M16 16l11.2 4.9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="16" r="3.1" fill="var(--red)"/></svg>
+<svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle class="mark-blue" cx="12.8" cy="16" r="9.8" stroke="var(--blue-light)" stroke-width="5.2"/><circle class="mark-yellow" cx="19.2" cy="16" r="9.8" stroke="var(--yellow-light)" stroke-width="5.2"/><path class="mark-both" fill="var(--fg)" d="M16 4.02A12.4 12.4 0 0 1 23.96 10.6A7.2 7.2 0 0 0 16 9.55A7.2 7.2 0 0 0 8.04 10.6A12.4 12.4 0 0 1 16 4.02zM16 27.98A12.4 12.4 0 0 0 23.96 21.4A7.2 7.2 0 0 1 16 22.45A7.2 7.2 0 0 1 8.04 21.4A12.4 12.4 0 0 0 16 27.98z"/><circle class="mark-one" cx="16" cy="16" r="9.8" stroke="var(--fg)" stroke-width="5.2" opacity="0"/><circle cx="16" cy="16" r="3.2" fill="var(--red-light)"/></svg>

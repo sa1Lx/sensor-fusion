@@ -1,72 +1,164 @@
-/* Staged learning resources. */
+/* The study plan and the learning resources. Rows of pictures and text on one left edge, no cards.
+   Widths follow the page container that prose.css sets up. */
 
-.study-plan { padding: 20px 22px; margin: 4px 0 8px; font-size: 15.5px }
-.study-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 16px; margin-bottom: 12px }
-.study-head strong { font-size: 16px }
-#study-count { font: var(--mono); color: var(--muted) }
-.study-plan p { margin: 14px 0 6px }
-.study-plan small, .resource small { font-size: 13.5px; color: var(--muted) }
+/* ---------- Study plan ---------- */
 
-.stage > h3 { display: flex; align-items: baseline; gap: 14px; margin-top: 48px }
-.stage > h3 span { font: 500 13px/1 var(--font-mono); color: var(--red) }
-
-.resource { margin: 14px 0; padding: 20px 22px; font-size: 15px; line-height: 1.6; transition: border-color var(--base) var(--ease) }
-.resource:hover { border-color: var(--border-strong) }
-.resource.featured { border-color: var(--border-strong); box-shadow: inset 0 2px 0 var(--red) }
-.card-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px }
-.resource:has(.player):not(.featured, .playing) .card-content { grid-template-columns: 36% 1fr }
-.card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 12.5px; color: var(--muted) }
-.card-meta > * + *::before { content: ''; display: inline-block; width: 1px; height: 10px; margin: 0 10px; background: var(--border-strong) }
-.card-meta b { color: var(--fg); font-weight: 600 }
-.resource.optional .card-meta b { color: var(--muted) }
-.resource h4 { margin: 8px 0 3px; font: 600 18px/1.32 var(--font-sans); letter-spacing: -0.012em }
-.resource.featured h4 { font-size: 21px }
-.resource h4 a:hover { color: var(--red) }
-.resource a .lucide { display: inline; vertical-align: -2px; width: 15px; height: 15px; color: var(--muted); transition: transform var(--base) var(--ease), color var(--fast) }
-.resource a:hover .lucide { color: var(--red); transform: translate(2px, -2px) }
-.stage .resource p { margin: 10px 0 0 }
-.stage .resource .prompt {
-  margin: 16px 0 14px; padding-left: 14px; border-left: 1px solid var(--amber);
-  font-weight: 500; color: var(--fg);
+.study-plan { display: grid; grid-template-columns: minmax(0, 1fr); gap: 30px 48px; margin: 0 0 1.5rem; background: none }
+p + .study-plan { margin-top: 3.6rem }
+.study-head { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 6px 18px }
+.study-head strong { margin-left: -0.03em; font: 900 clamp(4rem, 23cqi, 13rem)/0.74 var(--font-display); color: var(--fg) }
+.study-head span { font-weight: 700; font-size: 1.25rem; line-height: 1.1; color: var(--fg) }
+.study-guide { max-width: var(--measure) }
+.study-guide p:last-child { margin: 0 }
+.study-progress { display: grid; grid-template-columns: 1fr auto; gap: 14px 24px; align-items: baseline }
+/* One block for every resource. A tick lights the next one. */
+.study-progress progress {
+  grid-column: 1 / -1; height: 22px;
+  --step: calc((100% + 4px) / var(--items));
+  mask: linear-gradient(90deg, #000 calc(100% - 4px), #0000 0) 0 0 / var(--step) 100%;
 }
-.card-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; margin-top: 4px; border-top: 1px solid var(--border); font-size: 13.5px }
-.card-actions label { display: flex; align-items: center; gap: 10px; padding: 4px 8px 4px 0; color: var(--copy) }
-.card-actions label:has(:checked) { color: var(--muted) }
-.card-actions a { display: inline-flex; align-items: center; gap: 8px; color: var(--fg); text-align: right }
-.card-actions a:hover { color: var(--red) }
-.card-actions .host { font: var(--mono); font-size: 11.5px; color: var(--faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24ch }
-.takeaway { margin: 18px 0 0; padding-left: 14px; border-left: 1px solid var(--border-strong); font-size: 15px; color: var(--copy) }
-.takeaway strong { margin-right: 6px }
+#study-count { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--fg) }
+.study-progress small { grid-row: 2; font-size: 1rem; color: var(--muted) }
 
-.player { position: relative; align-self: start; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius); background: #050607 }
+/* ---------- Stages ---------- */
+
+/* The stages are a real order, so the number is as large as a poster. It turns red once everything in it is ticked. */
+.stage > h3 { display: flex; align-items: flex-end; gap: 22px; margin: 6.5rem 0 2.2rem; font: 850 clamp(1.9rem, 4cqi, 2.6rem)/0.96 var(--font-display) }
+.stage > h3 span { flex: none; margin-left: -0.03em; font-size: clamp(min(6.4rem, 26cqi), 14cqi, 9.4rem); font-weight: 900; line-height: 0.74 }
+.stage:not(:has(.resource input:not(:checked))) > h3 span { color: var(--red-light) }
+
+/* ---------- Rows ---------- */
+
+.resource { margin: 0; background: none }
+.resource + .resource { margin-top: 3.6rem }
+.card-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px 40px }
+.resource h4 { margin: 0; font: 700 1.5rem/1.22 var(--font-sans); letter-spacing: -0.005em }
+.resource h4 a { text-decoration: underline 3px transparent; text-underline-offset: 5px; transition: text-decoration-color var(--fast) var(--ease) }
+.resource h4 a:hover { text-decoration-color: currentColor }
+.card-meta { margin-top: 10px; font-size: 1.0625rem; line-height: 1.4; color: var(--copy) }
+.card-meta b { color: var(--fg); font-weight: 700 }
+.resource small { display: block; margin-top: 2px; font-size: 1.0625rem; line-height: 1.4; color: var(--muted) }
+.card-text { max-width: var(--measure) }
+.card-text p { margin: 0; font-size: 1.125rem; line-height: 1.55 }
+.card-text p + p { margin-top: 0.9em }
+.card-text .prompt { font-weight: 700; line-height: 1.4; color: var(--fg); text-wrap: balance }
+.corrections { color: var(--muted) }
+.corrections b { color: var(--fg) }
+
+.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 34px; margin-top: 18px; font-size: 1.0625rem; font-weight: 700 }
+.card-actions label { display: flex; align-items: center; gap: 14px; min-height: 48px; color: var(--fg) }
+.card-actions input { width: 32px; height: 32px }
+.card-actions input::after { width: 17px; height: 9px; margin-top: -5px; border-width: 0 0 4px 4px }
+.card-actions a { display: inline-block; padding: 10px 0; line-height: 28px; color: var(--fg); text-decoration: underline 3px; text-underline-offset: 7px; text-decoration-color: var(--border-strong) }
+.card-actions a:hover { text-decoration-color: currentColor }
+.card-actions .host { font-weight: 400; white-space: nowrap }
+
+/* Supplementary reading is lighter and smaller. */
+.optional h4 { font-size: 1.25rem; font-weight: 600 }
+.optional .card-meta b { font-weight: 400; color: inherit }
+.optional .card-text p { font-size: 1.0625rem }
+.optional .card-text .prompt { font-weight: 600 }
+
+/* What has been ticked steps back. */
+.resource:has(.card-actions :checked) :is(h4, .prompt, .card-meta b) { color: var(--muted) }
+.resource:has(.card-actions :checked) :is(.player, .sign):not(:hover, :focus-within) { opacity: 0.5 }
+
+.stage .takeaway { margin: 3.4rem 0 0; padding: 26px 30px 28px; background: var(--panel); font-size: 1.25rem; line-height: 1.45; color: var(--fg) }
+.takeaway strong { display: block; margin-bottom: 4px; font: 850 1.5rem/1 var(--font-display) }
+
+/* ---------- Posters ---------- */
+
+/* A poster stands in the light of the two lamps: blue from the left, yellow from the right, white
+   where both arrive. Its own colours come up when the reader reaches for it, because on this site
+   a colour means something. */
+.player, .sign { position: relative; align-self: start; aspect-ratio: 16 / 9; background: #000 }
+.player button { position: relative; isolation: isolate }
 .player button, .player iframe, .player img { display: block; width: 100%; height: 100%; border: 0; object-fit: cover }
-.player img { transition: transform var(--slow) var(--ease), opacity var(--base) }
-.player button:hover img { transform: scale(1.03); opacity: 0.86 }
+.player img { filter: grayscale(1) contrast(1.08); transition: filter var(--base) var(--ease) }
+.player button::after {
+  content: ''; position: absolute; inset: 0; mix-blend-mode: multiply;
+  background: linear-gradient(100deg, #1f5cff 4%, #fff 46% 56%, #ffc000 98%);
+  transition: opacity var(--base) var(--ease);
+}
+.player button:is(:hover, :focus-visible) img { filter: none }
+.player button:is(:hover, :focus-visible)::after { opacity: 0 }
 .player button[hidden], .close-player { display: none }
-.player button:focus-visible { outline-offset: -4px }
-.player span, .player time { position: absolute; color: #fff }
-.player span { top: 50%; left: 50%; display: grid; place-items: center; width: 52px; height: 52px; transform: translate(-50%, -50%); border-radius: 50%; background: #090a0bcc; box-shadow: inset 0 0 0 1px #fff5; transition: background-color var(--base) var(--ease) }
-.player span svg { fill: currentColor; width: 18px; height: 18px; margin-left: 2px }
-.player button:hover span { background: var(--red) }
-.player time { right: 8px; bottom: 8px; padding: 2px 6px; border-radius: 3px; background: #000c; font: var(--mono) }
-.playing .close-player { display: block; justify-self: end; font-size: 13.5px; color: var(--red) }
 
-.chapters { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px }
-.chapters a { padding: 7px 11px; font-size: 13.5px; color: var(--fg); text-decoration: none !important; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg) }
-.chapters a:hover { border-color: var(--red) }
-.chapters b { margin-right: 4px; font: var(--mono); color: var(--red) }
-.corrections { font-size: 13.5px; color: var(--copy) }
-.corrections b { margin-right: 6px; color: var(--fg) }
+/* The key that starts it stands in the corner with the running time beside it. */
+.player { --key: 64px }
+.optional .player { --key: 48px }
+.player :is(span, time) { position: absolute; z-index: 1; bottom: 0; height: var(--key) }
+.player span { left: 0; z-index: 2; width: var(--key); background: #f5f5f1; transition: transform var(--fast) var(--ease), box-shadow var(--fast) var(--ease) }
+.player span::before { content: ''; position: absolute; inset: 0; margin: auto; width: 36%; height: 44%; translate: 6% 0; background: #101214; clip-path: polygon(0 0, 100% 50%, 0 100%) }
+.player time { left: var(--key); display: grid; place-items: center; padding: 0 0.8em; background: #000; color: #fff; font: 700 1.25rem/1 var(--font-sans); font-variant-numeric: tabular-nums }
+.optional .player time { font-size: 1.0625rem }
+.player button:is(:hover, :focus-visible) span { transform: translateY(-6px); box-shadow: -7px 7px 0 var(--blue-light), 7px 7px 0 var(--yellow-light) }
+.player button:active span { transform: none; box-shadow: none }
 
-/* Unstaged list */
-.resource.linked { display: flex; gap: 16px; color: var(--copy) }
-.resource.linked strong { display: block; margin: 4px 0; font-size: 16.5px }
-.resource.linked > .lucide { margin-left: auto }
-.tile { display: grid; place-content: center; width: 38px; height: 38px; flex: none; border-radius: var(--radius); background: var(--tint); color: var(--red) }
+/* The address of an article in standing letters. They throw their two shadows when the lamps find them. */
+.sign { display: flex; align-items: flex-end; overflow: hidden; container-type: inline-size; padding: 0 6% 5% }
+.sign span {
+  font: 900 min(calc(188cqi / var(--letters)), 24cqi)/0.84 var(--font-display); color: #f5f5f1;
+  transition: text-shadow var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.sign:hover span, .resource:has(h4 a:is(:hover, :focus-visible)) .sign span { transform: translateY(-4px); text-shadow: -0.05em 0.05em 0 var(--blue-light), 0.05em 0.05em 0 var(--yellow-light) }
 
-@media (max-width: 740px) {
-  .study-plan, .resource { padding: 16px }
-  .resource:has(.player):not(.featured, .playing) .card-content { grid-template-columns: minmax(0, 1fr) }
-  .resource.featured h4 { font-size: 19px }
-  .card-actions .host, .tile { display: none }
+.playing .close-player { display: inline-flex; align-items: center; justify-self: start; min-height: 48px; padding: 0 20px; background: var(--panel); font-weight: 700; font-size: 1.0625rem }
+.close-player:hover { background: var(--hover) }
+
+/* ---------- Chapters ---------- */
+
+.chapters { display: flex; flex-direction: column; gap: 3px; font-size: 1.0625rem }
+.chapters a {
+  display: flex; align-items: center; gap: 16px; min-height: 48px; padding: 8px 18px;
+  background: var(--panel); color: var(--copy); transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.chapters b { font-size: 1.1875rem; font-variant-numeric: tabular-nums; color: var(--fg) }
+.chapters a:hover { background: var(--paint); color: var(--on-paint) }
+.chapters a:hover b { color: inherit }
+/* The picture beside it would cover one side of the ring. */
+.chapters a:focus-visible { position: relative; z-index: 1 }
+
+@container page (min-width: 56rem) {
+  .study-plan { grid-template-columns: auto minmax(0, 1fr); align-items: end }
+  .study-head { display: block }
+  .study-head span { display: block; margin-top: 18px }
+  .study-progress { grid-column: 1 / -1 }
+
+  .resource:not(.playing) .card-content { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); grid-template-rows: auto 1fr }
+  .resource.optional:not(.playing) .card-content { grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) }
+  .resource:not(.featured, .playing) :is(.player, .sign) { grid-row: 1 / 3 }
+
+  .featured h4 { font-size: 1.75rem }
+  .featured .player { grid-column: 1 / -1 }
+  /* The chapters hang on the edge of the picture. Their heights are their share of the video. */
+  .resource.featured:has(.chapters):not(.playing) .card-content { grid-template-columns: minmax(0, 27rem) minmax(0, 1fr) minmax(0, 15rem) }
+  .featured:has(.chapters):not(.playing) .player { grid-column: 1 / 3 }
+  .featured:has(.chapters):not(.playing) .chapters { grid-column: 3; margin-left: -37px }
+  .featured:has(.chapters):not(.playing) .chapters a { flex: var(--share) 0 0 }
+  .featured:has(.chapters):not(.playing) .card-text { grid-column: 2 / 4 }
+
+  .stage .takeaway { display: grid; grid-template-columns: 9rem minmax(0, 40rem); align-items: baseline }
+  .takeaway strong { margin: 0 }
+}
+
+/* ---------- Unstaged list ---------- */
+
+.resource.linked { display: block; max-width: var(--measure); margin-top: 2rem; font-size: 1.125rem; color: var(--copy) }
+.resource.linked strong { display: block; font-size: 1.25rem; line-height: 1.3; text-decoration: underline 3px; text-underline-offset: 5px; text-decoration-color: var(--border-strong) }
+.resource.linked:hover strong { text-decoration-color: currentColor }
+.resource.linked .card-meta { display: block; margin: 6px 0 4px; color: var(--muted) }
+
+/* ---------- Paper ---------- */
+
+/* A printed list needs the addresses, because nobody can follow a link on paper. */
+@media print {
+  .player, .sign, .chapters, .study-progress, .card-actions { display: none }
+  .study-head strong { font-size: 7.4rem }
+  .stage { break-inside: avoid }
+  .stage > h3 { margin: 2.4rem 0 1.4rem; padding-top: 0.8rem }
+  .stage > h3 span { font-size: 4.6rem }
+  .resource + .resource { margin-top: 2rem }
+  .resource h4 a::after { content: attr(href); display: block; margin-top: 4px; font-weight: 400; font-size: 0.9375rem; line-height: 1.35; overflow-wrap: anywhere; color: var(--muted) }
+  .stage .takeaway { margin-top: 1.2rem; padding: 0; font-size: 1.125rem }
 }

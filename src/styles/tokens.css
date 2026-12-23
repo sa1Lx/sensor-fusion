@@ -1,51 +1,68 @@
-/* Design tokens. Lesson styles in content/day-NN/media read the short names
-   (--bg, --panel, --fg, --copy, --muted, --border, --red, --tint, --hover, --mono),
+/* Design tokens. See docs/design.md for the idea behind them.
+   Lesson styles in content/day-NN/media read the short names (--bg, --panel, --fg,
+   --copy, --muted, --border, --red, --tint, --hover, --mono, --amber, --axis-*),
    so treat those as a public interface. */
 
-:root {
+:root, .always-dark {
   color-scheme: dark;
 
-  /* Surfaces, darkest first */
-  --bg: #090a0b;
-  --side: #0c0d0f;
-  --panel: #111315;
-  --raised: #191b1e;
-  --hover: #1e2124;
-  --border: #25282c;
-  --border-strong: #3b3f44;
+  /* Asphalt. The stage itself is true black: no light, no picture. */
+  --bg: #1d2023;
+  --side: #191c1f;
+  --panel: #272b2f;
+  --raised: #32373c;
+  --hover: #343a40;
+  --border: #3c4248;
+  --border-strong: #5d656d;
 
   /* Text */
-  --fg: #f2f1ed;
-  --copy: #c8c9c9;
-  --muted: #9ca0a4;
-  --faint: #6f7479;
+  --fg: #f5f5f1;
+  --copy: #d9dbdb;
+  --muted: #a9afb4;
+  --faint: #8a9197;
 
-  /* Signal colours. Vermilion marks the estimate and the x axis. Amber marks raw measurements and cautions. */
-  --red: #ff4025;
-  --red-ink: #ff5b43;
-  --on-red: #140502;
-  --tint: #2a1410;
-  --amber: #e9a23b;
-  --amber-tint: #261c0c;
-  --alu: #b7bbc0;
-  --axis-x: #ff4025;
-  --axis-y: #7cc98a;
-  --axis-z: #6aa7f5;
-  --grid: #ffffff0b;
+  /* The two lamps. Blue is the IMU, yellow is wheel speed. */
+  --blue: #6ea0ff;
+  --blue-light: #2f6dff;
+  --yellow: #ffcb24;
+  --yellow-light: #ffc400;
 
-  /* Type */
-  --font-display: 'Archivo', 'Arial Nova', 'Helvetica Neue', Arial, sans-serif;
-  --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  --mono: 500 12px/1.4 var(--font-mono);
+  /* Racing red marks the estimate and the place you have reached. Nothing else. */
+  --red: #ff5a4c;
+  --red-light: #e3131b;
+  --red-ink: #ff7467;
+  --on-red: #ffffff;
+  --tint: #3a2524;
+
+  /* Paint: solid buttons and marks. */
+  --paint: #f5f5f1;
+  --on-paint: #101214;
+
+  /* Older names, kept for lesson styles. */
+  --amber: var(--yellow);
+  --amber-tint: #39321d;
+  --alu: #c3c7ca;
+  --axis-x: #ff5a4c;
+  --axis-y: #58c98b;
+  --axis-z: #6ea0ff;
+  --grid: #ffffff12;
+}
+
+:root {
+  /* Type. Big Shoulders speaks, Atkinson Hyperlegible explains. The Greek falls back to the equation faces. */
+  --font-display: 'Big Shoulders', 'Arial Narrow', 'Roboto Condensed', Impact, sans-serif;
+  --font-sans: 'Atkinson Hyperlegible Next', 'KaTeX_Main', 'KaTeX_Math', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Atkinson Hyperlegible Mono', 'KaTeX_Main', ui-monospace, Consolas, monospace;
+  /* Labels and values in lesson tools. The name is historic: the face is no longer monospaced. */
+  --mono: 600 14px/1.4 var(--font-sans);
 
   /* Layout */
-  --bar: 60px;
-  --sidebar: 292px;
-  --measure: 45rem;
-  --gutter: clamp(20px, 4.5vw, 72px);
-  --radius: 4px;
-  --radius-lg: 8px;
+  --bar: 64px;
+  --sidebar: 296px;
+  --measure: 42rem;
+  --gutter: clamp(20px, 4.4vw, 72px);
+  --radius: 0px;
+  --radius-lg: 0px;
 
   /* Motion. One family of curves and three durations for the whole site. */
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -53,43 +70,55 @@
   --fast: 140ms;
   --base: 260ms;
   --slow: 620ms;
+
+  /* What lifts off the page throws two shadows, one from each lamp. */
+  --lift: -5px 5px 0 var(--blue-light), 5px 5px 0 var(--yellow-light);
+  --lift-high: -9px 9px 0 var(--blue-light), 9px 9px 0 var(--yellow-light);
 }
 
+/* Concrete in daylight. */
 :root.light {
   color-scheme: light;
-  --bg: #f5f4f1;
-  --side: #efeeea;
-  --panel: #fbfaf8;
-  --raised: #ebe9e4;
-  --hover: #e6e4de;
-  --border: #d9d6cf;
-  --border-strong: #b9b6ae;
-  --fg: #131517;
-  --copy: #2c3034;
-  --muted: #5a6066;
-  --faint: #81868b;
-  --red: #c7290f;
-  --red-ink: #a82009;
-  --on-red: #fff8f5;
-  --tint: #fbe4dd;
-  --amber: #8f5600;
-  --amber-tint: #f6ead2;
-  --alu: #6d7278;
-  --axis-x: #c7290f;
-  --axis-y: #2f7d43;
-  --axis-z: #23609f;
-  --grid: #1315170d;
+  --bg: #dfe1e0;
+  --side: #d5d8d7;
+  --panel: #ecedec;
+  --raised: #f8f8f7;
+  --hover: #cdd1d0;
+  --border: #bfc4c4;
+  --border-strong: #868e92;
+  --fg: #121416;
+  --copy: #24292c;
+  --muted: #4c545a;
+  --faint: #626b71;
+  --blue: #1746cc;
+  --blue-light: #2f6dff;
+  --yellow: #6f5200;
+  --yellow-light: #ffc400;
+  --red: #bd0f17;
+  --red-light: #d3121a;
+  --red-ink: #960b12;
+  --on-red: #ffffff;
+  --tint: #f0cfcb;
+  --paint: #121416;
+  --on-paint: #f5f5f1;
+  --amber: #6f5200;
+  --amber-tint: #f1e2b0;
+  --alu: #5d656a;
+  --axis-x: #bd0f17;
+  --axis-y: #146c3c;
+  --axis-z: #1746cc;
+  --grid: #1214161a;
 }
 
-/* Sections that stay dark in both themes, such as the 3D stage. */
-.always-dark {
+/* The 3D stage and everything on it stay dark in both themes. */
+:root.light .always-dark {
   color-scheme: dark;
-  --bg: #090a0b; --side: #0c0d0f; --panel: #111315; --raised: #191b1e; --hover: #1e2124;
-  --border: #25282c; --border-strong: #3b3f44;
-  --fg: #f2f1ed; --copy: #c8c9c9; --muted: #9ca0a4; --faint: #6f7479;
-  --red: #ff4025; --red-ink: #ff5b43; --on-red: #140502; --tint: #2a1410;
-  --amber: #e9a23b; --amber-tint: #261c0c; --alu: #b7bbc0;
-  --axis-x: #ff4025; --axis-y: #7cc98a; --axis-z: #6aa7f5; --grid: #ffffff0b;
-  background: var(--bg);
-  color: var(--fg);
+  --bg: #1d2023; --side: #191c1f; --panel: #272b2f; --raised: #32373c; --hover: #343a40;
+  --border: #3c4248; --border-strong: #5d656d;
+  --fg: #f5f5f1; --copy: #d9dbdb; --muted: #a9afb4; --faint: #8a9197;
+  --blue: #6ea0ff; --yellow: #ffcb24; --red: #ff5a4c; --red-light: #e3131b; --red-ink: #ff7467; --on-red: #ffffff; --tint: #3a2524;
+  --paint: #f5f5f1; --on-paint: #101214;
+  --amber: #ffcb24; --amber-tint: #39321d; --alu: #c3c7ca;
+  --axis-x: #ff5a4c; --axis-y: #58c98b; --axis-z: #6ea0ff; --grid: #ffffff12;
 }
+.always-dark { color: var(--fg) }

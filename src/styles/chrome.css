@@ -1,190 +1,252 @@
-/* Header, lesson sidebar, search and footer. */
+/* The frame around every page: header, lesson sidebar, search and footer.
+   Solid asphalt without lines, glass or grey shadows, so that the stage and the text do the talking. */
+
+:root {
+  /* The widest a table, a figure or a tool gets, and the one left edge that everything on a page hangs from. */
+  --wide: 64rem;
+  --inset: max(var(--gutter), (100% - var(--wide)) / 2);
+  --sidebar: 18.5rem;
+}
+/* A big window gets bigger type, not longer lines. All of a lesson is measured in rem and grows with it. */
+html:not([data-kind=home]) body { font-size: 1.0625rem }
+@media (min-width: 2200px) {
+  html:not([data-kind=home]) { font-size: 118.75% }
+}
+
+/* The frame stands still while the lights go down and come up between two pages. Its words change at once,
+   because two lists that dissolve into each other cannot be read. */
+.bar { view-transition-name: bar }
+#sidebar { view-transition-name: sidebar }
+::view-transition-old(bar), ::view-transition-old(sidebar) { animation: none; opacity: 0 }
+::view-transition-new(bar), ::view-transition-new(sidebar) { animation: none }
+::view-transition-old(sidebar):only-child { animation: lights-down 160ms var(--ease) both; opacity: 1 }
+::view-transition-new(sidebar):only-child { animation: lights-up 420ms var(--ease) both }
 
 .bar {
   position: fixed; inset: 0 0 auto; z-index: 20; height: var(--bar);
-  display: flex; align-items: center; gap: 6px;
-  padding: 0 clamp(12px, 2vw, 24px);
-  background: color-mix(in srgb, var(--bg) 94%, transparent);
-  backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2);
-  border-bottom: 1px solid var(--border);
-  transition: background-color var(--base) var(--ease), border-color var(--base) var(--ease);
+  display: flex; align-items: center; gap: 4px; padding: 0 12px;
+  background: var(--side); color: var(--fg);
 }
-/* Over the homepage stage the bar starts clear and gains its surface after the first scroll. */
-.bar[data-kind=home]:not(.scrolled) { background: transparent; border-color: transparent; backdrop-filter: none; -webkit-backdrop-filter: none }
+.bar .lucide, #finder .lucide, #sidebar .lucide { stroke-width: 2.2; stroke-linecap: square; stroke-linejoin: miter }
 
 .brand {
-  display: flex; align-items: center; gap: 10px; margin-right: auto; padding: 6px 8px 6px 4px;
-  font: 600 16px/1 var(--font-display); font-stretch: 112%; letter-spacing: -0.01em; white-space: nowrap;
-  border-radius: var(--radius);
+  display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px 0 6px;
+  font: 850 1.5rem/1 var(--font-display); white-space: nowrap;
 }
-.brand svg { width: 30px; height: 30px; flex: none }
-.brand .mark-ring { transition: transform var(--slow) var(--ease) }
-.brand:hover .mark-ring { transform: rotate(-62deg) }
+.mark { flex: none; overflow: visible }
+.brand .mark { width: 34px; height: 34px }
+/* Under the pointer the two rings slide into register and their light adds up to white. */
+.mark * { transition: transform var(--base) var(--ease), opacity var(--fast) var(--ease) }
+:is(.brand, .foot-brand):is(:hover, :focus-visible) .mark-blue { transform: translateX(3.2px) }
+:is(.brand, .foot-brand):is(:hover, :focus-visible) .mark-yellow { transform: translateX(-3.2px) }
+:is(.brand, .foot-brand):is(:hover, :focus-visible) .mark-one { opacity: 1 }
 
-.crumb {
-  display: flex; align-items: center; gap: 10px; margin-right: auto; padding-left: 18px;
-  border-left: 1px solid var(--border);
-  font-size: 14px; color: var(--muted); white-space: nowrap; min-width: 0;
-}
-.crumb a { color: var(--copy) }
-.crumb a:hover { color: var(--fg) }
-.crumb .lucide { width: 14px; height: 14px; color: var(--faint) }
-.crumb + #search { margin-left: 0 }
-.bar:has(.crumb) .brand { margin-right: 14px }
+/* On a lesson the day stands beside the name. The way back is the name itself. */
+.crumb { font: 700 1.5rem/1 var(--font-display); color: var(--muted); white-space: nowrap }
 
-.bar-links { display: flex; align-items: center; gap: 2px; margin-right: 6px }
-.bar-links a { padding: 9px 12px; font-size: 14px; color: var(--copy); border-radius: var(--radius) }
-.bar-links a:hover { color: var(--fg); background: var(--hover) }
+.bar-links { display: flex; margin: 0 8px 0 auto }
+.bar-links a { display: flex; align-items: center; min-height: 44px; padding: 0 14px; font-weight: 600 }
 
 #search {
-  display: flex; align-items: center; gap: 10px; width: 210px; height: 38px; padding: 0 8px 0 12px;
-  font-size: 13.5px; color: var(--muted);
-  border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 70%, transparent);
+  display: flex; align-items: center; gap: 12px; width: 14.75rem; height: 44px; margin: 0 4px 0 auto; padding: 0 14px;
+  background: var(--panel); color: var(--copy); font-weight: 600;
 }
-#search:hover { color: var(--fg); border-color: var(--border-strong) }
-#search .lucide { width: 16px; height: 16px }
+.bar-links + #search { margin-left: 0 }
+/* A hint for the eye. The button tells assistive technology its shortcut with aria-keyshortcuts. */
 #search kbd { margin-left: auto }
+#search kbd::before { content: attr(data-keys) }
+#search:hover { background: var(--hover); color: var(--fg) }
+
 #theme .lucide-sun, :root.light #theme .lucide-moon { display: none }
 :root.light #theme .lucide-sun { display: block }
 /* Sound is off until the reader presses this. The crossed speaker shows the off state. */
 #sound .lucide-volume-2, #sound[aria-pressed=true] .lucide-volume-x { display: none }
 #sound[aria-pressed=true] .lucide-volume-2 { display: block }
-#sound[aria-pressed=true] { color: var(--fg) }
 
 #reading {
-  position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px;
-  background: var(--red); transform: scaleX(var(--read, 0)); transform-origin: left;
+  position: absolute; left: 0; bottom: 0; width: 100%; height: 4px;
+  background: var(--red-light); transform: scaleX(var(--read, 0)); transform-origin: left;
 }
 
-/* Sidebar */
+/* Over the homepage picture the header has no surface of its own. The picture is dark in both themes. */
+.bar[data-kind=home] { background: none }
+/* Words that scroll up fall into the dark before they reach the header. The first screen stays clear. */
+.bar[data-kind=home]::before {
+  content: ''; position: absolute; inset: 0 0 -40px; z-index: -1; pointer-events: none; opacity: 0;
+  background: linear-gradient(#000 0, #000000e8 38%, #00000080 68%, #0000); transition: opacity var(--slow) var(--ease);
+}
+.bar[data-kind=home].scrolled::before { opacity: 1 }
+/* In daylight the frame is close to the usual hover tone, so a row under the pointer goes one step darker. */
+:root.light .bar, :root.light #sidebar { --hover: #c2c9c8 }
+:root.light .bar[data-kind=home] { --side: #191c1f; --panel: #272b2f; --hover: #343a40; --fg: #f5f5f1; --copy: #d9dbdb; --muted: #a9afb4 }
+.bar[data-kind=home] :is(#search, .square) { background: none; color: var(--fg) }
+.bar[data-kind=home] #search kbd { display: none }
+.bar[data-kind=home] :is(a, #search, .square):is(:hover, :focus-visible) { background: var(--side) }
+
+/* ---------- Sidebar ---------- */
+
 #sidebar {
   position: fixed; inset: var(--bar) auto 0 0; z-index: 15; width: var(--sidebar);
-  display: flex; flex-direction: column; overflow: auto; overscroll-behavior: contain;
-  padding: 22px 14px 0; font-size: 14px;
-  background: var(--side); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin;
+  background: var(--side);
   transition: transform var(--base) var(--ease), visibility var(--base);
 }
-#sidebar nav { padding-bottom: 36px }
-#sidebar .home {
-  display: flex; align-items: center; gap: 11px; padding: 9px 12px;
-  color: var(--copy); font-weight: 500; border-radius: var(--radius);
-}
-#sidebar .home:hover { color: var(--fg); background: var(--hover) }
-#sidebar .label { margin: 26px 12px 8px; font-size: 12.5px; color: var(--faint) }
+#sidebar nav { padding: 16px 0 32px }
+#sidebar :is(a, summary):focus-visible { outline-offset: -3px }
+#sidebar .home { display: block; padding: 10px 24px; font: 850 1.5rem/1.1 var(--font-display) }
+.nav-day { position: relative; margin-top: 6px }
+.nav-title { display: block; padding: 10px 64px 10px 24px; line-height: 1.3; font-size: 1rem; color: var(--muted) }
+.nav-title span { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; font: 850 1.5rem/1.1 var(--font-display); color: var(--fg) }
+.nav-day.here .nav-title { color: var(--copy); font-weight: 600 }
+:is(#sidebar .home, .nav-title):hover { background: var(--hover); color: var(--fg) }
 
-#sidebar details { border-top: 1px solid var(--border) }
-#sidebar details:last-of-type { border-bottom: 1px solid var(--border) }
-#sidebar summary {
-  display: flex; align-items: center; gap: 10px; padding: 12px;
-  list-style: none; font: 500 12.5px/1 var(--font-mono); color: var(--muted);
+/* The tick appears once a day is complete. */
+.done-mark { display: none; width: 18px; height: 18px; background: var(--red-light) }
+.done-mark.done { display: grid; place-content: center }
+.done-mark.done::after {
+  content: ''; content: '' / 'complete'; width: 10px; height: 5px; margin-top: -3px;
+  border: solid #fff; border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg);
 }
-#sidebar summary::-webkit-details-marker { display: none }
-#sidebar summary:hover { color: var(--fg) }
-#sidebar summary .lucide { width: 15px; height: 15px; margin-left: auto; color: var(--faint); transition: transform var(--base) var(--ease) }
-#sidebar details:not([open]) summary .lucide { transform: rotate(-90deg) }
-#sidebar details:has(.nav-title.here) summary { color: var(--red) }
-.done-mark { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--border-strong); transition: background-color var(--base) var(--ease), box-shadow var(--base) var(--ease) }
-.done-mark.done { background: var(--red); box-shadow: none }
 
-.nav-title {
-  display: block; padding: 0 12px 10px; margin-top: -2px;
-  font: 600 14.5px/1.35 var(--font-sans); color: var(--fg);
-}
-.nav-title:hover { color: var(--red) }
-.topics { margin: 2px 0 14px 12px; border-left: 1px solid var(--border) }
-.topics a {
-  display: block; padding: 6px 10px 6px 14px; margin-left: -1px;
-  font-size: 13.5px; line-height: 1.4; color: var(--muted);
-  border-left: 1px solid transparent; border-radius: 0 var(--radius) var(--radius) 0;
-}
-.topics a:hover { color: var(--fg); background: var(--hover) }
-.topics a.current { color: var(--fg); border-left-color: var(--red) }
+.nav-day summary { position: absolute; top: 4px; right: 8px; display: grid; place-content: center; width: 44px; height: 44px; list-style: none; color: var(--muted) }
+.nav-day summary::-webkit-details-marker { display: none }
+.nav-day summary:hover { background: var(--hover); color: var(--fg) }
+.nav-day summary .lucide { transition: transform var(--base) var(--ease) }
+.nav-day details:not([open]) summary .lucide { transform: rotate(-90deg) }
 
-.progress {
-  margin-top: auto; padding: 16px 12px 22px; font-size: 13px; color: var(--copy);
-  border-top: 1px solid var(--border); background: var(--side); position: sticky; bottom: 0;
+.topics { padding: 2px 0 14px }
+.topics a { display: block; padding: 7px 20px 7px 24px; font-size: 1rem; line-height: 1.35; color: var(--muted) }
+.topics a:hover { background: var(--hover); color: var(--fg) }
+.topics a[aria-current] { background: var(--panel); box-shadow: inset 6px 0 0 var(--red-light); color: var(--fg) }
+
+.progress { position: sticky; bottom: 0; margin-top: auto; padding: 18px 24px 24px; background: var(--side) }
+.progress div { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; font-size: 1rem; color: var(--copy) }
+#count { font: 850 1.5rem/1 var(--font-display); color: var(--fg) }
+/* One piece of the bar for each day. */
+.progress progress {
+  --piece: calc((100% + 4px) / var(--days, 1)); height: 10px;
+  mask: repeating-linear-gradient(90deg, #000 0 calc(var(--piece) - 4px), #0000 0 var(--piece));
 }
-.progress div { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px }
-#count { font: var(--mono); color: var(--muted) }
+.progress progress::-webkit-progress-value { background: var(--red-light) }
+.progress progress::-moz-progress-bar { background: var(--red-light) }
 
 #shade { display: none }
 
-/* Search */
+/* ---------- Search ---------- */
+
 dialog#finder {
-  width: min(600px, 94vw); padding: 0; margin-top: 14vh;
-  color: var(--fg); background: var(--panel);
-  border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
-  box-shadow: 0 30px 80px #000a;
+  width: min(720px, 100vw - 44px); max-height: none; margin: 12vh auto auto; padding: 0; border: 0; overflow: visible;
+  background: var(--panel); color: var(--fg); box-shadow: var(--lift-high);
 }
-dialog#finder::backdrop { background: #050607c4; backdrop-filter: blur(3px) }
-dialog#finder[open] { animation: finder-in var(--base) var(--ease) }
-@keyframes finder-in { from { opacity: 0; transform: translateY(-8px) scale(0.985) } }
-#finder form { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 18px; border-bottom: 1px solid var(--border) }
-#finder form > .lucide { color: var(--muted) }
-#finder input { flex: 1; min-width: 0; height: 40px; background: none; border: 0; outline: none; font-size: 16px }
-#finder input::placeholder { color: var(--faint) }
-#results { max-height: min(52vh, 460px); overflow: auto; padding: 8px; font-size: 14.5px; color: var(--muted) }
+dialog#finder::backdrop { background: #000000b8 }
+#finder form { display: flex; align-items: center; gap: 14px; height: 80px; padding: 0 16px 0 24px; background: var(--raised) }
+#finder form > .lucide { width: 26px; height: 26px; color: var(--muted) }
+#finder input { flex: 1; min-width: 0; height: 100%; padding: 0; background: none; border: 0; outline: 0; font-size: 1.5rem; font-weight: 500; appearance: none }
+#finder input::-webkit-search-cancel-button { display: none }
+#finder input::placeholder { color: var(--muted); opacity: 1 }
+#results { max-height: min(56vh, 520px); overflow: auto; overscroll-behavior: contain; padding: 10px 0; scrollbar-width: thin }
 #results:empty { display: none }
-#results a { display: flex; align-items: baseline; gap: 14px; padding: 10px 12px; color: var(--fg); border-radius: var(--radius) }
-#results a:hover, #results a:focus-visible { background: var(--hover); outline: none }
-#results a span { flex: none; font: var(--mono); color: var(--red) }
-#results p { padding: 14px 12px }
+#results a { display: grid; grid-template-columns: 3.9rem minmax(0, 1fr); align-items: baseline; gap: 2px 20px; padding: 12px 24px; line-height: 1.35 }
+#results a:hover { background: var(--hover) }
+#results a:focus-visible { background: var(--hover); outline-offset: -3px }
+#results span { font: 850 1.35rem/1 var(--font-display); white-space: nowrap }
+#results strong { font-size: 1.125rem; font-weight: 650 }
+#results small { grid-column: 2; font-size: 1rem; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere }
+#results mark { background: none; color: var(--fg); font-weight: 650 }
+#results p { padding: 14px 24px 18px; color: var(--copy) }
 
-/* Footer */
+/* ---------- Footer ---------- */
+
 .site-footer {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px;
-  padding: 28px var(--gutter); margin-top: 96px;
-  border-top: 1px solid var(--border); font-size: 13.5px; color: var(--muted);
+  container-type: inline-size;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 28px 40px;
+  margin-top: 9rem; padding: 60px var(--inset) 34px; background: var(--side); color: var(--copy);
 }
-.foot-brand { display: flex; align-items: center; gap: 9px; font: 600 14px/1 var(--font-display); font-stretch: 112%; color: var(--copy) }
-.foot-brand svg { width: 22px; height: 22px }
-.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px }
-.site-footer a:hover { color: var(--fg) }
-.site-footer .credit { margin-left: auto }
+/* A lesson ends on a black stage, and the footer follows it directly. */
+.lesson-main .site-footer { margin-top: 0 }
+.foot-brand {
+  grid-column: 1 / -1; justify-self: start; display: flex; align-items: center; gap: 0.24em;
+  font: 850 clamp(2.4rem, 7cqi, 4.4rem)/0.9 var(--font-display); color: var(--fg); white-space: nowrap;
+}
+.foot-brand .mark { width: 0.92em; height: 0.92em }
+.site-footer nav { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-left: -4px }
+.site-footer nav a { padding: 10px 4px; font-size: 1.125rem; font-weight: 600; text-decoration: underline 2px transparent; text-underline-offset: 6px }
+.site-footer nav a:hover { color: var(--fg); text-decoration-color: currentColor }
+.site-footer .credit { padding: 10px 0; font-size: 0.94rem; color: var(--muted) }
+/* The homepage ends on the black of the stage, with the name from edge to edge. */
+html[data-kind=home] .site-footer { margin-top: 0; padding: 22vh var(--gutter) 40px; background: #000 }
+html[data-kind=home] .foot-brand { margin-bottom: 5vh; font-size: min(100cqi / 6.6, 17rem) }
 
-/* Disabled by default. See src/config/ads.ts. */
-.ad { margin: 56px auto; text-align: center; contain: layout }
+/* While it is held down, a control turns to paint, like the keys of the lesson tools. */
+:is(#search, .square, #sidebar .home, .nav-title, .nav-day summary, .topics a, #results a, .toc-inline :is(summary, a), .prev, .site-footer nav a, .bar[data-kind=home] :is(#search, .square, .bar-links a)):active {
+  background: var(--paint); color: var(--on-paint); text-decoration-color: #0000;
+}
+:is(#search, .nav-title, #results a):active :is(span, strong, small, mark, kbd) { color: inherit }
+.prev:active { box-shadow: 10px 0 var(--paint), -10px 0 var(--paint) }
+
+/* ---------- Advertising. Disabled by default, see src/config/ads.ts ---------- */
+
+.ad { margin: 56px 0; text-align: center; contain: layout }
 .ad-box { min-height: var(--ad-mobile) }
-.ad-label { display: block; margin-bottom: 8px; font-size: 11.5px; color: var(--faint) }
+.ad-label { display: block; margin-bottom: 8px; font-size: 0.85rem; color: var(--muted) }
 .ad-rail { display: none }
 /* Keep clear space between a unit and the completion control below it. */
 .ad-lesson-end { margin-bottom: 72px }
 @media (min-width: 741px) { .ad-box { min-height: var(--ad-desktop) } }
-/* The rail sits outside the reading column, starts below the lesson opening and never reaches the footer. */
+/* The rail stands to the right of the text from the end of the opening to the end of the lesson. Wide blocks make room for it. */
 @media (min-width: 1500px) {
-  .ad-rail { display: block; position: absolute; top: 760px; bottom: 0; left: calc(100% + 48px); width: 160px; margin: 0 }
+  .ad-rail { --rail: 160px; display: block; position: absolute; top: 0; bottom: 0; right: var(--gutter); width: var(--rail); margin: 0 }
   .ad-rail .ad-box { position: sticky; top: calc(var(--bar) + 32px) }
+  .lesson-body:has(> .ad-rail) { --wide: calc(100% - 208px) }
 }
-@media (min-width: 1820px) { .ad-rail { width: 300px } }
-@media print { .ad { display: none } }
+@media (min-width: 1820px) {
+  .ad-rail { --rail: 300px }
+  .lesson-body:has(> .ad-rail) { --wide: calc(100% - 348px) }
+}
 
+/* ---------- Narrow windows ---------- */
+
+@media (min-width: 961px) {
+  .bar[data-kind=home] #search { width: auto }
+  .nav-collapsed #sidebar { transform: translateX(-100%); visibility: hidden }
+  /* Beside an open sidebar the day stands exactly over the left edge of the text, like a running head. */
+  body:not(.nav-collapsed) .crumb { position: absolute; left: calc(var(--sidebar) + max(var(--gutter), (100% - var(--sidebar) - var(--wide)) / 2)) }
+}
 @media (max-width: 960px) {
   :root { --bar: 56px }
+  .bar { gap: 0; padding: 0 6px }
   .crumb, .bar-links { display: none }
-  .brand { margin-right: auto !important }
-  #search { width: 38px; padding: 0; justify-content: center; border-color: transparent; background: none; color: var(--copy) }
-  #search span, #search kbd { display: none }
-  #search .lucide { width: 18px; height: 18px }
-  #sidebar { width: min(320px, 88vw); transform: translateX(-102%); visibility: hidden; box-shadow: 30px 0 80px #0008 }
+  .bar .brand { font-size: 1.4rem }
+  .brand .mark { width: 30px; height: 30px }
+  .bar #search { width: 44px; margin: 0 0 0 auto; padding: 0; justify-content: center; background: none }
+  #search :is(span, kbd) { display: none }
+  #sidebar { width: min(340px, 100vw - 56px); transform: translateX(-100%); visibility: hidden }
   .open #sidebar { transform: none; visibility: visible }
-  .open #shade { display: block; position: fixed; inset: 0; z-index: 14; background: #050607b8 }
-  .site-footer .credit { margin-left: 0 }
+  .open #shade { display: block; position: fixed; inset: 0; z-index: 14; background: #000000b8 }
+  .topics a { padding-block: 11px }
+  .site-footer { grid-template-columns: minmax(0, 1fr); margin-top: 6rem; padding-top: 48px }
+  /* High enough that the keyboard of a phone leaves the results in view. */
+  dialog#finder { margin-top: 14px }
+  #results { max-height: 46vh }
+  #finder form { height: 68px; padding: 0 10px 0 18px }
+  #finder input { font-size: 1.25rem }
 }
+/* The name and three controls share the narrowest phones. Sound is an extra, so on a lesson it steps back first. */
 @media (max-width: 380px) {
-  .brand { font-size: 14.5px; gap: 8px }
-  .brand svg { width: 26px; height: 26px }
-  /* Four controls and the name share 296 px here. */
-  .bar { gap: 2px }
-  .bar .square, #search { width: 36px }
+  .bar { padding: 0 2px }
+  .bar .brand { gap: 9px; font-size: 1.3rem }
+  .bar[data-kind=lesson] #sound { display: none }
 }
-@media (max-width: 340px) {
-  /* A lesson also has the menu button, so the name gives up a little room. */
-  .bar[data-kind=lesson] .brand { font-size: 13px; gap: 6px }
-  .bar[data-kind=lesson] .brand svg { width: 24px; height: 24px }
-}
-@media (min-width: 961px) {
-  .nav-collapsed #sidebar { transform: translateX(-102%); visibility: hidden }
-}
+/* On paper there is ink on white: no frame, no stage and no coloured shadows. Smaller root type fits a sheet. */
 @media print {
-  .bar, #sidebar, .site-footer nav, dialog { display: none !important }
+  :root, :root.light, :root .always-dark, :root.light .always-dark {
+    color-scheme: light;
+    --bg: #fff; --side: #fff; --panel: #fff; --raised: #fff; --hover: #fff; --tint: #fff; --amber-tint: #fff; --border: #b9bdbf; --border-strong: #6d7479;
+    --fg: #000; --copy: #16181a; --muted: #454b50; --faint: #5b6267; --paint: #000; --on-paint: #fff;
+    --blue: #1746cc; --yellow: #6f5200; --red: #bd0f17; --amber: #6f5200; --axis-x: #bd0f17; --axis-y: #146c3c; --axis-z: #1746cc;
+    --lift: none; --lift-high: none; --gutter: 0px; --inset: 0px;
+  }
+  html { font-size: 12px }
+  .skip, .bar, #sidebar, #shade, .site-footer nav, .foot-brand, dialog, .ad { display: none !important }
+  .site-footer { display: block; margin-top: 4rem; padding: 0 }
 }

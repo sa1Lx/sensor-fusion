@@ -1,35 +1,41 @@
-/* The pointer atom. An extra layer that travels with the system cursor, which stays visible.
-   src/scripts/cursor.ts creates it for a mouse only, and never under reduced motion.
-   The atom is drawn on a canvas centred on the pointer. Position is written as a transform by the script. */
+/* Two lights on the pointer. Blue is an inertial reading of its position, yellow
+   a counted one, and where they overlap they add up to white. The system pointer
+   stays as it is. src/scripts/cursor.ts creates the lights for a mouse only,
+   never under reduced motion, and moves them. The states live here. */
 
 .cursor {
   position: fixed; left: 0; top: 0; z-index: 2147483000; width: 0; height: 0;
-  pointer-events: none; user-select: none; color: var(--fg); opacity: 0;
-  transition: opacity 200ms var(--ease), color 180ms var(--ease);
-  will-change: transform;
-  /* Light adds to whatever is under it, like a glow. */
-  mix-blend-mode: screen;
+  contain: layout style; pointer-events: none; user-select: none;
+  opacity: 0; visibility: hidden;
+  transition: opacity 180ms var(--ease), visibility 0s 180ms;
+  --imu: var(--blue-light); --wheel: var(--yellow-light);
+  /* Light adds to whatever it falls on. The first value is for browsers without the second. */
+  --mix: screen; mix-blend-mode: var(--mix);
 }
-.cursor.on { opacity: 1 }
-/* Over the dark stages the atom stays light, also in the light theme. */
-.cursor.on-dark { color: #f2f1ed }
-/* On a light page the atom is drawn in darker inks, laid over the page. */
-:root.light .cursor:not(.on-dark) { mix-blend-mode: normal }
+@supports (mix-blend-mode: plus-lighter) { .cursor { --mix: plus-lighter } }
+/* On paper the two are inks. They take light away, and both together are nearly black. */
+.cursor.ink { --mix: multiply; --imu: #3a4cff; --wheel: #ffc400 }
 
-.cursor canvas {
-  position: absolute; left: -190px; top: -190px; width: 380px; height: 380px;
-  pointer-events: none;
-}
+/* On once the pointer has moved. */
+.cursor.on { opacity: 1; visibility: visible; transition: opacity 120ms var(--ease) }
+/* At rest the two have met. The white dot holds for a moment and goes out. */
+.cursor.on.still { opacity: 0; visibility: hidden; transition: opacity 420ms var(--ease) 380ms, visibility 0s 800ms }
+/* Never over words. */
+.cursor.on:is([data-mode=text], [data-mode=none]) { opacity: 0; visibility: hidden; transition: opacity 80ms linear, visibility 0s 80ms }
+/* A control keeps its two lights for as long as the pointer is over it. */
+.cursor.on.still[data-mode=control] { opacity: 1; visibility: visible; transition: none }
 
-.cursor-label {
-  position: absolute; left: 0; top: 0; font: var(--mono); font-size: 10.5px; letter-spacing: .06em;
-  white-space: nowrap; opacity: 0; transform: translate(58px, 62px);
-  transition: opacity 160ms var(--ease), transform 240ms var(--ease);
-}
-/* A 3D view that can be turned: the word sits outside the gyroscope. */
-.cursor[data-state=drag] .cursor-label { opacity: .95; transform: translate(70px, 74px) }
-.cursor[data-state=drag].down .cursor-label { transform: translate(52px, 56px) }
-.cursor[data-state=drag].down { color: var(--red) }
-.cursor[data-state=link] { color: var(--red) }
+.cursor > span { position: absolute; left: 0; top: 0; width: 0; height: 0; mix-blend-mode: var(--mix); will-change: transform }
+.cursor-blue { --light: var(--imu) }
+.cursor-yellow { --light: var(--wheel) }
 
-@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse), print { .cursor { display: none } }
+/* Each light is a disc in the open and a bar at the side of a control. */
+.cursor i, .cursor b { position: absolute; background: var(--light); transition: transform 150ms var(--ease) }
+.cursor i { left: -6px; top: -6px; width: 12px; height: 12px; border-radius: 50% }
+.cursor b { left: -1.5px; top: -50px; width: 3px; height: 100px; transform: scaleY(0) }
+
+.cursor[data-mode=text] i { transform: scale(0.25) }
+.cursor[data-mode=control]:not(.down) i { transform: scale(0) }
+.cursor[data-mode=control]:not(.down, .lift) b { transform: scaleY(var(--tall, 0.24)); transition-delay: 50ms }
+
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse), (forced-colors: active), print { .cursor { display: none } }
