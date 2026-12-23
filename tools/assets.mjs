@@ -1,127 +1,125 @@
 // Regenerates the committed image assets from the built site:
 //
-//   src/assets/imu-poster.webp     still of the 3D model, shown until WebGL is ready
-//   src/assets/imu-exploded.webp   still of the exploded view, for browsers without WebGL
+//   src/assets/stills/NAME.webp, NAME-tall.webp   one still of each homepage set, for browsers without WebGL
 //   public/favicon-32.png, public/apple-touch-icon.png
 //   public/og/home.png, public/og/day-NN.png
 //
 // Usage: npm run build && npm run assets && npm run build
-// Needs Google Chrome. Run it after changing the model, the brand mark or a lesson title.
+// Add `stills`, `icons` or `og` to make one group, and names of sets or days to make single files:
+//   npm run assets stills apron map
+//   npm run assets og day-03
+// Needs Google Chrome and a graphics card. Run it after changing a set, the brand mark or a lesson title.
 
 import { once } from 'node:events'
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 import sharp from 'sharp'
 import { preview } from '../serve.mjs'
 import { basePath } from '../site.config.mjs'
 
-const only = process.argv.slice(2)
-const wants = name => !only.length || only.includes(name)
+const groups = ['stills', 'icons', 'og']
+const words = process.argv.slice(2)
+const picked = words.filter(word => groups.includes(word)), names = words.filter(word => !groups.includes(word))
+const wants = group => !picked.length || picked.includes(group)
+const wanted = name => !names.length || names.includes(name)
 const server = preview(0)
 await once(server, 'listening')
 const origin = `http://127.0.0.1:${server.address().port}${basePath}`
-const browser = await chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-gpu'] })
-mkdirSync('public/og', { recursive: true })
-mkdirSync('src/assets', { recursive: true })
-
-// ----- Stills of the model. The crop is a square, 90% of the viewport height, centred on the lens axis. -----
-const size = { width: 1800, height: 1000 }
-const stills = [
-  { name: 'imu-poster', scroll: '#top', shiftX: 0.235, shiftY: 0.03 },
-  { name: 'imu-exploded', scroll: '#inside', shiftX: 0.12, shiftY: 0 }
-]
-if (wants('stills')) {
-  const context = await browser.newContext({ viewport: size, deviceScaleFactor: 1.5, reducedMotion: 'reduce' })
-  const page = await context.newPage()
-  await page.goto(origin)
-  await page.addStyleTag({
-    content: `html, body, .story, .stage { background: none !important }
-      .stage::before, .stage-poster, .stage-plot, .stage-leaders, .stage-labels, .hud, .scene-rail, .bar, .scenes > *, .drift, .path { visibility: hidden !important }`
+const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-gpu'] })
+// The stage draws a lighter picture when the processor has to do the work. Such pictures must not be committed.
+if (wants('stills') || wants('og')) {
+  const page = await browser.newPage()
+  const card = await page.evaluate(() => {
+    const gl = document.createElement('canvas').getContext('webgl2'), info = gl?.getExtension('WEBGL_debug_renderer_info')
+    return gl ? String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)) : 'none'
   })
-  await page.waitForSelector('.stage.ready', { timeout: 30000 })
-  for (const still of stills) {
-    await page.evaluate(selector => document.querySelector(selector).scrollIntoView({ block: 'center' }), still.scroll)
-    await page.waitForTimeout(2500)
-    const side = size.height * 0.9
-    const clip = {
-      x: size.width / 2 + still.shiftX * size.width - side / 2,
-      y: size.height / 2 - still.shiftY * size.height - side / 2,
-      width: side, height: side
-    }
-    const png = await page.screenshot({ omitBackground: true, clip })
-    // Fade the bench light out before the crop edge, so the still has no visible boundary.
-    const fade = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080"><radialGradient id="g"><stop offset="0.76" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><rect width="1080" height="1080" fill="url(#g)"/></svg>`)
-    await sharp(png).resize(1080, 1080).composite([{ input: fade, blend: 'dest-in' }]).webp({ quality: 82, alphaQuality: 90 }).toFile(`src/assets/${still.name}.webp`)
-    console.log(`src/assets/${still.name}.webp`)
+  await page.close()
+  if (/none|swiftshader|llvmpipe|softpipe|basic render|software/i.test(card)) {
+    await browser.close()
+    server.close()
+    throw new Error(`The pictures need a graphics card. This browser draws with: ${card}`)
   }
-  await context.close()
+}
+mkdirSync('public/og', { recursive: true })
+mkdirSync('src/assets/stills', { recursive: true })
+
+// ----- Stills: one moment of each set, wide and upright. Progress is counted in beats, see src/scenes/rig/stage.ts. -----
+const moments = { apron: 0.5, sensor: 0.5, silicon: 0.5, signal: 0.5, ramp: 0.8, strip: 0.5, cloud: 0.5, paddock: 0.5, map: 1.5 }
+if (wants('stills')) {
+  for (const [suffix, viewport, deviceScaleFactor] of [['', { width: 1600, height: 900 }, 1], ['-tall', { width: 414, height: 896 }, 2]]) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto(origin)
+    await page.waitForSelector('html.live', { timeout: 60000 })
+    await page.addStyleTag({ content: '.bar, .home-main, .skip { visibility: hidden !important }' })
+    for (const [name, p] of Object.entries(moments).filter(([name]) => wanted(name))) {
+      await page.evaluate(async ([name, p]) => {
+        await window.__stage.prepare(name)
+        window.__stage.cue(name, p)
+      }, [name, p])
+      await page.waitForTimeout(1500)
+      const file = `src/assets/stills/${name}${suffix}.webp`
+      await sharp(await page.screenshot()).webp({ quality: 78 }).toFile(file)
+      console.log(file)
+    }
+    await context.close()
+  }
 }
 
 // ----- Icons, rasterised from the SVG favicon. -----
 if (wants('icons')) {
-  // The SVG favicon follows the colour scheme. The PNG fallbacks cannot, so they carry their own dark tile.
-  const inner = readFileSync('public/favicon.svg', 'utf8')
-    .replace(/<style>.*?<\/style>/, '').replace('class="r"', 'stroke="#b7bbc0"').replace('class="a"', 'stroke="#f2f1ed"')
-    .replace(/^<svg[^>]*>|<\/svg>\s*$/g, '')
-  const tile = (side, inset, radius) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${side} ${side}">
-    <rect width="${side}" height="${side}" rx="${radius}" fill="#090a0b"/>
-    <svg x="${inset}" y="${inset}" width="${side - inset * 2}" height="${side - inset * 2}" viewBox="0 0 32 32" fill="none">${inner}</svg></svg>`)
-  await sharp(tile(32, 3, 6), { density: 288 }).resize(32, 32).png().toFile('public/favicon-32.png')
-  await sharp(tile(180, 26, 0), { density: 144 }).resize(180, 180).png().toFile('public/apple-touch-icon.png')
+  const mark = readFileSync('public/favicon.svg')
+  await sharp(mark, { density: 576 }).resize(32, 32).png().toFile('public/favicon-32.png')
+  await sharp(mark, { density: 576 }).resize(180, 180).png().toFile('public/apple-touch-icon.png')
   console.log('public/favicon-32.png, public/apple-touch-icon.png')
 }
 
-// ----- Social images: 1200 by 630, built from the live page so they use its fonts, tokens and figures. -----
+// ----- Social images: 1200 by 630, photographed from the live pages, so they use their light, fonts and text. -----
 if (wants('og')) {
   const context = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1, reducedMotion: 'reduce' })
   const page = await context.newPage()
-  const card = `
-    html, body { background: #090a0b !important; overflow: hidden }
-    .og { position: fixed; inset: 0; z-index: 999; display: grid; grid-template-columns: minmax(0, 1fr) 470px; align-items: center; gap: 30px;
-      padding: 64px 70px 60px; color: #f2f1ed; background: #090a0b;
-      background-image: linear-gradient(#ffffff0a 1px, transparent 1px), linear-gradient(90deg, #ffffff0a 1px, transparent 1px); background-size: 30px 30px }
-    .og-brand { position: absolute; left: 70px; top: 52px; display: flex; align-items: center; gap: 14px; font: 600 25px/1 var(--font-display); font-stretch: 112%; letter-spacing: -0.01em }
-    .og-brand svg { width: 40px; height: 40px }
-    .og-foot { position: absolute; left: 70px; bottom: 50px; font: 500 21px/1 var(--font-mono); color: #9ca0a4 }
-    .og h1 { margin: 0; font: 620 var(--size)/0.98 var(--font-display); font-stretch: 118%; letter-spacing: -0.035em; text-wrap: balance }
-    .og p { margin: 26px 0 0; font: 400 28px/1.36 var(--font-sans); color: #c8c9c9; max-width: 19em }
-    .og-art { display: grid; place-items: center }
-    .og-art img { width: 560px; height: 560px; margin: 0 -45px }
-    .og-art svg { width: 470px; height: auto; overflow: visible }
-    .og-art .fig text, .og-art .fig .axis-text { display: none }`
-  const build = async ({ title, text, foot, art, size: fontSize }) => {
-    await page.addStyleTag({ content: card })
-    await page.evaluate(({ title, text, foot, art, fontSize }) => {
-      const mark = document.querySelector('.brand svg').outerHTML
-      const element = document.createElement('div')
-      element.className = 'og always-dark'
-      element.innerHTML = `<div class="og-brand">${mark}Sensor Fusion</div>
-        <div><h1 style="--size:${fontSize}px">${title}</h1><p>${text}</p></div>
-        <div class="og-art">${art}</div><div class="og-foot">${foot}</div>`
-      document.body.append(element)
-    }, { title, text, foot, art, fontSize })
-    await page.evaluate(() => document.fonts.ready)
-    await page.waitForTimeout(400)
+  const shared = `
+    .bar, .skip, .cursor, #sidebar, #shade { display: none !important }
+    .og-brand { position: fixed; z-index: 99; left: 56px; bottom: 44px; display: flex; align-items: center; gap: 16px; font: 850 38px/1 var(--font-display); color: #f5f5f1 }
+    .og-brand svg { width: 46px; height: 46px }`
+  const brand = foot => page.evaluate(foot => {
+    const element = document.createElement('div')
+    element.className = 'og-brand always-dark'
+    element.innerHTML = document.querySelector('.brand svg').outerHTML + foot
+    document.body.append(element)
+  }, foot)
+  // 256 colours look the same here and make a third of the size. Messengers leave out previews that are too heavy.
+  const save = async name => {
+    const file = `public/og/${name}.png`
+    await sharp(await page.screenshot()).png({ palette: true, effort: 10 }).toFile(file)
+    console.log(file)
   }
-  await page.goto(origin)
-  const poster = `data:image/webp;base64,${readFileSync('src/assets/imu-poster.webp').toString('base64')}`
-  await build({
-    title: 'Sensor<br>Fusion.', size: 118, foot: 'A learning path for Formula Student',
-    text: 'How imperfect measurements become reliable estimates of motion.', art: `<img src="${poster}" alt="">`
-  })
-  await page.screenshot({ path: 'public/og/home.png' })
-  console.log('public/og/home.png')
-  for (const id of readdirSync('content').filter(name => /^day-\d\d$/.test(name)).sort()) {
+  if (wanted('home')) {
+    await page.goto(origin)
+    await page.waitForSelector('html.live', { timeout: 60000 })
+    await page.addStyleTag({ content: `${shared} .hero-actions, .hero .lamps { display: none !important } .hero .words { max-width: 21em !important } .hero-lede { font-size: 31px !important }` })
+    await page.evaluate(() => { dispatchEvent(new Event('resize')); return document.fonts.ready })
+    await page.waitForTimeout(1800)
+    await save('home')
+  }
+  for (const id of readdirSync('content').filter(name => /^day-\d\d$/.test(name)).sort().filter(wanted)) {
     await page.goto(`${origin}${id}/`)
-    const lesson = await page.evaluate(() => ({
-      title: document.querySelector('article h1').textContent,
-      text: document.querySelector('.lead').textContent.trim(),
-      art: document.querySelector('.lesson-figure svg')?.outerHTML ?? ''
-    }))
-    const length = lesson.title.length
-    await build({ ...lesson, size: length > 34 ? 56 : length > 26 ? 64 : 72, foot: `Day ${id.slice(4)}` })
-    await page.screenshot({ path: `public/og/${id}.png` })
-    console.log(`public/og/${id}.png`)
+    if (await page.locator('.lesson-figure.staged').count()) await page.waitForSelector('.lesson-figure.has-scene canvas', { timeout: 60000 })
+    await page.addStyleTag({
+      content: `${shared}
+        html, body { overflow: hidden !important; background: #000 !important }
+        .lesson-main { margin: 0 !important; padding: 0 !important }
+        .lesson-stage { position: fixed !important; inset: 0 !important; z-index: 50; width: 1200px !important; height: 630px !important; margin: 0 !important; aspect-ratio: auto !important }
+        .lesson-title { position: fixed !important; z-index: 60; left: 56px !important; top: 48px !important; width: 660px !important; padding: 0 !important; margin: 0 !important }
+        .lesson-title h1 { font-size: 78px !important; line-height: 0.92 !important }
+        .lesson-title .lead, .lesson-title .lesson-day { display: none !important }
+        /* A scene leaves room for its desk, so the desk keeps its place and is only hidden. */
+        .lesson-scene [class$=-desk], .lesson-scene [class$=-desk] * { visibility: hidden !important }`
+    })
+    await brand(`Sensor Fusion, Day ${id.slice(4)}`)
+    await page.evaluate(() => { dispatchEvent(new Event('resize')); return document.fonts.ready })
+    await page.waitForTimeout(1800)
+    await save(id)
   }
   await context.close()
 }
