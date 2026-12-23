@@ -4,6 +4,9 @@
 import * as THREE from 'three'
 import type { ImuQuality } from './model.ts'
 
+/** Work in parts of a few milliseconds. It yields wherever the page may take a turn. */
+export type Steps<T> = Generator<void, T, void>
+
 /** Layer the contact shadow camera renders. Model meshes that should cast it enable this layer. */
 export const SHADOW_LAYER = 1
 
@@ -36,22 +39,25 @@ function field(size: number, cx: number, cy: number, random: () => number) {
   const cellsX = Math.max(2, Math.round(cx)), cellsY = Math.max(2, Math.round(cy))
   const lattice = new Float32Array(cellsX * cellsY)
   for (let i = 0; i < lattice.length; i++) lattice[i] = random()
-  const out = new Float32Array(size * size)
   const smooth = (t: number) => t * t * (3 - 2 * t)
+  // Every lattice row is blended along x once, because many texture rows share it.
+  const rows = new Float64Array(cellsY * size)
+  for (let x = 0; x < size; x++) {
+    const fx = (x / size) * cellsX
+    const x0 = Math.floor(fx) % cellsX
+    const x1 = (x0 + 1) % cellsX
+    const tx = smooth(fx - Math.floor(fx))
+    for (let row = 0; row < cellsY; row++) {
+      rows[row * size + x] = lattice[row * cellsX + x0] * (1 - tx) + lattice[row * cellsX + x1] * tx
+    }
+  }
+  const out = new Float32Array(size * size)
   for (let y = 0; y < size; y++) {
     const fy = (y / size) * cellsY
     const y0 = Math.floor(fy) % cellsY
-    const y1 = (y0 + 1) % cellsY
+    const a = y0 * size, b = ((y0 + 1) % cellsY) * size, line = y * size
     const ty = smooth(fy - Math.floor(fy))
-    for (let x = 0; x < size; x++) {
-      const fx = (x / size) * cellsX
-      const x0 = Math.floor(fx) % cellsX
-      const x1 = (x0 + 1) % cellsX
-      const tx = smooth(fx - Math.floor(fx))
-      const a = lattice[y0 * cellsX + x0] * (1 - tx) + lattice[y0 * cellsX + x1] * tx
-      const b = lattice[y1 * cellsX + x0] * (1 - tx) + lattice[y1 * cellsX + x1] * tx
-      out[y * size + x] = a * (1 - ty) + b * ty
-    }
+    for (let x = 0; x < size; x++) out[line + x] = rows[a + x] * (1 - ty) + rows[b + x] * ty
   }
   return out
 }
@@ -59,13 +65,13 @@ function field(size: number, cx: number, cy: number, random: () => number) {
 /** Tangent space normal map from a tileable height field. */
 function normalFromHeight(height: Float32Array, size: number, strength: number) {
   const data = new Uint8Array(size * size * 4)
-  const at = (x: number, y: number) => height[((y + size) % size) * size + ((x + size) % size)]
   for (let y = 0; y < size; y++) {
+    const line = y * size, above = ((y + 1) % size) * size, below = ((y + size - 1) % size) * size
     for (let x = 0; x < size; x++) {
-      const dx = (at(x + 1, y) - at(x - 1, y)) * strength
-      const dy = (at(x, y + 1) - at(x, y - 1)) * strength
-      const inv = 1 / Math.hypot(dx, dy, 1)
-      const i = (y * size + x) * 4
+      const dx = (height[line + (x + 1) % size] - height[line + (x + size - 1) % size]) * strength
+      const dy = (height[above + x] - height[below + x]) * strength
+      const inv = 1 / Math.sqrt(dx * dx + dy * dy + 1)
+      const i = (line + x) * 4
       data[i] = Math.round((-dx * inv * 0.5 + 0.5) * 255)
       data[i + 1] = Math.round((-dy * inv * 0.5 + 0.5) * 255)
       data[i + 2] = Math.round((inv * 0.5 + 0.5) * 255)
@@ -86,40 +92,40 @@ function grey(values: Float32Array, size: number, low: number, high: number) {
 }
 
 /** Bead blasted surface: fine pitting for the normal map and slow blotches for roughness. */
-function blastedTextures(size: number, anisotropy: number) {
+function* blastedTextures(size: number, anisotropy: number) {
   const random = seeded(7341)
   const fine = field(size, size / 2, size / 2, random)
   const mid = field(size, size / 8, size / 8, random)
   const slow = field(size, 6, 6, random)
+  yield
   const height = new Float32Array(size * size)
   const rough = new Float32Array(size * size)
   for (let i = 0; i < height.length; i++) {
     height[i] = fine[i] * 0.7 + mid[i] * 0.3
     rough[i] = slow[i] * 0.65 + fine[i] * 0.35
   }
-  return {
-    normal: dataTexture(normalFromHeight(height, size, 2.2), size, 1.6, anisotropy),
-    // Roughness is read from the green channel. Values scale the material roughness.
-    rough: dataTexture(grey(rough, size, 0.8, 1), size, 0.55, anisotropy)
-  }
+  const normal = dataTexture(normalFromHeight(height, size, 2.2), size, 1.6, anisotropy)
+  yield
+  // Roughness is read from the green channel. Values scale the material roughness.
+  return { normal, rough: dataTexture(grey(rough, size, 0.8, 1), size, 0.55, anisotropy) }
 }
 
 /** Brushed surface: long streaks along the texture v axis. */
-function brushedTextures(size: number, anisotropy: number) {
+function* brushedTextures(size: number, anisotropy: number) {
   const random = seeded(2917)
   const streak = field(size, size / 2, 3, random)
   const wide = field(size, size / 12, 2, random)
   const slow = field(size, 5, 5, random)
+  yield
   const height = new Float32Array(size * size)
   const rough = new Float32Array(size * size)
   for (let i = 0; i < height.length; i++) {
     height[i] = streak[i] * 0.7 + wide[i] * 0.3
     rough[i] = streak[i] * 0.45 + wide[i] * 0.25 + slow[i] * 0.3
   }
-  return {
-    normal: dataTexture(normalFromHeight(height, size, 1.4), size, 0.9, anisotropy),
-    rough: dataTexture(grey(rough, size, 0.72, 1), size, 0.9, anisotropy)
-  }
+  const normal = dataTexture(normalFromHeight(height, size, 1.4), size, 0.9, anisotropy)
+  yield
+  return { normal, rough: dataTexture(grey(rough, size, 0.72, 1), size, 0.9, anisotropy) }
 }
 
 // ---------------------------------------------------------------------------
@@ -514,12 +520,15 @@ export interface MaterialOptions {
   rear: { width: number; height: number; marks: { text: string; at: number }[] }
 }
 
-export function createImuMaterials(options: MaterialOptions): ImuMaterials {
+export function* createImuMaterials(options: MaterialOptions): Steps<ImuMaterials> {
   const high = options.quality === 'high'
   const anisotropy = high ? 8 : 2
-  const blasted = blastedTextures(high ? 512 : 256, anisotropy)
-  const brushed = brushedTextures(high ? 512 : 256, anisotropy)
+  const blasted = yield* blastedTextures(high ? 512 : 256, anisotropy)
+  yield
+  const brushed = yield* brushedTextures(high ? 512 : 256, anisotropy)
+  yield
   const lidMap = lidEngraving(high ? 2048 : 1024, options.lidSize, options.screwOffset / options.lidSize, anisotropy)
+  yield
   const boardMap = boardArtwork(high ? 1024 : 512, options.boardSpan, anisotropy)
   boardMap.wrapS = boardMap.wrapT = THREE.ClampToEdgeWrapping
   boardMap.repeat.set(1 / options.boardSpan, 1 / options.boardSpan)

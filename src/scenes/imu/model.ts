@@ -10,7 +10,7 @@
 import * as THREE from 'three'
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { createImuMaterials, boardLayout, SHADOW_LAYER } from './materials.ts'
+import { createImuMaterials, boardLayout, SHADOW_LAYER, type Steps } from './materials.ts'
 
 export type ImuQuality = 'high' | 'low'
 
@@ -234,13 +234,32 @@ function merge(list: THREE.BufferGeometry[]) {
   return merged
 }
 
+/** The whole unit in one go. */
 export function createImuModel(quality: ImuQuality): ImuModel {
+  const steps = imuModel(quality)
+  let step = steps.next()
+  while (!step.done) step = steps.next()
+  return step.value
+}
+
+/** The same unit, built in short steps with a `pause` between them, so that the page can still scroll meanwhile. */
+export async function buildImuModel(quality: ImuQuality, pause: () => Promise<void>): Promise<ImuModel> {
+  const steps = imuModel(quality)
+  let step = steps.next()
+  while (!step.done) {
+    await pause()
+    step = steps.next()
+  }
+  return step.value
+}
+
+function* imuModel(quality: ImuQuality): Steps<ImuModel> {
   const high = quality === 'high'
   const arc = high ? 10 : 5
   const round = high ? 32 : 16
   const turn = high ? 48 : 24
 
-  const materials = createImuMaterials({
+  const materials = yield* createImuMaterials({
     quality,
     lidSize: LID * 2,
     screwOffset: SCREW,
@@ -281,6 +300,7 @@ export function createImuModel(quality: ImuQuality): ImuModel {
   }
   const screwSpots: [number, number][] = [[SCREW, SCREW], [-SCREW, SCREW], [-SCREW, -SCREW], [SCREW, -SCREW]]
 
+  yield
   // ----------------------------------------------------------------- base
   {
     const chamfer = 0.04
@@ -354,6 +374,7 @@ export function createImuModel(quality: ImuQuality): ImuModel {
       materials.elastomer, false)
   }
 
+  yield
   // ----------------------------------------------------------- connectors
   // Each connector is built along +z from the panel face, then turned to point along sensor -x.
   const mount = (geometry: THREE.BufferGeometry, y: number) =>
@@ -395,6 +416,7 @@ export function createImuModel(quality: ImuQuality): ImuModel {
     mesh(groups.base, [mount(revolve([[0.19, 0.66], [0.052, 0.66]], turn / 2), ANTENNA_Y)], materials.ptfe, false)
   }
 
+  yield
   // ---------------------------------------------------------------- board
   let accelTop = BOARD_TOP
   let gyroTop = BOARD_TOP
@@ -460,6 +482,7 @@ export function createImuModel(quality: ImuQuality): ImuModel {
         .translate(x, y, 0)), materials.chrome)
   }
 
+  yield
   // ----------------------------------------------------------------- seal
   {
     const outer = roundedRect(2.2, 2.2, 0.37, arc)
@@ -500,6 +523,7 @@ export function createImuModel(quality: ImuQuality): ImuModel {
     mesh(groups.lid, [label], materials.lidMarks, false)
   }
 
+  yield
   // --------------------------------------------------------------- screws
   {
     const head = 0.18
